@@ -25,18 +25,18 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
       className="civic-card cursor-pointer overflow-hidden"
       onClick={() => onClick(issue.id)}
     >
-      {issue.photos.length > 0 && (
+      {photos.length > 0 && (
         <div className="h-36 overflow-hidden relative">
-          <img src={issue.photos[0].url} alt={issue.title} className="w-full h-full object-cover" />
-          {issue.photos[0].lat && (
+          <img src={photos[0].url} alt={issue.title} className="w-full h-full object-cover" />
+          {photos[0].lat && (
             <div className="absolute bottom-2 left-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5 backdrop-blur-sm">
               <MapPin className="w-2 h-2" />
               Geotagged
             </div>
           )}
-          {issue.photos.length > 1 && (
+          {photos.length > 1 && (
             <div className="absolute bottom-2 right-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded backdrop-blur-sm">
-              +{issue.photos.length - 1} more
+              +{photos.length - 1} more
             </div>
           )}
         </div>
