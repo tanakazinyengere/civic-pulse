@@ -1,11 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { type Issue, statusColors, categoryIcons, categoryLabels } from '@/lib/mockData';
-
-// Fix default marker icon issue in react-leaflet
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+import { type Issue, statusColors, categoryIcons } from '@/lib/mockData';
 
 const createMarkerIcon = (color: string) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="40" viewBox="0 0 28 40">
@@ -26,67 +22,84 @@ interface IssueMapProps {
   onIssueClick: (id: string) => void;
 }
 
-const MapBounds = ({ issues }: { issues: Issue[] }) => {
-  const map = useMap();
-  const initialized = useRef(false);
-
-  useEffect(() => {
-    if (!initialized.current && issues.length > 0) {
-      const bounds = L.latLngBounds(issues.map((i) => [i.lat, i.lng]));
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-      initialized.current = true;
-    }
-  }, [issues, map]);
-
-  return null;
-};
-
 const IssueMap = ({ issues, onIssueClick }: IssueMapProps) => {
+  const mapRef = useRef<L.Map | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const markersRef = useRef<L.LayerGroup | null>(null);
+
+  // Initialize map
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [-17.83, 31.05],
+      zoom: 12,
+      zoomControl: false,
+      attributionControl: false,
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+    }).addTo(map);
+
+    markersRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Update markers when issues change
+  useEffect(() => {
+    if (!mapRef.current || !markersRef.current) return;
+
+    markersRef.current.clearLayers();
+
+    issues.forEach((issue) => {
+      const statusLabel = issue.status === 'open' ? '● Open' : issue.status === 'in-progress' ? '● In Progress' : '● Resolved';
+
+      const marker = L.marker([issue.lat, issue.lng], {
+        icon: createMarkerIcon(statusColors[issue.status]),
+      });
+
+      marker.bindPopup(`
+        <div style="font-family: Inter, sans-serif; min-width: 200px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+            <span>${categoryIcons[issue.category]}</span>
+            <span style="font-size: 12px; font-weight: 500; color: ${statusColors[issue.status]};">${statusLabel}</span>
+          </div>
+          <p style="font-weight: 600; font-size: 13px; line-height: 1.4; margin: 0 0 4px 0;">${issue.title}</p>
+          <p style="font-size: 11px; color: #6b7280; margin: 0 0 8px 0;">${issue.location}</p>
+          <button onclick="window.__civicIssueClick__('${issue.id}')" style="font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; background: ${statusColors[issue.status]}18; color: ${statusColors[issue.status]};">
+            View Details →
+          </button>
+        </div>
+      `);
+
+      marker.addTo(markersRef.current!);
+    });
+
+    if (issues.length > 0) {
+      const bounds = L.latLngBounds(issues.map((i) => [i.lat, i.lng] as [number, number]));
+      mapRef.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+    }
+  }, [issues]);
+
+  // Wire up click handler via window
+  useEffect(() => {
+    (window as any).__civicIssueClick__ = (id: string) => {
+      onIssueClick(id);
+    };
+    return () => {
+      delete (window as any).__civicIssueClick__;
+    };
+  }, [onIssueClick]);
+
   return (
-    <div className="w-full h-full rounded-xl overflow-hidden border shadow-sm">
-      <MapContainer
-        center={[-17.83, 31.05]}
-        zoom={12}
-        className="w-full h-full"
-        zoomControl={false}
-        attributionControl={false}
-      >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-        />
-        <MapBounds issues={issues} />
-        {issues.map((issue) => (
-          <Marker
-            key={issue.id}
-            position={[issue.lat, issue.lng]}
-            icon={createMarkerIcon(statusColors[issue.status])}
-            eventHandlers={{
-              click: () => onIssueClick(issue.id),
-            }}
-          >
-            <Popup>
-              <div className="font-body min-w-[200px]">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <span>{categoryIcons[issue.category]}</span>
-                  <span className="text-xs font-medium" style={{ color: statusColors[issue.status] }}>
-                    {issue.status === 'open' ? '● Open' : issue.status === 'in-progress' ? '● In Progress' : '● Resolved'}
-                  </span>
-                </div>
-                <p className="font-semibold text-sm leading-snug">{issue.title}</p>
-                <p className="text-xs text-gray-500 mt-1">{issue.location}</p>
-                <button
-                  onClick={() => onIssueClick(issue.id)}
-                  className="mt-2 text-xs font-medium px-3 py-1 rounded-md"
-                  style={{ backgroundColor: statusColors[issue.status] + '18', color: statusColors[issue.status] }}
-                >
-                  View Details →
-                </button>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
-      </MapContainer>
+    <div className="w-full h-full rounded-xl overflow-hidden border shadow-sm relative">
+      <div ref={containerRef} className="w-full h-full" />
 
       {/* Legend */}
       <div className="absolute bottom-4 left-4 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg border p-3 shadow-lg">
