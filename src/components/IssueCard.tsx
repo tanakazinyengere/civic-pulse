@@ -1,17 +1,11 @@
-import { MapPin, MessageCircle, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { MapPin, ThumbsUp, ThumbsDown, MessageCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { type Issue, categoryLabels, categoryIcons } from '@/lib/mockData';
+import { type Issue, categoryLabels, categoryIcons, statusColors } from '@/lib/mockData';
 
 interface IssueCardProps {
   issue: Issue;
   onClick: (id: string) => void;
 }
-
-const statusClass: Record<string, string> = {
-  open: 'status-badge-open',
-  'in-progress': 'status-badge-in-progress',
-  resolved: 'status-badge-resolved',
-};
 
 const statusLabel: Record<string, string> = {
   open: 'Open',
@@ -28,9 +22,20 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
       className="civic-card cursor-pointer overflow-hidden"
       onClick={() => onClick(issue.id)}
     >
-      {issue.imageUrl && (
-        <div className="h-40 overflow-hidden">
-          <img src={issue.imageUrl} alt={issue.title} className="w-full h-full object-cover" />
+      {issue.photos.length > 0 && (
+        <div className="h-36 overflow-hidden relative">
+          <img src={issue.photos[0].url} alt={issue.title} className="w-full h-full object-cover" />
+          {issue.photos[0].lat && (
+            <div className="absolute bottom-2 left-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5 backdrop-blur-sm">
+              <MapPin className="w-2 h-2" />
+              Geotagged
+            </div>
+          )}
+          {issue.photos.length > 1 && (
+            <div className="absolute bottom-2 right-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded backdrop-blur-sm">
+              +{issue.photos.length - 1} more
+            </div>
+          )}
         </div>
       )}
       <div className="p-4 space-y-3">
@@ -41,34 +46,42 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
               {categoryLabels[issue.category]}
             </span>
           </div>
-          <span className={statusClass[issue.status]}>{statusLabel[issue.status]}</span>
+          <span
+            className="text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"
+            style={{
+              backgroundColor: statusColors[issue.status] + '18',
+              color: statusColors[issue.status],
+            }}
+          >
+            {statusLabel[issue.status]}
+          </span>
         </div>
 
-        <h3 className="font-heading font-semibold text-card-foreground leading-snug">
+        <h3 className="font-heading font-semibold text-card-foreground leading-snug text-sm">
           {issue.title}
         </h3>
 
-        <p className="text-sm text-muted-foreground line-clamp-2">{issue.description}</p>
+        <p className="text-xs text-muted-foreground line-clamp-2">{issue.description}</p>
 
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MapPin className="w-3.5 h-3.5" />
+          <MapPin className="w-3 h-3" />
           <span>{issue.location}</span>
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t">
           <div className="flex items-center gap-3">
-            <span className="vote-btn vote-btn-active-up">
-              <ThumbsUp className="w-3.5 h-3.5" />
+            <span className="vote-btn vote-btn-active-up text-xs">
+              <ThumbsUp className="w-3 h-3" />
               {issue.upvotes}
             </span>
-            <span className="vote-btn">
-              <ThumbsDown className="w-3.5 h-3.5" />
+            <span className="vote-btn text-xs">
+              <ThumbsDown className="w-3 h-3" />
               {issue.downvotes}
             </span>
           </div>
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <MessageCircle className="w-3.5 h-3.5" />
+              <MessageCircle className="w-3 h-3" />
               {issue.comments.length}
             </span>
             <span className="text-xs text-muted-foreground">{issue.createdAt}</span>
