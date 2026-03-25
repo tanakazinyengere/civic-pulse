@@ -14,6 +14,9 @@ const statusLabel: Record<string, string> = {
 };
 
 const IssueCard = ({ issue, onClick }: IssueCardProps) => {
+  const photos = issue.photos ?? [];
+  const comments = issue.comments ?? [];
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
