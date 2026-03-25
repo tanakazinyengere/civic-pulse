@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { X, Camera, MapPin, Loader2 } from 'lucide-react';
+import { X, Camera, MapPin, Loader2, ImageIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,25 +14,66 @@ interface ReportFormProps {
 
 const categories: IssueCategory[] = ['sewage', 'pothole', 'streetlight', 'water', 'waste', 'other'];
 
+interface PhotoWithGeo {
+  dataUrl: string;
+  lat: number | null;
+  lng: number | null;
+  timestamp: string;
+}
+
 const ReportForm = ({ open, onClose }: ReportFormProps) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<IssueCategory>('sewage');
   const [location, setLocation] = useState('');
-  const [images, setImages] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<PhotoWithGeo[]>([]);
   const [gettingLocation, setGettingLocation] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImages((prev) => [...prev, reader.result as string]);
-      };
-      reader.readAsDataURL(file);
-    });
+
+    // Get current location for geotagging photos
+    navigator.geolocation?.getCurrentPosition(
+      (position) => {
+        Array.from(files).forEach((file) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            setPhotos((prev) => [
+              ...prev,
+              {
+                dataUrl: reader.result as string,
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+                timestamp: new Date().toISOString(),
+              },
+            ]);
+          };
+          reader.readAsDataURL(file);
+        });
+        toast.success('Photo geotagged with your current location');
+      },
+      () => {
+        // No geolocation, still add photos without coords
+        Array.from(files).forEach((file) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            setPhotos((prev) => [
+              ...prev,
+              {
+                dataUrl: reader.result as string,
+                lat: null,
+                lng: null,
+                timestamp: new Date().toISOString(),
+              },
+            ]);
+          };
+          reader.readAsDataURL(file);
+        });
+        toast.info('Photo added without geotag — location access denied');
+      }
+    );
   };
 
   const handleGetLocation = () => {
@@ -65,7 +106,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
     setDescription('');
     setCategory('sewage');
     setLocation('');
-    setImages([]);
+    setPhotos([]);
     onClose();
   };
 
@@ -76,7 +117,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-end sm:items-center justify-center"
+          className="fixed inset-0 z-[2000] bg-foreground/40 backdrop-blur-sm flex items-end sm:items-center justify-center"
           onClick={onClose}
         >
           <motion.div
@@ -146,7 +187,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                   <Input
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Address or coordinates"
+                    placeholder="Address or use GPS button →"
                     className="bg-secondary/50"
                   />
                   <Button
@@ -166,17 +207,27 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                 </div>
               </div>
 
-              {/* Photos */}
+              {/* Geotagged Photos */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-card-foreground">Photos</label>
+                <label className="text-sm font-medium text-card-foreground flex items-center gap-2">
+                  <Camera className="w-4 h-4" />
+                  Geotagged Photos
+                </label>
+                <p className="text-xs text-muted-foreground">Photos will be automatically geotagged with your GPS location</p>
                 <div className="flex gap-3 flex-wrap">
-                  {images.map((img, i) => (
-                    <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border">
-                      <img src={img} alt="" className="w-full h-full object-cover" />
+                  {photos.map((photo, i) => (
+                    <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border group">
+                      <img src={photo.dataUrl} alt="" className="w-full h-full object-cover" />
+                      {photo.lat && (
+                        <div className="absolute bottom-0 left-0 right-0 bg-foreground/60 text-background text-[8px] px-1 py-0.5 flex items-center gap-0.5">
+                          <MapPin className="w-2 h-2" />
+                          {photo.lat.toFixed(2)}, {photo.lng?.toFixed(2)}
+                        </div>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setImages(images.filter((_, idx) => idx !== i))}
-                        className="absolute top-1 right-1 w-5 h-5 bg-foreground/70 text-background rounded-full flex items-center justify-center"
+                        onClick={() => setPhotos(photos.filter((_, idx) => idx !== i))}
+                        className="absolute top-1 right-1 w-5 h-5 bg-foreground/70 text-background rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -187,8 +238,8 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                     onClick={() => fileInputRef.current?.click()}
                     className="w-20 h-20 rounded-lg border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-primary hover:text-primary transition-colors"
                   >
-                    <Camera className="w-5 h-5" />
-                    <span className="text-[10px] font-medium">Add</span>
+                    <ImageIcon className="w-5 h-5" />
+                    <span className="text-[10px] font-medium">Add Photo</span>
                   </button>
                 </div>
                 <input
@@ -196,6 +247,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                   type="file"
                   accept="image/*"
                   multiple
+                  capture="environment"
                   className="hidden"
                   onChange={handleImageUpload}
                 />

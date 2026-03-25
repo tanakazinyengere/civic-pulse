@@ -1,20 +1,14 @@
 import { useState } from 'react';
-import { ArrowLeft, MapPin, ThumbsUp, ThumbsDown, Send } from 'lucide-react';
+import { ArrowLeft, MapPin, ThumbsUp, ThumbsDown, Send, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { type Issue, categoryLabels, categoryIcons } from '@/lib/mockData';
+import { type Issue, categoryLabels, categoryIcons, statusColors } from '@/lib/mockData';
 
 interface IssueDetailProps {
   issue: Issue;
   onBack: () => void;
 }
-
-const statusClass: Record<string, string> = {
-  open: 'status-badge-open',
-  'in-progress': 'status-badge-in-progress',
-  resolved: 'status-badge-resolved',
-};
 
 const statusLabel: Record<string, string> = {
   open: 'Open',
@@ -63,7 +57,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="space-y-6"
+      className="space-y-4"
     >
       <button
         onClick={onBack}
@@ -74,20 +68,40 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
       </button>
 
       <div className="civic-card overflow-hidden">
-        {issue.imageUrl && (
-          <div className="h-56 overflow-hidden">
-            <img src={issue.imageUrl} alt={issue.title} className="w-full h-full object-cover" />
+        {/* Geotagged Photos */}
+        {issue.photos.length > 0 && (
+          <div className="flex overflow-x-auto gap-0.5">
+            {issue.photos.map((photo, i) => (
+              <div key={i} className="relative h-48 min-w-[200px] flex-1">
+                <img src={photo.url} alt="" className="w-full h-full object-cover" />
+                {photo.lat && (
+                  <div className="absolute bottom-2 left-2 bg-foreground/70 text-background text-[10px] px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-sm">
+                    <MapPin className="w-2.5 h-2.5" />
+                    {photo.lat.toFixed(4)}, {photo.lng.toFixed(4)}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         )}
-        <div className="p-6 space-y-4">
+
+        <div className="p-5 space-y-4">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
               {categoryIcons[issue.category]} {categoryLabels[issue.category]}
             </span>
-            <span className={statusClass[issue.status]}>{statusLabel[issue.status]}</span>
+            <span
+              className="text-xs font-semibold px-2.5 py-1 rounded-full"
+              style={{
+                backgroundColor: statusColors[issue.status] + '18',
+                color: statusColors[issue.status],
+              }}
+            >
+              ● {statusLabel[issue.status]}
+            </span>
           </div>
 
-          <h2 className="text-2xl font-bold font-heading text-card-foreground">{issue.title}</h2>
+          <h2 className="text-xl font-bold font-heading text-card-foreground">{issue.title}</h2>
 
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
@@ -98,11 +112,22 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
             <span>{issue.createdAt}</span>
           </div>
 
-          <p className="text-card-foreground/80 leading-relaxed">{issue.description}</p>
+          <p className="text-card-foreground/80 leading-relaxed text-sm">{issue.description}</p>
 
-          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <MapPin className="w-4 h-4" />
-            <span>{issue.location}</span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="w-4 h-4" />
+              <span>{issue.location}</span>
+            </div>
+            <a
+              href={`https://www.google.com/maps?q=${issue.lat},${issue.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              <ExternalLink className="w-3 h-3" />
+              Open in Maps
+            </a>
           </div>
 
           <div className="flex items-center gap-3 pt-3 border-t">
@@ -125,7 +150,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
       </div>
 
       {/* Comments */}
-      <div className="civic-card p-6 space-y-4">
+      <div className="civic-card p-5 space-y-4">
         <h3 className="font-heading font-semibold text-card-foreground">
           Comments ({comments.length})
         </h3>

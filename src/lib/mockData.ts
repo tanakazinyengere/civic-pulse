@@ -9,13 +9,20 @@ export interface Comment {
   createdAt: string;
 }
 
+export interface GeoPhoto {
+  url: string;
+  lat: number;
+  lng: number;
+  timestamp: string;
+}
+
 export interface Issue {
   id: string;
   title: string;
   description: string;
   category: IssueCategory;
   status: IssueStatus;
-  imageUrl: string;
+  photos: GeoPhoto[];
   location: string;
   lat: number;
   lng: number;
@@ -45,58 +52,64 @@ export const categoryIcons: Record<IssueCategory, string> = {
   other: '📋',
 };
 
+export const statusColors: Record<IssueStatus, string> = {
+  open: '#ef4444',
+  'in-progress': '#f59e0b',
+  resolved: '#22c55e',
+};
+
 export const mockIssues: Issue[] = [
   {
     id: '1',
-    title: 'Major sewage burst on Oak Street',
-    description: 'A large sewage pipe has burst near the intersection of Oak Street and Main Avenue. Sewage water is flooding the road and sidewalk. This is a health hazard and needs immediate attention. Multiple residents have been affected.',
+    title: 'Major sewage burst on Samora Machel Ave',
+    description: 'A large sewage pipe has burst near the intersection of Samora Machel Avenue and Julius Nyerere Way. Raw sewage is flooding the road and sidewalk, creating a serious health hazard for pedestrians and nearby residents. Multiple families have been affected.',
     category: 'sewage',
     status: 'open',
-    imageUrl: '',
-    location: '42 Oak Street, Downtown',
-    lat: -26.2041,
-    lng: 28.0473,
-    author: 'Sarah M.',
-    authorAvatar: 'SM',
+    photos: [],
+    location: 'Samora Machel Ave, Harare CBD',
+    lat: -17.8292,
+    lng: 31.0522,
+    author: 'Tendai M.',
+    authorAvatar: 'TM',
     createdAt: '2 hours ago',
     upvotes: 24,
     downvotes: 1,
     comments: [
-      { id: 'c1', author: 'James K.', avatar: 'JK', text: 'I can confirm this. The smell is terrible and it\'s been getting worse.', createdAt: '1 hour ago' },
-      { id: 'c2', author: 'Linda P.', avatar: 'LP', text: 'We need to escalate this to the municipality immediately.', createdAt: '45 min ago' },
+      { id: 'c1', author: 'Chipo K.', avatar: 'CK', text: 'I can confirm this. The smell is terrible and it\'s getting worse by the hour.', createdAt: '1 hour ago' },
+      { id: 'c2', author: 'Farai P.', avatar: 'FP', text: 'We need to escalate this to Harare City Council immediately.', createdAt: '45 min ago' },
     ],
   },
   {
     id: '2',
-    title: 'Dangerous pothole on Highway 7',
-    description: 'There is a massive pothole on Highway 7 near the Greenfield exit. It is deep enough to cause serious damage to vehicles. Two cars have already had flat tires today.',
+    title: 'Dangerous pothole on Mutare Road',
+    description: 'There is a massive pothole on the Harare-Mutare Highway near Ruwa turnoff. It is deep enough to cause serious damage to vehicles. Three cars have already had flat tires today. Very dangerous at night.',
     category: 'pothole',
     status: 'in-progress',
-    imageUrl: '',
-    location: 'Highway 7, Greenfield Exit',
-    lat: -26.1950,
-    lng: 28.0340,
-    author: 'Mike T.',
+    photos: [],
+    location: 'Harare-Mutare Rd, near Ruwa',
+    lat: -17.8850,
+    lng: 31.1750,
+    author: 'Moses T.',
     authorAvatar: 'MT',
     createdAt: '5 hours ago',
     upvotes: 42,
     downvotes: 0,
     comments: [
-      { id: 'c3', author: 'Council Rep', avatar: 'CR', text: 'Municipal team has been dispatched. ETA 2 hours.', createdAt: '3 hours ago' },
+      { id: 'c3', author: 'ZINARA Rep', avatar: 'ZR', text: 'Road maintenance team has been dispatched. ETA 3 hours.', createdAt: '3 hours ago' },
     ],
   },
   {
     id: '3',
-    title: 'Street lights out on Elm Drive',
-    description: 'All the street lights on Elm Drive between 5th and 8th Avenue have been out for three nights now. It\'s very dark and unsafe for pedestrians.',
+    title: 'Street lights out along Chiremba Road',
+    description: 'All the street lights on Chiremba Road between Hatfield and Msasa have been out for five nights now. It\'s extremely dark and unsafe. Several muggings reported in the area.',
     category: 'streetlight',
     status: 'open',
-    imageUrl: '',
-    location: 'Elm Drive, 5th-8th Ave',
-    lat: -26.2100,
-    lng: 28.0550,
-    author: 'Priya R.',
-    authorAvatar: 'PR',
+    photos: [],
+    location: 'Chiremba Rd, Hatfield-Msasa',
+    lat: -17.8450,
+    lng: 31.0950,
+    author: 'Rudo N.',
+    authorAvatar: 'RN',
     createdAt: '1 day ago',
     upvotes: 18,
     downvotes: 2,
@@ -104,41 +117,79 @@ export const mockIssues: Issue[] = [
   },
   {
     id: '4',
-    title: 'No water supply in Westview',
-    description: 'The entire Westview neighborhood has had no water for 36 hours. No prior notice was given by the municipality.',
+    title: 'No water supply in Budiriro',
+    description: 'The entire Budiriro suburb has had no water for 4 days. No prior notice was given by the municipality. Residents are resorting to unsafe water sources. Children and elderly at risk.',
     category: 'water',
     status: 'open',
-    imageUrl: '',
-    location: 'Westview Suburb',
-    lat: -26.2200,
-    lng: 28.0200,
-    author: 'David N.',
-    authorAvatar: 'DN',
-    createdAt: '1 day ago',
-    upvotes: 67,
+    photos: [],
+    location: 'Budiriro, Harare',
+    lat: -17.8700,
+    lng: 30.9700,
+    author: 'David C.',
+    authorAvatar: 'DC',
+    createdAt: '2 days ago',
+    upvotes: 89,
     downvotes: 0,
     comments: [
-      { id: 'c4', author: 'Anna B.', avatar: 'AB', text: 'Same here, we have a newborn and really need water.', createdAt: '20 hours ago' },
-      { id: 'c5', author: 'Tom S.', avatar: 'TS', text: 'I heard the main pipe burst near the reservoir.', createdAt: '18 hours ago' },
+      { id: 'c4', author: 'Nyasha B.', avatar: 'NB', text: 'Same situation here. We have a baby and desperately need clean water.', createdAt: '1 day ago' },
+      { id: 'c5', author: 'Tapiwa S.', avatar: 'TS', text: 'I heard the main pipe from Morton Jaffray burst near Warren Park.', createdAt: '20 hours ago' },
     ],
   },
   {
     id: '5',
-    title: 'Illegal dumping at River Park',
-    description: 'Large amounts of construction waste have been illegally dumped at River Park near the bridge. It\'s blocking the walking path and polluting the river.',
+    title: 'Illegal dumping at Mukuvisi River',
+    description: 'Large amounts of industrial waste have been illegally dumped along Mukuvisi River near Queensdale. It\'s blocking the waterway and polluting the river downstream. This affects communities in Mabvuku and Tafara.',
     category: 'waste',
     status: 'resolved',
-    imageUrl: '',
-    location: 'River Park, near Bridge',
-    lat: -26.1880,
-    lng: 28.0600,
-    author: 'Grace L.',
-    authorAvatar: 'GL',
-    createdAt: '3 days ago',
+    photos: [],
+    location: 'Mukuvisi River, Queensdale',
+    lat: -17.8350,
+    lng: 31.1100,
+    author: 'Grace Z.',
+    authorAvatar: 'GZ',
+    createdAt: '5 days ago',
     upvotes: 31,
     downvotes: 3,
     comments: [
-      { id: 'c6', author: 'Council Rep', avatar: 'CR', text: 'Cleanup crew completed the work. Thank you for reporting!', createdAt: '1 day ago' },
+      { id: 'c6', author: 'EMA Officer', avatar: 'EO', text: 'Cleanup crew completed the work. The polluter has been identified and fined. Thank you for reporting!', createdAt: '1 day ago' },
+    ],
+  },
+  {
+    id: '6',
+    title: 'Burst water main flooding Borrowdale Road',
+    description: 'A major water main has burst near Sam Levy\'s Village on Borrowdale Road. Water has been gushing for hours, flooding the road and nearby properties. Traffic is heavily affected.',
+    category: 'water',
+    status: 'in-progress',
+    photos: [],
+    location: 'Borrowdale Rd, near Sam Levy\'s',
+    lat: -17.7850,
+    lng: 31.0750,
+    author: 'Tatenda H.',
+    authorAvatar: 'TH',
+    createdAt: '6 hours ago',
+    upvotes: 37,
+    downvotes: 1,
+    comments: [
+      { id: 'c7', author: 'Harare Water', avatar: 'HW', text: 'Team is on site. Repair expected to take 4-6 hours.', createdAt: '4 hours ago' },
+    ],
+  },
+  {
+    id: '7',
+    title: 'Collapsed road in Mbare',
+    description: 'A section of the road near Mbare Musika has collapsed, creating a sinkhole approximately 3 meters wide. Extremely dangerous for pedestrians and vehicles.',
+    category: 'pothole',
+    status: 'open',
+    photos: [],
+    location: 'Near Mbare Musika, Harare',
+    lat: -17.8550,
+    lng: 31.0350,
+    author: 'Simba R.',
+    authorAvatar: 'SR',
+    createdAt: '8 hours ago',
+    upvotes: 56,
+    downvotes: 0,
+    comments: [
+      { id: 'c8', author: 'Kudzi M.', avatar: 'KM', text: 'This is extremely dangerous! A kombi almost fell in this morning.', createdAt: '6 hours ago' },
     ],
   },
 ];

@@ -1,14 +1,17 @@
 import { useState, useMemo } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { Map, List, Plus } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import Header from '@/components/Header';
 import StatsBar from '@/components/StatsBar';
 import CategoryFilter from '@/components/CategoryFilter';
 import IssueCard from '@/components/IssueCard';
 import IssueDetail from '@/components/IssueDetail';
+import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
 import { mockIssues, type IssueCategory } from '@/lib/mockData';
 
 const Index = () => {
+  const [view, setView] = useState<'map' | 'list'>('map');
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -24,36 +27,100 @@ const Index = () => {
   const selectedIssue = mockIssues.find((i) => i.id === selectedIssueId);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header onReportClick={() => setReportOpen(true)} />
 
-      <main className="container mx-auto px-4 py-6 max-w-2xl space-y-6">
+      {/* View Toggle + Filters */}
+      <div className="container mx-auto px-4 pt-4 pb-2 max-w-5xl space-y-3">
+        <div className="flex items-center justify-between">
+          <StatsBar issues={mockIssues} />
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex bg-card rounded-lg border p-1 gap-1">
+            <button
+              onClick={() => setView('map')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                view === 'map'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Map className="w-4 h-4" />
+              Map
+            </button>
+            <button
+              onClick={() => setView('list')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                view === 'list'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <List className="w-4 h-4" />
+              List
+            </button>
+          </div>
+          <div className="flex-1 overflow-hidden">
+            <CategoryFilter selected={selectedCategory} onSelect={setSelectedCategory} />
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 container mx-auto px-4 pb-6 max-w-5xl">
         <AnimatePresence mode="wait">
           {selectedIssue ? (
-            <IssueDetail
+            <motion.div
               key="detail"
-              issue={selectedIssue}
-              onBack={() => setSelectedIssueId(null)}
-            />
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="max-w-2xl mx-auto py-2"
+            >
+              <IssueDetail
+                issue={selectedIssue}
+                onBack={() => setSelectedIssueId(null)}
+              />
+            </motion.div>
+          ) : view === 'map' ? (
+            <motion.div
+              key="map"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="relative h-[calc(100vh-220px)] min-h-[400px]"
+            >
+              <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} />
+            </motion.div>
           ) : (
-            <>
-              <StatsBar issues={mockIssues} />
-              <CategoryFilter selected={selectedCategory} onSelect={setSelectedCategory} />
-              <div className="space-y-4">
-                {filteredIssues.map((issue) => (
-                  <IssueCard key={issue.id} issue={issue} onClick={setSelectedIssueId} />
-                ))}
-                {filteredIssues.length === 0 && (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <p className="text-lg font-heading font-semibold">No issues found</p>
-                    <p className="text-sm mt-1">Try a different category or report a new issue</p>
-                  </div>
-                )}
-              </div>
-            </>
+            <motion.div
+              key="list"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="max-w-2xl mx-auto space-y-4 py-2"
+            >
+              {filteredIssues.map((issue) => (
+                <IssueCard key={issue.id} issue={issue} onClick={setSelectedIssueId} />
+              ))}
+              {filteredIssues.length === 0 && (
+                <div className="text-center py-12 text-muted-foreground">
+                  <p className="text-lg font-heading font-semibold">No issues found</p>
+                  <p className="text-sm mt-1">Try a different category or report a new issue</p>
+                </div>
+              )}
+            </motion.div>
           )}
         </AnimatePresence>
-      </main>
+      </div>
+
+      {/* Mobile FAB */}
+      <button
+        onClick={() => setReportOpen(true)}
+        className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
+      >
+        <Plus className="w-6 h-6" />
+      </button>
 
       <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} />
     </div>
