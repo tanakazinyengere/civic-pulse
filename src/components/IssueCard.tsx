@@ -85,7 +85,7 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <MessageCircle className="w-3 h-3" />
-              {issue.comments.length}
+              {comments.length}
             </span>
             <span className="text-xs text-muted-foreground">{issue.createdAt}</span>
           </div>
