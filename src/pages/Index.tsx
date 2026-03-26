@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Map, List, Plus } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import StatsBar from '@/components/StatsBar';
 import CategoryFilter from '@/components/CategoryFilter';
@@ -9,6 +10,7 @@ import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
 import { mockIssues, type IssueCategory } from '@/lib/mockData';
+import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
 const Index = () => {
   const [view, setView] = useState<'map' | 'list'>('map');
