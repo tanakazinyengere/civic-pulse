@@ -20,6 +20,8 @@ const createMarkerIcon = (color: string) => {
 interface IssueMapProps {
   issues: Issue[];
   onIssueClick: (id: string) => void;
+  center?: [number, number];
+  zoom?: number;
 }
 
 const IssueMap = ({ issues, onIssueClick }: IssueMapProps) => {
