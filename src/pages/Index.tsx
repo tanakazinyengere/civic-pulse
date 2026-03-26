@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Map, List, Plus } from 'lucide-react';
+import { Map, List, Plus, Heart } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -9,7 +9,7 @@ import IssueCard from '@/components/IssueCard';
 import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
-import { mockIssues, type IssueCategory } from '@/lib/mockData';
+import { getDemoIssuesForCity, type IssueCategory } from '@/lib/mockData';
 import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
 const Index = () => {
@@ -20,6 +20,12 @@ const Index = () => {
     if (!userLocation) navigate('/');
   }, []);
 
+  // Generate demo issues for the user's selected city
+  const cityIssues = useMemo(() => {
+    if (!userLocation) return [];
+    return getDemoIssuesForCity(userLocation.city, userLocation.country, userLocation.lat, userLocation.lng);
+  }, [userLocation?.city, userLocation?.country]);
+
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
@@ -28,12 +34,12 @@ const Index = () => {
   const filteredIssues = useMemo(
     () =>
       selectedCategory === 'all'
-        ? mockIssues
-        : mockIssues.filter((i) => i.category === selectedCategory),
-    [selectedCategory]
+        ? cityIssues
+        : cityIssues.filter((i) => i.category === selectedCategory),
+    [selectedCategory, cityIssues]
   );
 
-  const selectedIssue = mockIssues.find((i) => i.id === selectedIssueId);
+  const selectedIssue = cityIssues.find((i) => i.id === selectedIssueId);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -44,10 +50,17 @@ const Index = () => {
         onChangeCity={() => { clearLocation(); navigate('/'); }}
       />
 
+      {/* Demo banner */}
+      <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
+        <p className="text-center text-xs text-accent-foreground/70">
+          📋 These are <strong>demo reports</strong> to show how CivicPulse works in {userLocation?.city}. Sign up to create real reports!
+        </p>
+      </div>
+
       {/* View Toggle + Filters */}
       <div className="container mx-auto px-4 pt-4 pb-2 max-w-5xl space-y-3">
         <div className="flex items-center justify-between">
-          <StatsBar issues={mockIssues} />
+          <StatsBar issues={cityIssues} />
         </div>
         <div className="flex items-center gap-3">
           <div className="flex bg-card rounded-lg border p-1 gap-1">
@@ -102,7 +115,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="relative h-[calc(100vh-220px)] min-h-[400px]"
+              className="relative h-[calc(100vh-260px)] min-h-[400px]"
             >
               <IssueMap
                 issues={filteredIssues}
@@ -131,6 +144,19 @@ const Index = () => {
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
+
+      {/* Donate bar */}
+      <div className="border-t bg-card px-4 py-3">
+        <a
+          href="https://linkfly.to/tanksnash"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 text-sm text-pink-600 dark:text-pink-400 hover:underline"
+        >
+          <Heart className="w-4 h-4" />
+          Donate to support CivicPulse
+        </a>
       </div>
 
       {/* Mobile FAB */}
