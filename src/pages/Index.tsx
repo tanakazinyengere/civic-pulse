@@ -104,7 +104,12 @@ const Index = () => {
               exit={{ opacity: 0 }}
               className="relative h-[calc(100vh-220px)] min-h-[400px]"
             >
-              <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} />
+              <IssueMap
+                issues={filteredIssues}
+                onIssueClick={setSelectedIssueId}
+                center={userLocation ? [userLocation.lat, userLocation.lng] : undefined}
+                zoom={userLocation?.zoom}
+              />
             </motion.div>
           ) : (
             <motion.div
