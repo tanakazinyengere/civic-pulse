@@ -205,7 +205,7 @@ const roadNames: Record<string, string> = {
   Lusaka: 'Cairo Rd',
   Cairo: 'Tahrir Square area',
   Casablanca: 'Boulevard Mohammed V',
-  Addis Ababa: 'Bole Rd',
+  'Addis Ababa': 'Bole Rd',
   Kigali: 'KN 3 Ave',
   Dakar: 'Avenue Cheikh Anta Diop',
 };
