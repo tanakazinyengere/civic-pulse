@@ -77,10 +77,10 @@ const Auth = () => {
           <div className="text-center">
             <span className="inline-block text-3xl mb-2">{mode === 'login' ? '👋' : '🚀'}</span>
             <h2 className="text-xl font-bold font-heading text-foreground">
-              {mode === 'login' ? 'Welcome Back' : 'Join CivicPulse'}
+              {mode === 'login' ? 'Welcome Back' : 'First Time User?'}
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
-              {mode === 'login' ? 'Sign in to your account' : 'Create your account to start reporting'}
+              {mode === 'login' ? 'Log in to continue where you left off' : 'Create your account to start reporting issues in your community'}
             </p>
           </div>
 
@@ -187,7 +187,7 @@ const Auth = () => {
             </div>
 
             <Button type="submit" disabled={loading} size="lg" className="w-full text-base">
-              {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+              {loading ? 'Please wait...' : mode === 'login' ? 'Log In' : 'Sign Up'}
             </Button>
           </form>
 
@@ -196,7 +196,7 @@ const Auth = () => {
               onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+              {mode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Log In'}
             </button>
           </div>
 

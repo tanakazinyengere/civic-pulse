@@ -63,6 +63,12 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
     };
   }, []);
 
+  // Update center/zoom when props change
+  useEffect(() => {
+    if (!mapRef.current) return;
+    mapRef.current.setView(center as L.LatLngExpression, zoom, { animate: true });
+  }, [center[0], center[1], zoom]);
+
   // Update markers when issues change
   useEffect(() => {
     if (!mapRef.current || !markersRef.current) return;
@@ -92,11 +98,6 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
 
       marker.addTo(markersRef.current!);
     });
-
-    if (issues.length > 0) {
-      const bounds = L.latLngBounds(issues.map((i) => [i.lat, i.lng] as [number, number]));
-      mapRef.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-    }
   }, [issues]);
 
   // Wire up click handler via window

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { MapPin, ArrowRight, Globe, Users, CheckCircle, ChevronDown, ExternalLink } from 'lucide-react';
+import { MapPin, ArrowRight, Globe, Users, CheckCircle, ChevronDown, ExternalLink, Heart } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 
-const countries = Object.keys(popularCities);
+const countries = Object.keys(popularCities).sort();
 
 const Landing = () => {
   const [step, setStep] = useState<'hero' | 'signup'>('hero');
@@ -72,7 +72,7 @@ const Landing = () => {
                 </p>
                 <p className="text-primary-foreground/60 mt-2 text-xs">
                   Created by <span className="font-semibold text-primary-foreground/80">Tanaka Zinyengere</span>.{' '}
-                  <a href="https://linfly.to/tanksnash" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-foreground/90 inline-flex items-center gap-1">
+                  <a href="https://linkfly.to/tanksnash" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-foreground/90 inline-flex items-center gap-1">
                     Learn more about our founder <ExternalLink className="w-3 h-3 inline" />
                   </a>
                 </p>
@@ -114,14 +114,23 @@ const Landing = () => {
                 </Button>
                 {!user && (
                   <div className="flex gap-3">
-                    <Button onClick={() => navigate('/auth')} variant="outline" size="lg" className="flex-1 text-sm">
-                      Sign In
+                    <Button onClick={() => navigate('/auth?mode=login')} variant="outline" size="lg" className="flex-1 text-sm">
+                      Log In
                     </Button>
-                    <Button onClick={() => navigate('/auth')} variant="secondary" size="lg" className="flex-1 text-sm">
+                    <Button onClick={() => navigate('/auth?mode=signup')} variant="secondary" size="lg" className="flex-1 text-sm">
                       Sign Up
                     </Button>
                   </div>
                 )}
+                <a
+                  href="https://linkfly.to/tanksnash"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border border-pink-300/30 bg-pink-50/50 dark:bg-pink-950/20 text-pink-600 dark:text-pink-400 text-sm font-medium hover:bg-pink-100/50 dark:hover:bg-pink-950/30 transition-colors"
+                >
+                  <Heart className="w-4 h-4" />
+                  Donate to support CivicPulse
+                </a>
               </motion.div>
             </div>
           </motion.div>
