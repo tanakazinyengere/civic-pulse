@@ -37,7 +37,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Header onReportClick={() => setReportOpen(true)} />
+      <Header
+        onReportClick={() => setReportOpen(true)}
+        cityName={userLocation?.city}
+        countryName={userLocation?.country}
+        onChangeCity={() => { clearLocation(); navigate('/'); }}
+      />
 
       {/* View Toggle + Filters */}
       <div className="container mx-auto px-4 pt-4 pb-2 max-w-5xl space-y-3">
