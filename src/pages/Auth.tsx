@@ -187,7 +187,7 @@ const Auth = () => {
             </div>
 
             <Button type="submit" disabled={loading} size="lg" className="w-full text-base">
-              {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+              {loading ? 'Please wait...' : mode === 'login' ? 'Log In' : 'Sign Up'}
             </Button>
           </form>
 
