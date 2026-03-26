@@ -32,6 +32,9 @@ export interface Issue {
   upvotes: number;
   downvotes: number;
   comments: Comment[];
+  city: string;
+  country: string;
+  isDemo?: boolean;
 }
 
 export const categoryLabels: Record<IssueCategory, string> = {
@@ -58,138 +61,178 @@ export const statusColors: Record<IssueStatus, string> = {
   resolved: '#22c55e',
 };
 
-export const mockIssues: Issue[] = [
+// Demo issue templates that get placed in whichever city the user selects
+interface DemoTemplate {
+  titleTemplate: string;
+  descriptionTemplate: string;
+  category: IssueCategory;
+  status: IssueStatus;
+  author: string;
+  authorAvatar: string;
+  createdAt: string;
+  upvotes: number;
+  downvotes: number;
+  comments: Comment[];
+  latOffset: number;
+  lngOffset: number;
+}
+
+const demoTemplates: DemoTemplate[] = [
   {
-    id: '1',
-    title: 'Major sewage burst on Samora Machel Ave',
-    description: 'A large sewage pipe has burst near the intersection of Samora Machel Avenue and Julius Nyerere Way. Raw sewage is flooding the road and sidewalk, creating a serious health hazard for pedestrians and nearby residents. Multiple families have been affected.',
+    titleTemplate: 'Major sewage burst on {road}',
+    descriptionTemplate: 'A large sewage pipe has burst near the main road in {city}. Raw sewage is flooding the road and sidewalk, creating a serious health hazard for pedestrians and nearby residents. Multiple families have been affected. This is a demo report to show how CivicPulse works.',
     category: 'sewage',
     status: 'open',
-    photos: [],
-    location: 'Samora Machel Ave, Harare CBD',
-    lat: -17.8292,
-    lng: 31.0522,
-    author: 'Tendai M.',
-    authorAvatar: 'TM',
+    author: 'Demo User A',
+    authorAvatar: 'DA',
     createdAt: '2 hours ago',
     upvotes: 24,
     downvotes: 1,
     comments: [
-      { id: 'c1', author: 'Chipo K.', avatar: 'CK', text: 'I can confirm this. The smell is terrible and it\'s getting worse by the hour.', createdAt: '1 hour ago' },
-      { id: 'c2', author: 'Farai P.', avatar: 'FP', text: 'We need to escalate this to Harare City Council immediately.', createdAt: '45 min ago' },
+      { id: 'dc1', author: 'Community Member', avatar: 'CM', text: 'I can confirm this. The smell is terrible and getting worse.', createdAt: '1 hour ago' },
+      { id: 'dc2', author: 'Local Resident', avatar: 'LR', text: 'We need to escalate this to the city council immediately.', createdAt: '45 min ago' },
     ],
+    latOffset: 0.005,
+    lngOffset: 0.008,
   },
   {
-    id: '2',
-    title: 'Dangerous pothole on Mutare Road',
-    description: 'There is a massive pothole on the Harare-Mutare Highway near Ruwa turnoff. It is deep enough to cause serious damage to vehicles. Three cars have already had flat tires today. Very dangerous at night.',
+    titleTemplate: 'Dangerous pothole on highway near {city}',
+    descriptionTemplate: 'There is a massive pothole on the main highway near {city}. It is deep enough to cause serious damage to vehicles. Three cars have already had flat tires today. Very dangerous at night. This is a demo report.',
     category: 'pothole',
     status: 'in-progress',
-    photos: [],
-    location: 'Harare-Mutare Rd, near Ruwa',
-    lat: -17.8850,
-    lng: 31.1750,
-    author: 'Moses T.',
-    authorAvatar: 'MT',
+    author: 'Demo User B',
+    authorAvatar: 'DB',
     createdAt: '5 hours ago',
     upvotes: 42,
     downvotes: 0,
     comments: [
-      { id: 'c3', author: 'ZINARA Rep', avatar: 'ZR', text: 'Road maintenance team has been dispatched. ETA 3 hours.', createdAt: '3 hours ago' },
+      { id: 'dc3', author: 'Roads Dept', avatar: 'RD', text: 'Road maintenance team has been dispatched. ETA 3 hours.', createdAt: '3 hours ago' },
     ],
+    latOffset: -0.015,
+    lngOffset: 0.02,
   },
   {
-    id: '3',
-    title: 'Street lights out along Chiremba Road',
-    description: 'All the street lights on Chiremba Road between Hatfield and Msasa have been out for five nights now. It\'s extremely dark and unsafe. Several muggings reported in the area.',
+    titleTemplate: 'Street lights out in {city} central area',
+    descriptionTemplate: 'All street lights in the central area of {city} have been out for five nights. It\'s extremely dark and unsafe. Several incidents reported. This is a demo report showing how CivicPulse tracks issues.',
     category: 'streetlight',
     status: 'open',
-    photos: [],
-    location: 'Chiremba Rd, Hatfield-Msasa',
-    lat: -17.8450,
-    lng: 31.0950,
-    author: 'Rudo N.',
-    authorAvatar: 'RN',
+    author: 'Demo User C',
+    authorAvatar: 'DC',
     createdAt: '1 day ago',
     upvotes: 18,
     downvotes: 2,
     comments: [],
+    latOffset: 0.01,
+    lngOffset: -0.01,
   },
   {
-    id: '4',
-    title: 'No water supply in Budiriro',
-    description: 'The entire Budiriro suburb has had no water for 4 days. No prior notice was given by the municipality. Residents are resorting to unsafe water sources. Children and elderly at risk.',
+    titleTemplate: 'No water supply in {city} suburbs',
+    descriptionTemplate: 'The suburban area of {city} has had no water for 4 days. No prior notice was given by the municipality. Residents are resorting to unsafe water sources. This is a demo report to illustrate the app.',
     category: 'water',
     status: 'open',
-    photos: [],
-    location: 'Budiriro, Harare',
-    lat: -17.8700,
-    lng: 30.9700,
-    author: 'David C.',
-    authorAvatar: 'DC',
+    author: 'Demo User D',
+    authorAvatar: 'DD',
     createdAt: '2 days ago',
     upvotes: 89,
     downvotes: 0,
     comments: [
-      { id: 'c4', author: 'Nyasha B.', avatar: 'NB', text: 'Same situation here. We have a baby and desperately need clean water.', createdAt: '1 day ago' },
-      { id: 'c5', author: 'Tapiwa S.', avatar: 'TS', text: 'I heard the main pipe from Morton Jaffray burst near Warren Park.', createdAt: '20 hours ago' },
+      { id: 'dc4', author: 'Concerned Parent', avatar: 'CP', text: 'We have a baby and desperately need clean water.', createdAt: '1 day ago' },
+      { id: 'dc5', author: 'Neighbor', avatar: 'NB', text: 'I heard the main pipe burst near the water treatment plant.', createdAt: '20 hours ago' },
     ],
+    latOffset: -0.02,
+    lngOffset: -0.015,
   },
   {
-    id: '5',
-    title: 'Illegal dumping at Mukuvisi River',
-    description: 'Large amounts of industrial waste have been illegally dumped along Mukuvisi River near Queensdale. It\'s blocking the waterway and polluting the river downstream. This affects communities in Mabvuku and Tafara.',
+    titleTemplate: 'Illegal dumping near {city} river',
+    descriptionTemplate: 'Large amounts of waste have been illegally dumped along the river near {city}. It\'s blocking the waterway and polluting the river downstream. This demo report shows how resolved issues are tracked.',
     category: 'waste',
     status: 'resolved',
-    photos: [],
-    location: 'Mukuvisi River, Queensdale',
-    lat: -17.8350,
-    lng: 31.1100,
-    author: 'Grace Z.',
-    authorAvatar: 'GZ',
+    author: 'Demo User E',
+    authorAvatar: 'DE',
     createdAt: '5 days ago',
     upvotes: 31,
     downvotes: 3,
     comments: [
-      { id: 'c6', author: 'EMA Officer', avatar: 'EO', text: 'Cleanup crew completed the work. The polluter has been identified and fined. Thank you for reporting!', createdAt: '1 day ago' },
+      { id: 'dc6', author: 'Environment Officer', avatar: 'EO', text: 'Cleanup crew completed the work. The polluter has been identified and fined. Thank you for reporting!', createdAt: '1 day ago' },
     ],
+    latOffset: 0.008,
+    lngOffset: 0.015,
   },
   {
-    id: '6',
-    title: 'Burst water main flooding Borrowdale Road',
-    description: 'A major water main has burst near Sam Levy\'s Village on Borrowdale Road. Water has been gushing for hours, flooding the road and nearby properties. Traffic is heavily affected.',
+    titleTemplate: 'Burst water main flooding {city} road',
+    descriptionTemplate: 'A major water main has burst on a busy road in {city}. Water has been gushing for hours, flooding the road and nearby properties. Traffic is heavily affected. This is a demo report.',
     category: 'water',
     status: 'in-progress',
-    photos: [],
-    location: 'Borrowdale Rd, near Sam Levy\'s',
-    lat: -17.7850,
-    lng: 31.0750,
-    author: 'Tatenda H.',
-    authorAvatar: 'TH',
+    author: 'Demo User F',
+    authorAvatar: 'DF',
     createdAt: '6 hours ago',
     upvotes: 37,
     downvotes: 1,
     comments: [
-      { id: 'c7', author: 'Harare Water', avatar: 'HW', text: 'Team is on site. Repair expected to take 4-6 hours.', createdAt: '4 hours ago' },
+      { id: 'dc7', author: 'Water Authority', avatar: 'WA', text: 'Team is on site. Repair expected to take 4-6 hours.', createdAt: '4 hours ago' },
     ],
+    latOffset: -0.008,
+    lngOffset: 0.005,
   },
   {
-    id: '7',
-    title: 'Collapsed road in Mbare',
-    description: 'A section of the road near Mbare Musika has collapsed, creating a sinkhole approximately 3 meters wide. Extremely dangerous for pedestrians and vehicles.',
+    titleTemplate: 'Collapsed road section in {city}',
+    descriptionTemplate: 'A section of the road near the main market in {city} has collapsed, creating a sinkhole approximately 3 meters wide. Extremely dangerous for pedestrians and vehicles. This is a demo report.',
     category: 'pothole',
     status: 'open',
-    photos: [],
-    location: 'Near Mbare Musika, Harare',
-    lat: -17.8550,
-    lng: 31.0350,
-    author: 'Simba R.',
-    authorAvatar: 'SR',
+    author: 'Demo User G',
+    authorAvatar: 'DG',
     createdAt: '8 hours ago',
     upvotes: 56,
     downvotes: 0,
     comments: [
-      { id: 'c8', author: 'Kudzi M.', avatar: 'KM', text: 'This is extremely dangerous! A kombi almost fell in this morning.', createdAt: '6 hours ago' },
+      { id: 'dc8', author: 'Commuter', avatar: 'CO', text: 'This is extremely dangerous! A bus almost fell in this morning.', createdAt: '6 hours ago' },
     ],
+    latOffset: 0.012,
+    lngOffset: -0.007,
   },
 ];
+
+const roadNames: Record<string, string> = {
+  Harare: 'Samora Machel Ave',
+  Bulawayo: 'Robert Mugabe Way',
+  Johannesburg: 'Commissioner St',
+  'Cape Town': 'Long St',
+  Nairobi: 'Kenyatta Ave',
+  Lagos: 'Broad St',
+  Accra: 'Independence Ave',
+  'Dar es Salaam': 'Ali Hassan Mwinyi Rd',
+  Kampala: 'Kampala Rd',
+  Lusaka: 'Cairo Rd',
+  Cairo: 'Tahrir Square area',
+  Casablanca: 'Boulevard Mohammed V',
+  Addis Ababa: 'Bole Rd',
+  Kigali: 'KN 3 Ave',
+  Dakar: 'Avenue Cheikh Anta Diop',
+};
+
+export function getDemoIssuesForCity(cityName: string, countryName: string, lat: number, lng: number): Issue[] {
+  const road = roadNames[cityName] || 'Main Road';
+  return demoTemplates.map((t, i) => ({
+    id: `demo-${cityName.toLowerCase().replace(/\s/g, '-')}-${i + 1}`,
+    title: t.titleTemplate.replace('{road}', road).replace('{city}', cityName),
+    description: t.descriptionTemplate.replace(/\{city\}/g, cityName),
+    category: t.category,
+    status: t.status,
+    photos: [],
+    location: `${road}, ${cityName}`,
+    lat: lat + t.latOffset,
+    lng: lng + t.lngOffset,
+    author: t.author,
+    authorAvatar: t.authorAvatar,
+    createdAt: t.createdAt,
+    upvotes: t.upvotes,
+    downvotes: t.downvotes,
+    comments: t.comments,
+    city: cityName,
+    country: countryName,
+    isDemo: true,
+  }));
+}
+
+// Keep backward compat - default Harare issues
+export const mockIssues: Issue[] = getDemoIssuesForCity('Harare', 'Zimbabwe', -17.83, 31.05);

@@ -196,7 +196,7 @@ const Auth = () => {
               onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+              {mode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Log In'}
             </button>
           </div>
 
