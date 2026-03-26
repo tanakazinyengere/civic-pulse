@@ -13,6 +13,13 @@ import { mockIssues, type IssueCategory } from '@/lib/mockData';
 import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
 const Index = () => {
+  const navigate = useNavigate();
+  const userLocation = getStoredLocation();
+
+  useEffect(() => {
+    if (!userLocation) navigate('/');
+  }, []);
+
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
