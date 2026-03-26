@@ -20,9 +20,11 @@ const createMarkerIcon = (color: string) => {
 interface IssueMapProps {
   issues: Issue[];
   onIssueClick: (id: string) => void;
+  center?: [number, number];
+  zoom?: number;
 }
 
-const IssueMap = ({ issues, onIssueClick }: IssueMapProps) => {
+const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }: IssueMapProps) => {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
@@ -32,14 +34,24 @@ const IssueMap = ({ issues, onIssueClick }: IssueMapProps) => {
     if (!containerRef.current || mapRef.current) return;
 
     const map = L.map(containerRef.current, {
-      center: [-17.83, 31.05],
-      zoom: 12,
+      center: center as L.LatLngExpression,
+      zoom: zoom,
       zoomControl: false,
       attributionControl: false,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri',
+      maxZoom: 18,
+    }).addTo(map);
+
+    // Add street labels on top of satellite
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18,
+    }).addTo(map);
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18,
     }).addTo(map);
 
     markersRef.current = L.layerGroup().addTo(map);

@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Map, List, Plus } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import StatsBar from '@/components/StatsBar';
 import CategoryFilter from '@/components/CategoryFilter';
@@ -9,8 +10,16 @@ import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
 import { mockIssues, type IssueCategory } from '@/lib/mockData';
+import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
 const Index = () => {
+  const navigate = useNavigate();
+  const userLocation = getStoredLocation();
+
+  useEffect(() => {
+    if (!userLocation) navigate('/');
+  }, []);
+
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
@@ -28,7 +37,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Header onReportClick={() => setReportOpen(true)} />
+      <Header
+        onReportClick={() => setReportOpen(true)}
+        cityName={userLocation?.city}
+        countryName={userLocation?.country}
+        onChangeCity={() => { clearLocation(); navigate('/'); }}
+      />
 
       {/* View Toggle + Filters */}
       <div className="container mx-auto px-4 pt-4 pb-2 max-w-5xl space-y-3">
@@ -90,7 +104,12 @@ const Index = () => {
               exit={{ opacity: 0 }}
               className="relative h-[calc(100vh-220px)] min-h-[400px]"
             >
-              <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} />
+              <IssueMap
+                issues={filteredIssues}
+                onIssueClick={setSelectedIssueId}
+                center={userLocation ? [userLocation.lat, userLocation.lng] : undefined}
+                zoom={userLocation?.zoom}
+              />
             </motion.div>
           ) : (
             <motion.div
