@@ -77,10 +77,10 @@ const Auth = () => {
           <div className="text-center">
             <span className="inline-block text-3xl mb-2">{mode === 'login' ? '👋' : '🚀'}</span>
             <h2 className="text-xl font-bold font-heading text-foreground">
-              {mode === 'login' ? 'Welcome Back' : 'Join CivicPulse'}
+              {mode === 'login' ? 'Welcome Back' : 'First Time User?'}
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
-              {mode === 'login' ? 'Sign in to your account' : 'Create your account to start reporting'}
+              {mode === 'login' ? 'Log in to continue where you left off' : 'Create your account to start reporting issues in your community'}
             </p>
           </div>
 
