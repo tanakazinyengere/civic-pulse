@@ -13,6 +13,7 @@ const Landing = () => {
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const cities = selectedCountry ? popularCities[selectedCountry]?.cities ?? [] : [];
 
