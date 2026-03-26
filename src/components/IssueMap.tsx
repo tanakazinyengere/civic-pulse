@@ -24,7 +24,7 @@ interface IssueMapProps {
   zoom?: number;
 }
 
-const IssueMap = ({ issues, onIssueClick }: IssueMapProps) => {
+const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }: IssueMapProps) => {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
