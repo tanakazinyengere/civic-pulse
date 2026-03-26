@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { MapPin, ArrowRight, Globe, Users, CheckCircle, ChevronDown } from 'lucide-react';
+import { MapPin, ArrowRight, Globe, Users, CheckCircle, ChevronDown, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 
 const countries = Object.keys(popularCities);
 
