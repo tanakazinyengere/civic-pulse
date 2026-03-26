@@ -70,6 +70,12 @@ const Landing = () => {
                 <p className="text-primary-foreground/80 mt-3 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">
                   Report sewage bursts, potholes, water outages & more. Your community sees it, votes on it, and pushes for resolution.
                 </p>
+                <p className="text-primary-foreground/60 mt-2 text-xs">
+                  Created by <span className="font-semibold text-primary-foreground/80">Tanaka Zinyengere</span>.{' '}
+                  <a href="https://linfly.to/tanksnash" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-foreground/90 inline-flex items-center gap-1">
+                    Learn more about our founder <ExternalLink className="w-3 h-3 inline" />
+                  </a>
+                </p>
               </motion.div>
             </div>
 
