@@ -107,11 +107,21 @@ const Landing = () => {
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="pt-4"
+                className="pt-4 space-y-3"
               >
                 <Button onClick={() => setStep('signup')} size="lg" className="w-full gap-2 text-base">
                   Start Pulsing <ArrowRight className="w-4 h-4" />
                 </Button>
+                {!user && (
+                  <div className="flex gap-3">
+                    <Button onClick={() => navigate('/auth')} variant="outline" size="lg" className="flex-1 text-sm">
+                      Sign In
+                    </Button>
+                    <Button onClick={() => navigate('/auth')} variant="secondary" size="lg" className="flex-1 text-sm">
+                      Sign Up
+                    </Button>
+                  </div>
+                )}
               </motion.div>
             </div>
           </motion.div>
