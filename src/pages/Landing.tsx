@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import DonateModal from '@/components/DonateModal';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const countries = Object.keys(popularCities).sort();
 
@@ -12,6 +14,7 @@ const Landing = () => {
   const [step, setStep] = useState<'hero' | 'signup'>('hero');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
+  const [donateOpen, setDonateOpen] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -35,13 +38,18 @@ const Landing = () => {
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
       <header className="civic-gradient">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-foreground/20 backdrop-blur-sm">
-            <MapPin className="w-5 h-5 text-primary-foreground" />
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-foreground/20 backdrop-blur-sm">
+              <MapPin className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicPulse</h1>
+              <p className="text-xs text-primary-foreground/70">Report. Vote. Resolve.</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicPulse</h1>
-            <p className="text-xs text-primary-foreground/70">Report. Vote. Resolve.</p>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -57,11 +65,7 @@ const Landing = () => {
           >
             {/* Hero */}
             <div className="civic-gradient px-4 pb-12 pt-6 text-center">
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.1 }}
-              >
+              <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>
                 <span className="inline-block text-4xl mb-4">🏙️</span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground font-heading leading-tight max-w-md mx-auto">
                   Your city's issues,{' '}
@@ -83,7 +87,7 @@ const Landing = () => {
             <div className="container mx-auto px-4 py-8 max-w-md space-y-4 flex-1">
               {[
                 { icon: Globe, title: 'See your city', desc: 'Real-time map of reported issues near you' },
-                { icon: Users, title: 'Community-powered', desc: 'Upvote to prioritize what matters most' },
+                { icon: Users, title: 'Community-powered', desc: 'Upvote ▲ to prioritize what matters most' },
                 { icon: CheckCircle, title: 'Track progress', desc: 'Watch issues go from red → orange → green' },
               ].map((f, i) => (
                 <motion.div
@@ -103,12 +107,7 @@ const Landing = () => {
                 </motion.div>
               ))}
 
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="pt-4 space-y-3"
-              >
+              <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }} className="pt-4 space-y-3">
                 <Button onClick={() => setStep('signup')} size="lg" className="w-full gap-2 text-base">
                   Start Pulsing <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -122,15 +121,13 @@ const Landing = () => {
                     </Button>
                   </div>
                 )}
-                <a
-                  href="https://linkfly.to/tanksnash"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  onClick={() => setDonateOpen(true)}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border border-pink-300/30 bg-pink-50/50 dark:bg-pink-950/20 text-pink-600 dark:text-pink-400 text-sm font-medium hover:bg-pink-100/50 dark:hover:bg-pink-950/30 transition-colors"
                 >
                   <Heart className="w-4 h-4" />
                   Donate to support CivicPulse
-                </a>
+                </button>
               </motion.div>
             </div>
           </motion.div>
@@ -151,28 +148,21 @@ const Landing = () => {
                 </p>
               </div>
 
-              {/* Country select */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Country</label>
                 <div className="relative">
                   <select
                     value={selectedCountry}
-                    onChange={(e) => {
-                      setSelectedCountry(e.target.value);
-                      setSelectedCity('');
-                    }}
+                    onChange={(e) => { setSelectedCountry(e.target.value); setSelectedCity(''); }}
                     className="w-full h-11 px-3 pr-10 rounded-lg border border-input bg-card text-foreground text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="">Select your country</option>
-                    {countries.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
+                    {countries.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
-              {/* City select */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">City</label>
                 <div className="relative">
@@ -183,34 +173,25 @@ const Landing = () => {
                     className="w-full h-11 px-3 pr-10 rounded-lg border border-input bg-card text-foreground text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">Select your city</option>
-                    {cities.map((c) => (
-                      <option key={c.name} value={c.name}>{c.name}</option>
-                    ))}
+                    {cities.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
                   </select>
                   <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
-              <Button
-                onClick={handleStart}
-                disabled={!selectedCountry || !selectedCity}
-                size="lg"
-                className="w-full gap-2 text-base"
-              >
+              <Button onClick={handleStart} disabled={!selectedCountry || !selectedCity} size="lg" className="w-full gap-2 text-base">
                 <MapPin className="w-4 h-4" />
                 Enter {selectedCity || 'your city'}
               </Button>
 
-              <button
-                onClick={() => setStep('hero')}
-                className="w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
+              <button onClick={() => setStep('hero')} className="w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors">
                 ← Back
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
     </div>
   );
 };

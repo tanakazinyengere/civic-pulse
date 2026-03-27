@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Map, List, Plus, Heart } from 'lucide-react';
+import { Map, List, Plus, Heart, Search } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -9,6 +9,7 @@ import IssueCard from '@/components/IssueCard';
 import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
+import DonateModal from '@/components/DonateModal';
 import { getDemoIssuesForCity, type IssueCategory } from '@/lib/mockData';
 import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
@@ -20,7 +21,6 @@ const Index = () => {
     if (!userLocation) navigate('/');
   }, []);
 
-  // Generate demo issues for the user's selected city
   const cityIssues = useMemo(() => {
     if (!userLocation) return [];
     return getDemoIssuesForCity(userLocation.city, userLocation.country, userLocation.lat, userLocation.lng);
@@ -30,14 +30,19 @@ const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
+  const [donateOpen, setDonateOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredIssues = useMemo(
-    () =>
-      selectedCategory === 'all'
-        ? cityIssues
-        : cityIssues.filter((i) => i.category === selectedCategory),
-    [selectedCategory, cityIssues]
-  );
+  const filteredIssues = useMemo(() => {
+    let issues = selectedCategory === 'all' ? cityIssues : cityIssues.filter((i) => i.category === selectedCategory);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      issues = issues.filter(
+        (i) => i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.location.toLowerCase().includes(q)
+      );
+    }
+    return issues;
+  }, [selectedCategory, cityIssues, searchQuery]);
 
   const selectedIssue = cityIssues.find((i) => i.id === selectedIssueId);
 
@@ -57,8 +62,18 @@ const Index = () => {
         </p>
       </div>
 
-      {/* View Toggle + Filters */}
+      {/* Search + View Toggle + Filters */}
       <div className="container mx-auto px-4 pt-4 pb-2 max-w-5xl space-y-3">
+        {/* Search bar */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search issues by title, location, or description..."
+            className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+          />
+        </div>
         <div className="flex items-center justify-between">
           <StatsBar issues={cityIssues} />
         </div>
@@ -67,24 +82,18 @@ const Index = () => {
             <button
               onClick={() => setView('map')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
-                view === 'map'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
+                view === 'map' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <Map className="w-4 h-4" />
-              Map
+              <Map className="w-4 h-4" /> Map
             </button>
             <button
               onClick={() => setView('list')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
-                view === 'list'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
+                view === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <List className="w-4 h-4" />
-              List
+              <List className="w-4 h-4" /> List
             </button>
           </div>
           <div className="flex-1 overflow-hidden">
@@ -97,48 +106,22 @@ const Index = () => {
       <div className="flex-1 container mx-auto px-4 pb-6 max-w-5xl">
         <AnimatePresence mode="wait">
           {selectedIssue ? (
-            <motion.div
-              key="detail"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="max-w-2xl mx-auto py-2"
-            >
-              <IssueDetail
-                issue={selectedIssue}
-                onBack={() => setSelectedIssueId(null)}
-              />
+            <motion.div key="detail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto py-2">
+              <IssueDetail issue={selectedIssue} onBack={() => setSelectedIssueId(null)} />
             </motion.div>
           ) : view === 'map' ? (
-            <motion.div
-              key="map"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="relative h-[calc(100vh-260px)] min-h-[400px]"
-            >
-              <IssueMap
-                issues={filteredIssues}
-                onIssueClick={setSelectedIssueId}
-                center={userLocation ? [userLocation.lat, userLocation.lng] : undefined}
-                zoom={userLocation?.zoom}
-              />
+            <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative h-[calc(100vh-320px)] min-h-[400px]">
+              <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} center={userLocation ? [userLocation.lat, userLocation.lng] : undefined} zoom={userLocation?.zoom} />
             </motion.div>
           ) : (
-            <motion.div
-              key="list"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="max-w-2xl mx-auto space-y-4 py-2"
-            >
+            <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">
               {filteredIssues.map((issue) => (
                 <IssueCard key={issue.id} issue={issue} onClick={setSelectedIssueId} />
               ))}
               {filteredIssues.length === 0 && (
                 <div className="text-center py-12 text-muted-foreground">
                   <p className="text-lg font-heading font-semibold">No issues found</p>
-                  <p className="text-sm mt-1">Try a different category or report a new issue</p>
+                  <p className="text-sm mt-1">Try a different category or search term</p>
                 </div>
               )}
             </motion.div>
@@ -148,15 +131,13 @@ const Index = () => {
 
       {/* Donate bar */}
       <div className="border-t bg-card px-4 py-3">
-        <a
-          href="https://linkfly.to/tanksnash"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 text-sm text-pink-600 dark:text-pink-400 hover:underline"
+        <button
+          onClick={() => setDonateOpen(true)}
+          className="flex items-center justify-center gap-2 w-full text-sm text-pink-600 dark:text-pink-400 hover:underline"
         >
           <Heart className="w-4 h-4" />
           Donate to support CivicPulse
-        </a>
+        </button>
       </div>
 
       {/* Mobile FAB */}
@@ -168,6 +149,7 @@ const Index = () => {
       </button>
 
       <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} />
+      <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
     </div>
   );
 };

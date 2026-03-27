@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowLeft, MapPin, ThumbsUp, ThumbsDown, Send, ExternalLink } from 'lucide-react';
+import { ArrowLeft, MapPin, Send, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { type Issue, categoryLabels, categoryIcons, statusColors } from '@/lib/mockData';
+import VoteButtons from '@/components/VoteButtons';
 
 interface IssueDetailProps {
   issue: Issue;
@@ -17,37 +18,14 @@ const statusLabel: Record<string, string> = {
 };
 
 const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
-  const [upvotes, setUpvotes] = useState(issue.upvotes);
-  const [downvotes, setDownvotes] = useState(issue.downvotes);
-  const [voted, setVoted] = useState<'up' | 'down' | null>(null);
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState(issue.comments);
-
-  const handleVote = (type: 'up' | 'down') => {
-    if (voted === type) {
-      setVoted(null);
-      if (type === 'up') setUpvotes((v) => v - 1);
-      else setDownvotes((v) => v - 1);
-    } else {
-      if (voted === 'up') setUpvotes((v) => v - 1);
-      if (voted === 'down') setDownvotes((v) => v - 1);
-      setVoted(type);
-      if (type === 'up') setUpvotes((v) => v + 1);
-      else setDownvotes((v) => v + 1);
-    }
-  };
 
   const handleComment = () => {
     if (!comment.trim()) return;
     setComments([
       ...comments,
-      {
-        id: `new-${Date.now()}`,
-        author: 'You',
-        avatar: 'YO',
-        text: comment.trim(),
-        createdAt: 'Just now',
-      },
+      { id: `new-${Date.now()}`, author: 'You', avatar: 'YO', text: comment.trim(), createdAt: 'Just now' },
     ]);
     setComment('');
   };
@@ -68,7 +46,6 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
       </button>
 
       <div className="civic-card overflow-hidden">
-        {/* Geotagged Photos */}
         {issue.photos.length > 0 && (
           <div className="flex overflow-x-auto gap-0.5">
             {issue.photos.map((photo, i) => (
@@ -92,10 +69,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
             </span>
             <span
               className="text-xs font-semibold px-2.5 py-1 rounded-full"
-              style={{
-                backgroundColor: statusColors[issue.status] + '18',
-                color: statusColors[issue.status],
-              }}
+              style={{ backgroundColor: statusColors[issue.status] + '18', color: statusColors[issue.status] }}
             >
               ● {statusLabel[issue.status]}
             </span>
@@ -130,21 +104,12 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
             </a>
           </div>
 
-          <div className="flex items-center gap-3 pt-3 border-t">
-            <button
-              onClick={() => handleVote('up')}
-              className={`vote-btn ${voted === 'up' ? 'vote-btn-active-up' : ''}`}
-            >
-              <ThumbsUp className="w-4 h-4" />
-              {upvotes}
-            </button>
-            <button
-              onClick={() => handleVote('down')}
-              className={`vote-btn ${voted === 'down' ? 'vote-btn-active-down' : ''}`}
-            >
-              <ThumbsDown className="w-4 h-4" />
-              {downvotes}
-            </button>
+          <div className="pt-3 border-t">
+            <VoteButtons
+              initialUpvotes={issue.upvotes}
+              initialDownvotes={issue.downvotes}
+              commentsCount={comments.length}
+            />
           </div>
         </div>
       </div>
@@ -152,7 +117,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
       {/* Comments */}
       <div className="civic-card p-5 space-y-4">
         <h3 className="font-heading font-semibold text-card-foreground">
-          Comments ({comments.length})
+          ◂ Comments ({comments.length})
         </h3>
 
         <AnimatePresence>
@@ -188,18 +153,10 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
             placeholder="Add a comment..."
             className="min-h-[60px] resize-none bg-secondary/50"
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleComment();
-              }
+              if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleComment(); }
             }}
           />
-          <Button
-            onClick={handleComment}
-            disabled={!comment.trim()}
-            size="icon"
-            className="shrink-0 self-end"
-          >
+          <Button onClick={handleComment} disabled={!comment.trim()} size="icon" className="shrink-0 self-end">
             <Send className="w-4 h-4" />
           </Button>
         </div>

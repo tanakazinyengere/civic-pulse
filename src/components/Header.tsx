@@ -2,6 +2,9 @@ import { MapPin, Plus, ChevronDown, LogOut, User, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import ThemeToggle from '@/components/ThemeToggle';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import CivicLevel from '@/components/CivicLevel';
 
 interface HeaderProps {
   onReportClick: () => void;
@@ -45,18 +48,25 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
+          <ThemeToggle />
+          
           {user ? (
             <>
               {(isAdmin || isMunicipality) && (
-                <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground text-[10px] font-semibold">
+                <button
+                  onClick={() => isAdmin && navigate('/admin')}
+                  className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground text-[10px] font-semibold hover:bg-primary-foreground/20 transition-colors"
+                >
                   <Shield className="w-3 h-3" />
                   {isAdmin ? 'Admin' : 'Municipality'}
-                </div>
+                </button>
               )}
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground text-xs">
                 <User className="w-3 h-3" />
-                <span className="hidden sm:inline max-w-[100px] truncate">{profile?.display_name || 'User'}</span>
+                <span className="hidden sm:inline max-w-[80px] truncate">{profile?.display_name || 'User'}</span>
+                {profile && <CivicLevel points={profile.points || 0} level={profile.level || 1} compact />}
               </div>
               <Button
                 onClick={onReportClick}
