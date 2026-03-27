@@ -1,6 +1,7 @@
-import { MapPin, ThumbsUp, ThumbsDown, MessageCircle } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { type Issue, categoryLabels, categoryIcons, statusColors } from '@/lib/mockData';
+import VoteButtons from '@/components/VoteButtons';
 
 interface IssueCardProps {
   issue: Issue;
@@ -72,23 +73,13 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t">
-          <div className="flex items-center gap-3">
-            <span className="vote-btn vote-btn-active-up text-xs">
-              <ThumbsUp className="w-3 h-3" />
-              {issue.upvotes}
-            </span>
-            <span className="vote-btn text-xs">
-              <ThumbsDown className="w-3 h-3" />
-              {issue.downvotes}
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <MessageCircle className="w-3 h-3" />
-              {comments.length}
-            </span>
-            <span className="text-xs text-muted-foreground">{issue.createdAt}</span>
-          </div>
+          <VoteButtons
+            initialUpvotes={issue.upvotes}
+            initialDownvotes={issue.downvotes}
+            commentsCount={comments.length}
+            compact
+          />
+          <span className="text-xs text-muted-foreground">{issue.createdAt}</span>
         </div>
       </div>
     </motion.div>
