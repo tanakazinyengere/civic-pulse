@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import StatsBar from '@/components/StatsBar';
 import CategoryFilter from '@/components/CategoryFilter';
 import IssueCard from '@/components/IssueCard';
+import Footer from '@/components/Footer';
 import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
