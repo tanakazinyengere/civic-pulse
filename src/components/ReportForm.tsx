@@ -1,11 +1,13 @@
 import { useState, useRef } from 'react';
-import { X, Camera, MapPin, Loader2, ImageIcon } from 'lucide-react';
+import { X, Camera, MapPin, Loader2, ImageIcon, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { type IssueCategory, categoryLabels, categoryIcons } from '@/lib/mockData';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 interface ReportFormProps {
   open: boolean;
