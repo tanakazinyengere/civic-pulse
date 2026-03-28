@@ -63,11 +63,14 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                   {isAdmin ? 'Admin' : 'Municipality'}
                 </button>
               )}
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground text-xs">
+              <button
+                onClick={() => navigate('/civic-level')}
+                className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground text-xs hover:bg-primary-foreground/20 transition-colors"
+              >
                 <User className="w-3 h-3" />
                 <span className="hidden sm:inline max-w-[80px] truncate">{profile?.display_name || 'User'}</span>
                 {profile && <CivicLevel points={profile.points || 0} level={profile.level || 1} compact />}
-              </div>
+              </button>
               <Button
                 onClick={onReportClick}
                 size="sm"
