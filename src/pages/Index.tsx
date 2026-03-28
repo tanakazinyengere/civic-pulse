@@ -143,13 +143,15 @@ const Index = () => {
         </button>
       </div>
 
-      {/* Mobile FAB */}
-      <button
-        onClick={() => setReportOpen(true)}
-        className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
-      >
-        <Plus className="w-6 h-6" />
-      </button>
+      {/* Mobile FAB - only for logged in users */}
+      {user && (
+        <button
+          onClick={() => setReportOpen(true)}
+          className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
+        >
+          <Plus className="w-6 h-6" />
+        </button>
+      )}
 
       <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} />
       <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
