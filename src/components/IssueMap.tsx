@@ -78,8 +78,10 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
     issues.forEach((issue) => {
       const statusLabel = issue.status === 'open' ? '● Open' : issue.status === 'in-progress' ? '● In Progress' : '● Resolved';
 
+      const isActive = issue.comments.length > 1 || issue.upvotes > 30;
+
       const marker = L.marker([issue.lat, issue.lng], {
-        icon: createMarkerIcon(statusColors[issue.status]),
+        icon: createMarkerIcon(statusColors[issue.status], isActive),
       });
 
       marker.bindPopup(`
