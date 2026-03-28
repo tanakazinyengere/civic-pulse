@@ -71,7 +71,7 @@ const Index = () => {
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search issues by title, location, or description..."
+            placeholder="Search community concerns by title, location, or description..."
             className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
           />
         </div>

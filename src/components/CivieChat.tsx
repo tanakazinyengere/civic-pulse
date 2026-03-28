@@ -26,7 +26,7 @@ const getResponse = (input: string): string => {
   for (const [key, val] of Object.entries(botResponses)) {
     if (lower.includes(key.split(' ').slice(0, 3).join(' ')) || lower === key) return val;
   }
-  return "Thanks for your message! I'm **Civie**, your CivicPulse assistant. I can help you with reporting issues, understanding how voting works, or navigating the app. Try asking me one of the quick questions! 😊";
+  return "Thanks for your message! I'm **Civie**, your CivicPulse assistant. I can help you voice concerns, understand how civic advocacy works, or navigate the platform. Try asking me one of the quick questions! 😊";
 };
 
 const CivieChat = () => {

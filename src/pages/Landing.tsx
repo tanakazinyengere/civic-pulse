@@ -92,9 +92,9 @@ const Landing = () => {
             {/* Features */}
             <div className="container mx-auto px-4 py-8 max-w-md space-y-4 flex-1">
               {[
-                { icon: Globe, title: 'See your city', desc: 'Real-time map of reported issues near you' },
-                { icon: Users, title: 'Community-powered', desc: 'Upvote ▲ to prioritize what matters most' },
-                { icon: CheckCircle, title: 'Track progress', desc: 'Watch issues go from red → orange → green' },
+                { icon: Globe, title: 'See your community', desc: 'Real-time map of concerns voiced in your area' },
+                { icon: Users, title: 'Advocate together', desc: 'Upvote ▲ to amplify what matters most to your community' },
+                { icon: CheckCircle, title: 'Drive change', desc: 'Collaborate to move concerns from voiced → acknowledged → resolved' },
               ].map((f, i) => (
                 <motion.div
                   key={f.title}
