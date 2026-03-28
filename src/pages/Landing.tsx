@@ -198,6 +198,7 @@ const Landing = () => {
         )}
       </AnimatePresence>
       <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
+      <Footer />
     </div>
   );
 };
