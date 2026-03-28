@@ -74,11 +74,11 @@ const Landing = () => {
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>
                 <span className="inline-block text-4xl mb-4">🏙️</span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground font-heading leading-tight max-w-md mx-auto">
-                  Your city's issues,{' '}
-                  <span className="text-accent">mapped & tracked</span>
+                  Your community's voice,{' '}
+                  <span className="text-accent">amplified & united</span>
                 </h2>
                 <p className="text-primary-foreground/80 mt-3 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">
-                  Report sewage bursts, potholes, water outages & more. Your community sees it, votes on it, and pushes for resolution.
+                  Advocate for change — voice concerns about sewage, potholes, water outages & more. Collaborate with your neighbors and drive real impact.
                 </p>
                 <p className="text-primary-foreground/60 mt-2 text-xs">
                   Created by <span className="font-semibold text-primary-foreground/80">Tanaka Zinyengere</span>.{' '}
