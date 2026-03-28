@@ -59,7 +59,7 @@ const Index = () => {
       {/* Demo banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
         <p className="text-center text-xs text-accent-foreground/70">
-          📋 These are <strong>demo reports</strong> to show how CivicPulse works in {userLocation?.city}. Sign up to create real reports!
+          🗣️ These are <strong>demo concerns</strong> to show how CivicPulse works in {userLocation?.city}. Sign up to become a civic advocate!
         </p>
       </div>
 
