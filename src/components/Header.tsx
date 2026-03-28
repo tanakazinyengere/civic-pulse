@@ -43,7 +43,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                 <ChevronDown className="w-3 h-3" />
               </button>
             ) : (
-              <p className="text-xs text-primary-foreground/70">Report. Vote. Resolve.</p>
+              <p className="text-xs text-primary-foreground/70">Voice. Advocate. Collaborate.</p>
             )}
           </div>
         </div>
