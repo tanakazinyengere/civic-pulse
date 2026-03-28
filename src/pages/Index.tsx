@@ -17,6 +17,7 @@ import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
 const Index = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const userLocation = getStoredLocation();
 
   useEffect(() => {
