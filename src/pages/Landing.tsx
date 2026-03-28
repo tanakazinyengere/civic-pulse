@@ -51,7 +51,11 @@ const Landing = () => {
             </div>
           </div>
           <div className="flex items-center gap-1">
+            <LanguageSwitcher />
             <ThemeToggle />
+            <Button onClick={() => navigate('/pricing')} variant="ghost" size="sm" className="text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
+              Pricing
+            </Button>
           </div>
         </div>
       </header>
