@@ -1,11 +1,13 @@
 import { useState, useRef } from 'react';
-import { X, Camera, MapPin, Loader2, ImageIcon } from 'lucide-react';
+import { X, Camera, MapPin, Loader2, ImageIcon, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { type IssueCategory, categoryLabels, categoryIcons } from '@/lib/mockData';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 interface ReportFormProps {
   open: boolean;
@@ -22,6 +24,8 @@ interface PhotoWithGeo {
 }
 
 const ReportForm = ({ open, onClose }: ReportFormProps) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<IssueCategory>('sewage');
@@ -29,6 +33,42 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
   const [photos, setPhotos] = useState<PhotoWithGeo[]>([]);
   const [gettingLocation, setGettingLocation] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  if (open && !user) {
+    return (
+      <AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[2000] bg-foreground/40 backdrop-blur-sm flex items-end sm:items-center justify-center"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 60, opacity: 0 }}
+            className="bg-card w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-8 text-center shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="text-4xl mb-4 block">🗣️</span>
+            <h2 className="text-xl font-bold font-heading text-card-foreground mb-2">Join the Movement</h2>
+            <p className="text-sm text-muted-foreground mb-6">
+              Sign in to voice your concerns, advocate for your community, and collaborate with neighbors to drive change.
+            </p>
+            <div className="flex gap-3">
+              <Button onClick={() => { onClose(); navigate('/auth?mode=login'); }} className="flex-1 gap-2">
+                <LogIn className="w-4 h-4" /> Log In
+              </Button>
+              <Button onClick={() => { onClose(); navigate('/auth?mode=signup'); }} variant="secondary" className="flex-1">
+                Sign Up
+              </Button>
+            </div>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -129,7 +169,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-5 border-b">
-              <h2 className="text-lg font-bold font-heading text-card-foreground">Report an Issue</h2>
+              <h2 className="text-lg font-bold font-heading text-card-foreground">Voice a Concern</h2>
               <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
                 <X className="w-5 h-5" />
               </button>

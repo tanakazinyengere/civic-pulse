@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { Map, List, Plus, Heart, Search } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +17,7 @@ import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
 const Index = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const userLocation = getStoredLocation();
 
   useEffect(() => {
@@ -59,7 +61,7 @@ const Index = () => {
       {/* Demo banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
         <p className="text-center text-xs text-accent-foreground/70">
-          📋 These are <strong>demo reports</strong> to show how CivicPulse works in {userLocation?.city}. Sign up to create real reports!
+          🗣️ These are <strong>demo concerns</strong> to show how CivicPulse works in {userLocation?.city}. Sign up to become a civic advocate!
         </p>
       </div>
 
@@ -71,7 +73,7 @@ const Index = () => {
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search issues by title, location, or description..."
+            placeholder="Search community concerns by title, location, or description..."
             className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
           />
         </div>
@@ -141,13 +143,15 @@ const Index = () => {
         </button>
       </div>
 
-      {/* Mobile FAB */}
-      <button
-        onClick={() => setReportOpen(true)}
-        className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
-      >
-        <Plus className="w-6 h-6" />
-      </button>
+      {/* Mobile FAB - only for logged in users */}
+      {user && (
+        <button
+          onClick={() => setReportOpen(true)}
+          className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
+        >
+          <Plus className="w-6 h-6" />
+        </button>
+      )}
 
       <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} />
       <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />

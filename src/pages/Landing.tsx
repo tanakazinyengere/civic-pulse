@@ -47,7 +47,7 @@ const Landing = () => {
             </div>
             <div>
               <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicPulse</h1>
-              <p className="text-xs text-primary-foreground/70">Report. Vote. Resolve.</p>
+              <p className="text-xs text-primary-foreground/70">Voice. Advocate. Collaborate.</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -74,11 +74,11 @@ const Landing = () => {
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>
                 <span className="inline-block text-4xl mb-4">🏙️</span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground font-heading leading-tight max-w-md mx-auto">
-                  Your city's issues,{' '}
-                  <span className="text-accent">mapped & tracked</span>
+                  Your community's voice,{' '}
+                  <span className="text-accent">amplified & united</span>
                 </h2>
                 <p className="text-primary-foreground/80 mt-3 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">
-                  Report sewage bursts, potholes, water outages & more. Your community sees it, votes on it, and pushes for resolution.
+                  Advocate for change — voice concerns about sewage, potholes, water outages & more. Collaborate with your neighbors and drive real impact.
                 </p>
                 <p className="text-primary-foreground/60 mt-2 text-xs">
                   Created by <span className="font-semibold text-primary-foreground/80">Tanaka Zinyengere</span>.{' '}
@@ -92,9 +92,9 @@ const Landing = () => {
             {/* Features */}
             <div className="container mx-auto px-4 py-8 max-w-md space-y-4 flex-1">
               {[
-                { icon: Globe, title: 'See your city', desc: 'Real-time map of reported issues near you' },
-                { icon: Users, title: 'Community-powered', desc: 'Upvote ▲ to prioritize what matters most' },
-                { icon: CheckCircle, title: 'Track progress', desc: 'Watch issues go from red → orange → green' },
+                { icon: Globe, title: 'See your community', desc: 'Real-time map of concerns voiced in your area' },
+                { icon: Users, title: 'Advocate together', desc: 'Upvote ▲ to amplify what matters most to your community' },
+                { icon: CheckCircle, title: 'Drive change', desc: 'Collaborate to move concerns from voiced → acknowledged → resolved' },
               ].map((f, i) => (
                 <motion.div
                   key={f.title}

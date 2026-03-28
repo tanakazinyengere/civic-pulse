@@ -10,15 +10,15 @@ interface Message {
 }
 
 const quickReplies = [
-  'How do I report an issue?',
+  'How do I voice a concern?',
   'What is CivicPulse?',
-  'How does voting work?',
+  'How does advocacy work?',
 ];
 
 const botResponses: Record<string, string> = {
-  'how do i report an issue?': "Tap the **+ Report** button in the header or the floating button on mobile. Fill in the details, add photos with GPS location, and submit! Your community will see it immediately on the map. 🗺️",
-  'what is civicpulse?': "**CivicPulse** is a community-powered platform where citizens report local issues like potholes, sewage bursts, and water outages. Your community votes to prioritize what matters most, and municipalities respond directly. 🏙️",
-  'how does voting work?': "Use **▲** to upvote issues you think are important, and **▼** to downvote. The more upvotes an issue gets, the higher priority it becomes! You can also **⟲ repost** issues to spread awareness. 📊",
+  'how do i voice a concern?': "Tap the **Voice Concern** button in the header or the floating button on mobile. Share what's happening in your community, add geotagged photos, and collaborate with neighbors to drive change! 🗺️",
+  'what is civicpulse?': "**CivicPulse** is a civic advocacy platform where community members voice concerns, collaborate on solutions, and advocate for change. Together, you amplify what matters most and hold municipalities accountable. 🏙️",
+  'how does advocacy work?': "Use **▲** to amplify concerns you care about, and **▼** to deprioritize. The more support a concern gets, the louder the community voice! You can also **⟲ repost** to spread awareness across your network. 📊",
 };
 
 const getResponse = (input: string): string => {
@@ -26,7 +26,7 @@ const getResponse = (input: string): string => {
   for (const [key, val] of Object.entries(botResponses)) {
     if (lower.includes(key.split(' ').slice(0, 3).join(' ')) || lower === key) return val;
   }
-  return "Thanks for your message! I'm **Civie**, your CivicPulse assistant. I can help you with reporting issues, understanding how voting works, or navigating the app. Try asking me one of the quick questions! 😊";
+  return "Thanks for your message! I'm **Civie**, your CivicPulse assistant. I can help you voice concerns, understand how civic advocacy works, or navigate the platform. Try asking me one of the quick questions! 😊";
 };
 
 const CivieChat = () => {

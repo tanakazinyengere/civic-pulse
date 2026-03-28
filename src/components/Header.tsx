@@ -43,7 +43,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                 <ChevronDown className="w-3 h-3" />
               </button>
             ) : (
-              <p className="text-xs text-primary-foreground/70">Report. Vote. Resolve.</p>
+              <p className="text-xs text-primary-foreground/70">Voice. Advocate. Collaborate.</p>
             )}
           </div>
         </div>
@@ -77,7 +77,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                 className="bg-primary-foreground/20 backdrop-blur-sm text-primary-foreground border border-primary-foreground/20 hover:bg-primary-foreground/30 gap-1"
               >
                 <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">Report</span>
+                <span className="hidden sm:inline">Voice Concern</span>
               </Button>
               <button
                 onClick={handleSignOut}
@@ -90,21 +90,13 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
           ) : (
             <>
               <Button
-                onClick={onReportClick}
-                size="sm"
-                className="bg-primary-foreground/20 backdrop-blur-sm text-primary-foreground border border-primary-foreground/20 hover:bg-primary-foreground/30 gap-1"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">Report</span>
-              </Button>
-              <Button
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate('/auth?mode=login')}
                 size="sm"
                 variant="secondary"
                 className="gap-1"
               >
                 <User className="w-4 h-4" />
-                <span className="hidden sm:inline">Sign In</span>
+                <span className="hidden sm:inline">Log In</span>
               </Button>
             </>
           )}
