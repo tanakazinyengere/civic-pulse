@@ -151,6 +151,7 @@ const Index = () => {
 
       <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} />
       <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
+      <Footer />
     </div>
   );
 };
