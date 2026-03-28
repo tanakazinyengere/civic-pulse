@@ -47,7 +47,7 @@ const Landing = () => {
             </div>
             <div>
               <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicPulse</h1>
-              <p className="text-xs text-primary-foreground/70">Report. Vote. Resolve.</p>
+              <p className="text-xs text-primary-foreground/70">Voice. Advocate. Collaborate.</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
