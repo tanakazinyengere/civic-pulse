@@ -15,7 +15,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 12%;
 
-    --primary: 215 70% 40%;
+    --primary: 215 80% 45%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 15% 93%;
@@ -24,7 +24,7 @@
     --muted: 210 15% 95%;
     --muted-foreground: 215 10% 50%;
 
-    --accent: 38 92% 50%;
+    --accent: 36 100% 50%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
@@ -33,12 +33,16 @@
     --success: 142 70% 40%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
+    --warning: 36 100% 50%;
     --warning-foreground: 0 0% 100%;
+
+    --civic-cyan: 187 100% 50%;
+    --civic-crimson: 345 100% 59%;
+    --civic-gold: 51 100% 50%;
 
     --border: 214 20% 90%;
     --input: 214 20% 90%;
-    --ring: 215 70% 40%;
+    --ring: 215 80% 45%;
 
     --radius: 0.75rem;
 
@@ -56,25 +60,28 @@
   }
 
   .dark {
-    --background: 215 25% 8%;
+    --background: 220 20% 6%;
     --foreground: 210 20% 95%;
-    --card: 215 25% 12%;
+    --card: 220 20% 10%;
     --card-foreground: 210 20% 95%;
-    --popover: 215 25% 12%;
+    --popover: 220 20% 10%;
     --popover-foreground: 210 20% 95%;
-    --primary: 215 70% 50%;
+    --primary: 215 80% 55%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 215 20% 18%;
+    --secondary: 220 18% 16%;
     --secondary-foreground: 210 20% 90%;
-    --muted: 215 20% 15%;
+    --muted: 220 18% 14%;
     --muted-foreground: 215 10% 55%;
-    --accent: 38 92% 50%;
+    --accent: 36 100% 50%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 215 20% 20%;
-    --input: 215 20% 20%;
-    --ring: 215 70% 50%;
+    --civic-cyan: 187 100% 50%;
+    --civic-crimson: 345 100% 59%;
+    --civic-gold: 51 100% 50%;
+    --border: 220 18% 18%;
+    --input: 220 18% 18%;
+    --ring: 215 80% 55%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -103,7 +110,7 @@
 
 @layer components {
   .civic-gradient {
-    background: linear-gradient(135deg, hsl(215 70% 40%), hsl(215 70% 30%));
+    background: linear-gradient(135deg, hsl(220 60% 15%), hsl(215 80% 30%));
   }
 
   .civic-card {
@@ -120,8 +127,8 @@
   }
 
   .status-badge-in-progress {
-    background: hsl(38 92% 50% / 0.12);
-    color: hsl(38 92% 40%);
+    background: hsl(36 100% 50% / 0.12);
+    color: hsl(36 100% 40%);
     @apply font-medium text-xs px-2.5 py-1 rounded-full;
   }
 
@@ -147,6 +154,37 @@
     @apply bg-destructive/10 text-destructive;
   }
 
+  .civic-glow {
+    box-shadow: 0 0 20px hsl(187 100% 50% / 0.15), 0 0 60px hsl(187 100% 50% / 0.05);
+  }
+
+  .civic-glow-gold {
+    box-shadow: 0 0 20px hsl(51 100% 50% / 0.2), 0 0 60px hsl(51 100% 50% / 0.08);
+  }
+
+  .btn-action-amber {
+    background: linear-gradient(135deg, hsl(36 100% 50%), hsl(51 100% 50%));
+    color: hsl(220 20% 6%);
+    font-weight: 700;
+  }
+
+  .btn-action-amber:hover {
+    background: linear-gradient(135deg, hsl(36 100% 55%), hsl(51 100% 55%));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px hsl(36 100% 50% / 0.3);
+  }
+
+  .btn-civic-crimson {
+    background: hsl(345 100% 59%);
+    color: white;
+    font-weight: 600;
+  }
+
+  .btn-civic-crimson:hover {
+    background: hsl(345 100% 55%);
+    box-shadow: 0 4px 20px hsl(345 100% 59% / 0.3);
+  }
+
   @keyframes marker-bounce {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-6px); }
@@ -156,6 +194,16 @@
     0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
     70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
     100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+
+  @keyframes badge-shine {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  @keyframes gold-particles {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-40px) scale(0); opacity: 0; }
   }
 
   .custom-marker {
@@ -172,5 +220,11 @@
 
   .marker-pulse {
     animation: marker-pulse 2s ease-out infinite;
+  }
+
+  .badge-shine {
+    background: linear-gradient(90deg, transparent 30%, hsl(51 100% 50% / 0.3) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: badge-shine 3s ease-in-out infinite;
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin, ArrowRight, Globe, Users, CheckCircle, ChevronDown, ExternalLink, Heart } from 'lucide-react';
+import { MapPin, ArrowRight, Globe, Users, CheckCircle, ChevronDown, ExternalLink, Heart, Zap, Megaphone, Flame } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
@@ -39,15 +39,15 @@ const Landing = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="civic-gradient">
+      <header className="civic-gradient border-b border-primary/20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-foreground/20 backdrop-blur-sm">
-              <MapPin className="w-5 h-5 text-primary-foreground" />
+              <Zap className="w-5 h-5 text-[hsl(var(--civic-cyan))]" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicPulse</h1>
-              <p className="text-xs text-primary-foreground/70">Voice. Advocate. Collaborate.</p>
+              <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicaPulse</h1>
+              <p className="text-xs text-primary-foreground/70">Speak Up. Step Up. Power Up.</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -72,18 +72,18 @@ const Landing = () => {
             {/* Hero */}
             <div className="civic-gradient px-4 pb-12 pt-6 text-center">
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>
-                <span className="inline-block text-4xl mb-4">🏙️</span>
+                <span className="inline-block text-4xl mb-4">⚡</span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground font-heading leading-tight max-w-md mx-auto">
-                  Your community's voice,{' '}
-                  <span className="text-accent">amplified & united</span>
+                  Your neighborhood needs{' '}
+                  <span className="text-[hsl(var(--accent))]">heroes like you</span>
                 </h2>
                 <p className="text-primary-foreground/80 mt-3 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">
-                  Advocate for change — voice concerns about sewage, potholes, water outages & more. Collaborate with your neighbors and drive real impact.
+                  Spot something broken? Say something. Rally your neighbors. Get it fixed. That's the CivicaPulse way — real people, real impact.
                 </p>
                 <p className="text-primary-foreground/60 mt-2 text-xs">
                   Created by <span className="font-semibold text-primary-foreground/80">Tanaka Zinyengere</span>.{' '}
                   <a href="https://linkfly.to/tanksnash" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-foreground/90 inline-flex items-center gap-1">
-                    Learn more about our founder <ExternalLink className="w-3 h-3 inline" />
+                    Meet the founder <ExternalLink className="w-3 h-3 inline" />
                   </a>
                 </p>
               </motion.div>
@@ -92,19 +92,19 @@ const Landing = () => {
             {/* Features */}
             <div className="container mx-auto px-4 py-8 max-w-md space-y-4 flex-1">
               {[
-                { icon: Globe, title: 'See your community', desc: 'Real-time map of concerns voiced in your area' },
-                { icon: Users, title: 'Advocate together', desc: 'Upvote ▲ to amplify what matters most to your community' },
-                { icon: CheckCircle, title: 'Drive change', desc: 'Collaborate to move concerns from voiced → acknowledged → resolved' },
+                { icon: Megaphone, title: 'Speak up, be heard', desc: 'Drop a pin, snap a photo — your neighborhood hears you instantly', color: 'text-[hsl(var(--civic-cyan))]', bg: 'bg-[hsl(var(--civic-cyan))]/10' },
+                { icon: Flame, title: 'Rally your crew', desc: 'Upvote ▲ to turn up the heat on issues that matter. Together, you\'re unstoppable', color: 'text-[hsl(var(--accent))]', bg: 'bg-accent/10' },
+                { icon: CheckCircle, title: 'Watch it get done', desc: 'Track concerns from "spotted" → "on it" → "nailed it!" — real change, real time', color: 'text-[hsl(var(--success))]', bg: 'bg-[hsl(var(--success))]/10' },
               ].map((f, i) => (
                 <motion.div
                   key={f.title}
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.2 + i * 0.1 }}
-                  className="flex items-start gap-4 p-4 rounded-xl bg-card border"
+                  className="flex items-start gap-4 p-4 rounded-xl bg-card border civic-glow"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                    <f.icon className="w-5 h-5 text-primary" />
+                  <div className={`w-10 h-10 rounded-lg ${f.bg} flex items-center justify-center shrink-0`}>
+                    <f.icon className={`w-5 h-5 ${f.color}`} />
                   </div>
                   <div>
                     <p className="font-semibold text-card-foreground font-heading text-sm">{f.title}</p>
@@ -114,8 +114,8 @@ const Landing = () => {
               ))}
 
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }} className="pt-4 space-y-3">
-                <Button onClick={() => setStep('signup')} size="lg" className="w-full gap-2 text-base">
-                  Start Pulsing <ArrowRight className="w-4 h-4" />
+                <Button onClick={() => setStep('signup')} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl">
+                  Let's Go! <ArrowRight className="w-4 h-4" />
                 </Button>
                 {!user && (
                   <div className="flex gap-3">
@@ -129,10 +129,10 @@ const Landing = () => {
                 )}
                 <button
                   onClick={() => setDonateOpen(true)}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border border-pink-300/30 bg-pink-50/50 dark:bg-pink-950/20 text-pink-600 dark:text-pink-400 text-sm font-medium hover:bg-pink-100/50 dark:hover:bg-pink-950/30 transition-colors"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-[hsl(var(--civic-crimson))]/30 bg-[hsl(var(--civic-crimson))]/5 text-[hsl(var(--civic-crimson))] text-sm font-medium hover:bg-[hsl(var(--civic-crimson))]/10 transition-colors"
                 >
                   <Heart className="w-4 h-4" />
-                  Donate to support CivicPulse
+                  Fuel the Movement — Donate
                 </button>
               </motion.div>
             </div>
@@ -148,9 +148,9 @@ const Landing = () => {
             <div className="w-full max-w-sm space-y-6">
               <div className="text-center">
                 <span className="inline-block text-3xl mb-2">📍</span>
-                <h2 className="text-xl font-bold font-heading text-foreground">Where are you?</h2>
+                <h2 className="text-xl font-bold font-heading text-foreground">Where's your turf?</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Select your country and city so we can show you what's happening nearby.
+                  Pick your city so we can show you what's buzzing in your area.
                 </p>
               </div>
 
@@ -185,9 +185,9 @@ const Landing = () => {
                 </div>
               </div>
 
-              <Button onClick={handleStart} disabled={!selectedCountry || !selectedCity} size="lg" className="w-full gap-2 text-base">
+              <Button onClick={handleStart} disabled={!selectedCountry || !selectedCity} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl">
                 <MapPin className="w-4 h-4" />
-                Enter {selectedCity || 'your city'}
+                Dive into {selectedCity || 'your city'}
               </Button>
 
               <button onClick={() => setStep('hero')} className="w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors">

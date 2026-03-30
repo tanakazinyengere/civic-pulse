@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { X, Camera, MapPin, Loader2, ImageIcon, LogIn } from 'lucide-react';
+import { X, Camera, MapPin, Loader2, ImageIcon, LogIn, Navigation } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,10 +51,10 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
             className="bg-card w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-8 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className="text-4xl mb-4 block">🗣️</span>
-            <h2 className="text-xl font-bold font-heading text-card-foreground mb-2">Join the Movement</h2>
+            <span className="text-4xl mb-4 block">⚡</span>
+            <h2 className="text-xl font-bold font-heading text-card-foreground mb-2">Ready to make a difference?</h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Sign in to voice your concerns, advocate for your community, and collaborate with neighbors to drive change.
+              Log in to speak up, rally your neighbors, and power real change in your community.
             </p>
             <div className="flex gap-3">
               <Button onClick={() => { onClose(); navigate('/auth?mode=login'); }} className="flex-1 gap-2">
@@ -73,41 +73,22 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
-
-    // Get current location for geotagging photos
     navigator.geolocation?.getCurrentPosition(
       (position) => {
         Array.from(files).forEach((file) => {
           const reader = new FileReader();
           reader.onloadend = () => {
-            setPhotos((prev) => [
-              ...prev,
-              {
-                dataUrl: reader.result as string,
-                lat: position.coords.latitude,
-                lng: position.coords.longitude,
-                timestamp: new Date().toISOString(),
-              },
-            ]);
+            setPhotos((prev) => [...prev, { dataUrl: reader.result as string, lat: position.coords.latitude, lng: position.coords.longitude, timestamp: new Date().toISOString() }]);
           };
           reader.readAsDataURL(file);
         });
-        toast.success('Photo geotagged with your current location');
+        toast.success('Photo geotagged with your location! 📍');
       },
       () => {
-        // No geolocation, still add photos without coords
         Array.from(files).forEach((file) => {
           const reader = new FileReader();
           reader.onloadend = () => {
-            setPhotos((prev) => [
-              ...prev,
-              {
-                dataUrl: reader.result as string,
-                lat: null,
-                lng: null,
-                timestamp: new Date().toISOString(),
-              },
-            ]);
+            setPhotos((prev) => [...prev, { dataUrl: reader.result as string, lat: null, lng: null, timestamp: new Date().toISOString() }]);
           };
           reader.readAsDataURL(file);
         });
@@ -123,10 +104,20 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
     }
     setGettingLocation(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation(`${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`);
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        // Try reverse geocoding
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`);
+          const data = await res.json();
+          const addr = data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+          setLocation(addr);
+        } catch {
+          setLocation(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+        }
         setGettingLocation(false);
-        toast.success('Location captured');
+        toast.success('📍 Got your location!');
       },
       () => {
         toast.error('Unable to get your location');
@@ -141,7 +132,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
       toast.error('Please fill in all required fields');
       return;
     }
-    toast.success('Issue reported successfully! Thank you for helping your community.');
+    toast.success('Your voice has been heard! 🔥 Thank you for stepping up.');
     setTitle('');
     setDescription('');
     setCategory('sewage');
@@ -169,7 +160,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-5 border-b">
-              <h2 className="text-lg font-bold font-heading text-card-foreground">Voice a Concern</h2>
+              <h2 className="text-lg font-bold font-heading text-card-foreground">🔥 Speak Up</h2>
               <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
                 <X className="w-5 h-5" />
               </button>
@@ -178,7 +169,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
             <form onSubmit={handleSubmit} className="p-5 space-y-5">
               {/* Category */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-card-foreground">Category</label>
+                <label className="text-sm font-medium text-card-foreground">What's the issue?</label>
                 <div className="grid grid-cols-3 gap-2">
                   {categories.map((cat) => (
                     <button
@@ -200,49 +191,49 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
 
               {/* Title */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-card-foreground">Title *</label>
+                <label className="text-sm font-medium text-card-foreground">Quick headline *</label>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Brief description of the issue"
+                  placeholder="e.g. Burst pipe flooding Main St"
                   className="bg-secondary/50"
                 />
               </div>
 
               {/* Description */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-card-foreground">Description *</label>
+                <label className="text-sm font-medium text-card-foreground">Tell the full story *</label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Provide details about the issue..."
+                  placeholder="What did you see? How bad is it? Who's affected?"
                   className="min-h-[100px] bg-secondary/50"
                 />
               </div>
 
               {/* Location */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-card-foreground">Location</label>
+                <label className="text-sm font-medium text-card-foreground">📍 Where is it?</label>
                 <div className="flex gap-2">
                   <Input
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Address or use GPS button →"
+                    placeholder="Type address or use GPS →"
                     className="bg-secondary/50"
                   />
                   <Button
                     type="button"
                     variant="outline"
-                    size="icon"
                     onClick={handleGetLocation}
                     disabled={gettingLocation}
-                    className="shrink-0"
+                    className="shrink-0 gap-1.5"
                   >
                     {gettingLocation ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <MapPin className="w-4 h-4" />
+                      <Navigation className="w-4 h-4" />
                     )}
+                    <span className="hidden sm:inline text-xs">Use my location</span>
                   </Button>
                 </div>
               </div>
@@ -251,9 +242,9 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
               <div className="space-y-2">
                 <label className="text-sm font-medium text-card-foreground flex items-center gap-2">
                   <Camera className="w-4 h-4" />
-                  Geotagged Photos
+                  Snap some evidence
                 </label>
-                <p className="text-xs text-muted-foreground">Photos will be automatically geotagged with your GPS location</p>
+                <p className="text-xs text-muted-foreground">Photos get auto-geotagged with your GPS 📡</p>
                 <div className="flex gap-3 flex-wrap">
                   {photos.map((photo, i) => (
                     <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border group">
@@ -293,8 +284,8 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                 />
               </div>
 
-              <Button type="submit" className="w-full" size="lg">
-                Submit Report
+              <Button type="submit" className="w-full btn-action-amber rounded-xl" size="lg">
+                🔥 Submit & Make It Heard
               </Button>
             </form>
           </motion.div>

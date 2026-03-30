@@ -1,4 +1,4 @@
-import { Check, Star, Crown, ArrowLeft } from 'lucide-react';
+import { Check, Star, Crown, ArrowLeft, Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -11,13 +11,13 @@ const tiers = [
     name: 'Free',
     price: '$0',
     period: 'forever',
-    description: 'Get started as a civic advocate',
+    description: 'Start making a difference today',
     icon: '🌱',
     features: [
-      'Report up to 10 issues/month',
-      'Vote & comment on issues',
+      'Report up to 10 concerns/month',
+      'Vote & comment on concerns',
       'Basic civic level progression',
-      'Map view of local issues',
+      'Map view of local concerns',
       'Community feed access',
     ],
     cta: 'Get Started Free',
@@ -28,18 +28,18 @@ const tiers = [
     name: 'Premium',
     price: '$4.99',
     period: '/month',
-    description: 'For active civic advocates',
-    icon: '⭐',
+    description: 'For active civic heroes',
+    icon: '⚡',
     features: [
-      'Unlimited issue reports',
-      'Priority issue visibility',
-      'Advanced analytics dashboard',
+      'Unlimited concern reports',
+      'Priority visibility',
+      'Advanced impact dashboard',
       'Create fundraising campaigns',
       '2x civic points earned',
-      'Badge: Premium Advocate',
+      'Badge: Premium Hero',
       'Direct municipality messaging',
     ],
-    cta: 'Upgrade to Premium',
+    cta: 'Power Up',
     variant: 'default' as const,
     highlight: true,
   },
@@ -47,20 +47,37 @@ const tiers = [
     name: 'Gold Premium',
     price: '$14.99',
     period: '/month',
-    description: 'Lead civic change in your city',
+    description: 'Lead civic change like a legend',
     icon: '👑',
     features: [
       'Everything in Premium',
       'Verified Civic Leader badge',
       'Create & manage community groups',
       '5x civic points earned',
-      'Featured profile on leaderboard',
+      'Featured on leaderboard',
       'Monthly impact report',
       'Priority support',
-      'LinkedIn milestone integration',
     ],
     cta: 'Go Gold',
     variant: 'default' as const,
+    highlight: false,
+  },
+  {
+    name: 'Embed',
+    price: '$8',
+    period: '/month',
+    description: 'For municipalities & websites',
+    icon: '🔗',
+    features: [
+      'Embed CivicaPulse on any website',
+      'Custom branding options',
+      'API access',
+      'Analytics dashboard',
+      'Priority support',
+      'Cheaper with annual billing',
+    ],
+    cta: 'Get Embed Code',
+    variant: 'outline' as const,
     highlight: false,
   },
 ];
@@ -70,12 +87,11 @@ const Pricing = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="civic-gradient">
+      <header className="civic-gradient border-b border-primary/20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <button onClick={() => navigate('/')} className="flex items-center gap-2 text-primary-foreground hover:text-primary-foreground/80 transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            <span className="font-heading font-bold text-lg">CivicPulse</span>
+            <span className="font-heading font-bold text-lg">CivicaPulse</span>
           </button>
           <div className="flex items-center gap-1">
             <LanguageSwitcher />
@@ -84,28 +100,28 @@ const Pricing = () => {
         </div>
       </header>
 
-      <div className="flex-1 container mx-auto px-4 py-12 max-w-5xl">
+      <div className="flex-1 container mx-auto px-4 py-12 max-w-6xl">
         <div className="text-center mb-12">
           <h1 className="text-3xl sm:text-4xl font-bold font-heading text-foreground">
-            Become a Civic Champion
+            Pick Your Superpower
           </h1>
           <p className="text-muted-foreground mt-3 max-w-lg mx-auto">
-            Choose your level of impact. Every tier helps you advocate louder, collaborate deeper, and drive real change in your community.
+            Every tier unlocks more impact. Level up your civic game and be the hero your community needs.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {tiers.map((tier) => (
             <Card
               key={tier.name}
               className={`relative flex flex-col ${
                 tier.highlight
-                  ? 'border-primary shadow-lg ring-2 ring-primary/20'
+                  ? 'border-[hsl(var(--accent))] shadow-lg ring-2 ring-[hsl(var(--accent))]/20'
                   : ''
               }`}
             >
               {tier.highlight && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center gap-1">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full btn-action-amber text-xs font-semibold flex items-center gap-1">
                   <Star className="w-3 h-3" /> Most Popular
                 </div>
               )}
@@ -122,7 +138,7 @@ const Pricing = () => {
                 <ul className="space-y-2.5">
                   {tier.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2 text-sm">
-                      <Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <Check className="w-4 h-4 text-[hsl(var(--success))] mt-0.5 shrink-0" />
                       <span className="text-foreground">{feature}</span>
                     </li>
                   ))}
@@ -131,10 +147,11 @@ const Pricing = () => {
               <CardFooter>
                 <Button
                   variant={tier.variant}
-                  className={`w-full ${tier.highlight ? '' : ''}`}
+                  className={`w-full ${tier.highlight ? 'btn-action-amber' : ''}`}
                   onClick={() => navigate('/auth?mode=signup')}
                 >
                   {tier.name === 'Gold Premium' && <Crown className="w-4 h-4 mr-1" />}
+                  {tier.name === 'Embed' && <Code className="w-4 h-4 mr-1" />}
                   {tier.cta}
                 </Button>
               </CardFooter>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, X, CreditCard, Smartphone } from 'lucide-react';
+import { Heart, X, CreditCard } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,8 +22,7 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
       toast.error('Please enter a valid amount');
       return;
     }
-    // TODO: Integrate with Stripe when enabled
-    toast.info('Payment processing will be available soon! Thank you for your support. 💚');
+    toast.info('Payment processing coming soon! Thank you for fueling the movement. 💚');
     onClose();
   };
 
@@ -44,11 +43,10 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm bg-card rounded-xl border shadow-xl overflow-hidden"
           >
-            {/* Header */}
             <div className="civic-gradient px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Heart className="w-5 h-5 text-primary-foreground" />
-                <h3 className="text-lg font-bold text-primary-foreground font-heading">Support CivicPulse</h3>
+                <Heart className="w-5 h-5 text-[hsl(var(--civic-crimson))]" />
+                <h3 className="text-lg font-bold text-primary-foreground font-heading">Fuel the Movement</h3>
               </div>
               <button onClick={onClose} className="text-primary-foreground/60 hover:text-primary-foreground">
                 <X className="w-4 h-4" />
@@ -57,12 +55,11 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
 
             <div className="p-5 space-y-4">
               <p className="text-sm text-muted-foreground">
-                Help us keep CivicPulse free and growing. Every contribution goes towards maintaining and improving the platform for communities across Africa.
+                Every dollar keeps CivicaPulse free and growing. You're helping communities across Africa speak up and get things fixed. 🔥
               </p>
 
-              {/* Amount selection */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Select amount (USD)</label>
+                <label className="text-sm font-medium text-foreground">Pick your power level (USD)</label>
                 <div className="grid grid-cols-5 gap-2">
                   {amounts.map((a) => (
                     <button
@@ -70,7 +67,7 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
                       onClick={() => { setAmount(a); setCustomAmount(''); }}
                       className={`py-2 rounded-lg text-sm font-semibold transition-all ${
                         amount === a && !customAmount
-                          ? 'bg-primary text-primary-foreground'
+                          ? 'btn-action-amber'
                           : 'bg-muted text-muted-foreground hover:bg-primary/10'
                       }`}
                     >
@@ -87,7 +84,6 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
                 />
               </div>
 
-              {/* Payment methods info */}
               <div className="space-y-2">
                 <p className="text-xs font-medium text-foreground">Payment methods</p>
                 <div className="flex flex-wrap gap-2">
@@ -99,7 +95,7 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
                 </div>
               </div>
 
-              <Button onClick={handleDonate} size="lg" className="w-full gap-2">
+              <Button onClick={handleDonate} size="lg" className="w-full gap-2 btn-civic-crimson rounded-xl">
                 <CreditCard className="w-4 h-4" />
                 Donate ${customAmount || amount}
               </Button>

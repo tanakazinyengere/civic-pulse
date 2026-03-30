@@ -80,7 +80,7 @@ interface DemoTemplate {
 const demoTemplates: DemoTemplate[] = [
   {
     titleTemplate: 'Major sewage burst on {road}',
-    descriptionTemplate: 'A large sewage pipe has burst near the main road in {city}. Raw sewage is flooding the road and sidewalk, creating a serious health hazard for pedestrians and nearby residents. Multiple families have been affected. This is a demo report to show how CivicPulse works.',
+    descriptionTemplate: 'A large sewage pipe has burst near the main road in {city}. Raw sewage is flooding the road and sidewalk, creating a serious health hazard. Multiple families affected. This is a demo concern to show how CivicaPulse works.',
     category: 'sewage',
     status: 'open',
     author: 'Demo User A',
