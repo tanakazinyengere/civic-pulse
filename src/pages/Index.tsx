@@ -61,19 +61,18 @@ const Index = () => {
       {/* Demo banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
         <p className="text-center text-xs text-accent-foreground/70">
-          🗣️ These are <strong>demo concerns</strong> to show how CivicPulse works in {userLocation?.city}. Sign up to become a civic advocate!
+          ⚡ These are <strong>demo concerns</strong> to show how CivicaPulse works in {userLocation?.city}. Jump in and become a civic hero!
         </p>
       </div>
 
       {/* Search + View Toggle + Filters */}
       <div className="container mx-auto px-4 pt-4 pb-2 max-w-5xl space-y-3">
-        {/* Search bar */}
         <div className="relative">
           <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search community concerns by title, location, or description..."
+            placeholder="Search what's happening in your neighborhood..."
             className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
           />
         </div>
@@ -123,7 +122,7 @@ const Index = () => {
               ))}
               {filteredIssues.length === 0 && (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg font-heading font-semibold">No issues found</p>
+                  <p className="text-lg font-heading font-semibold">Nothing here yet</p>
                   <p className="text-sm mt-1">Try a different category or search term</p>
                 </div>
               )}
@@ -136,10 +135,10 @@ const Index = () => {
       <div className="border-t bg-card px-4 py-3">
         <button
           onClick={() => setDonateOpen(true)}
-          className="flex items-center justify-center gap-2 w-full text-sm text-pink-600 dark:text-pink-400 hover:underline"
+          className="flex items-center justify-center gap-2 w-full text-sm text-[hsl(var(--civic-crimson))] hover:underline font-medium"
         >
           <Heart className="w-4 h-4" />
-          Donate to support CivicPulse
+          Fuel the Movement — Donate
         </button>
       </div>
 
@@ -147,7 +146,7 @@ const Index = () => {
       {user && (
         <button
           onClick={() => setReportOpen(true)}
-          className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
+          className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full btn-action-amber shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
         >
           <Plus className="w-6 h-6" />
         </button>

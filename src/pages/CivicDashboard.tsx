@@ -1,4 +1,4 @@
-import { ArrowLeft, Trophy, Target, TrendingUp, Award } from 'lucide-react';
+import { ArrowLeft, Trophy, Target, TrendingUp, Award, Zap } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -9,14 +9,14 @@ import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const badges = [
-  { emoji: '📢', name: 'First Report', desc: 'Submit your first issue report', earned: true },
-  { emoji: '🗳️', name: 'Active Voter', desc: 'Vote on 10 issues', earned: true },
-  { emoji: '💬', name: 'Commentator', desc: 'Leave 5 comments on issues', earned: false },
+  { emoji: '🔥', name: 'First Spark', desc: 'Submit your first concern', earned: true },
+  { emoji: '🗳️', name: 'Active Voter', desc: 'Vote on 10 concerns', earned: true },
+  { emoji: '💬', name: 'Loud Voice', desc: 'Leave 5 comments', earned: false },
   { emoji: '🏅', name: 'Streak Master', desc: '7-day activity streak', earned: false },
-  { emoji: '🤝', name: 'Collaborator', desc: 'Contribute to a resolved issue', earned: false },
-  { emoji: '🌍', name: 'Multi-City', desc: 'Report in 3 different cities', earned: false },
-  { emoji: '💰', name: 'Fundraiser', desc: 'Create a community fundraiser', earned: false },
-  { emoji: '⭐', name: 'Top Advocate', desc: 'Reach the monthly leaderboard', earned: false },
+  { emoji: '🤝', name: 'Team Player', desc: 'Contribute to a resolution', earned: false },
+  { emoji: '🌍', name: 'Globe Trotter', desc: 'Report in 3 different cities', earned: false },
+  { emoji: '💰', name: 'Fundraiser', desc: 'Create a community fund', earned: false },
+  { emoji: '⭐', name: 'Top Voice', desc: 'Reach the monthly leaderboard', earned: false },
 ];
 
 const milestones = [
@@ -38,10 +38,11 @@ const CivicDashboard = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="civic-gradient">
+      <header className="civic-gradient border-b border-primary/20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-primary-foreground hover:text-primary-foreground/80 transition-colors">
             <ArrowLeft className="w-4 h-4" />
+            <Zap className="w-4 h-4 text-[hsl(var(--civic-cyan))]" />
             <span className="font-heading font-bold text-lg">My Civic Level</span>
           </button>
           <div className="flex items-center gap-1">
@@ -52,24 +53,22 @@ const CivicDashboard = () => {
       </header>
 
       <div className="flex-1 container mx-auto px-4 py-8 max-w-3xl space-y-6">
-        {/* Level card */}
         <Card>
           <CardContent className="pt-6">
             <CivicLevel points={points} level={level} />
           </CardContent>
         </Card>
 
-        {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { icon: Target, label: 'Reports', value: '3' },
+            { icon: Target, label: 'Concerns', value: '3' },
             { icon: TrendingUp, label: 'Votes Cast', value: '27' },
             { icon: Trophy, label: 'Rank', value: '#142' },
             { icon: Award, label: 'Badges', value: `${badges.filter(b => b.earned).length}/${badges.length}` },
           ].map((s) => (
             <Card key={s.label}>
               <CardContent className="pt-4 pb-4 text-center">
-                <s.icon className="w-5 h-5 mx-auto text-primary mb-1" />
+                <s.icon className="w-5 h-5 mx-auto text-[hsl(var(--civic-cyan))] mb-1" />
                 <p className="text-xl font-bold text-foreground">{s.value}</p>
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{s.label}</p>
               </CardContent>
@@ -77,7 +76,6 @@ const CivicDashboard = () => {
           ))}
         </div>
 
-        {/* Level roadmap */}
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Level Roadmap</CardTitle>
@@ -94,7 +92,7 @@ const CivicDashboard = () => {
                       <p className="text-[10px] text-muted-foreground">{m.points.toLocaleString()} points</p>
                     </div>
                     {(m.reached || m.points <= points) && (
-                      <span className="text-xs text-primary font-semibold">✓</span>
+                      <span className="text-xs text-[hsl(var(--success))] font-semibold">✓</span>
                     )}
                   </div>
                 );
@@ -103,7 +101,6 @@ const CivicDashboard = () => {
           </CardContent>
         </Card>
 
-        {/* Badges */}
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Badges</CardTitle>
@@ -111,7 +108,7 @@ const CivicDashboard = () => {
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {badges.map((b) => (
-                <div key={b.name} className={`text-center p-3 rounded-lg border ${b.earned ? 'bg-primary/5 border-primary/20' : 'opacity-40 grayscale'}`}>
+                <div key={b.name} className={`text-center p-3 rounded-lg border ${b.earned ? 'bg-primary/5 border-primary/20 civic-glow' : 'opacity-40 grayscale'}`}>
                   <span className="text-2xl block mb-1">{b.emoji}</span>
                   <p className="text-xs font-semibold text-foreground">{b.name}</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">{b.desc}</p>
@@ -123,7 +120,7 @@ const CivicDashboard = () => {
 
         <div className="text-center">
           <Button variant="outline" onClick={() => navigate('/pricing')}>
-            Upgrade for faster progression →
+            Power up for faster progression →
           </Button>
         </div>
       </div>

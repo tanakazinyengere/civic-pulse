@@ -10,15 +10,15 @@ interface Message {
 }
 
 const quickReplies = [
-  'How do I voice a concern?',
-  'What is CivicPulse?',
+  'How do I speak up?',
+  'What is CivicaPulse?',
   'How does advocacy work?',
 ];
 
 const botResponses: Record<string, string> = {
-  'how do i voice a concern?': "Tap the **Voice Concern** button in the header or the floating button on mobile. Share what's happening in your community, add geotagged photos, and collaborate with neighbors to drive change! 🗺️",
-  'what is civicpulse?': "**CivicPulse** is a civic advocacy platform where community members voice concerns, collaborate on solutions, and advocate for change. Together, you amplify what matters most and hold municipalities accountable. 🏙️",
-  'how does advocacy work?': "Use **▲** to amplify concerns you care about, and **▼** to deprioritize. The more support a concern gets, the louder the community voice! You can also **⟲ repost** to spread awareness across your network. 📊",
+  'how do i speak up?': "Hit the **Speak Up!** button at the top — snap a pic, drop a pin, and your community will see it instantly! 🔥 The more people rally behind it, the faster things get fixed.",
+  'what is civicapulse?': "**CivicaPulse** is where everyday heroes like you power real change. Spot something? Say something. Rally your crew. Watch it get fixed. That's the vibe — real people, real impact. ⚡",
+  'how does advocacy work?': "Use **▲** to amplify concerns you back, **▼** to cool things down. The hotter the issue, the louder the signal! You earn points, level up, and unlock badges as a civic hero. 🏆",
 };
 
 const getResponse = (input: string): string => {
@@ -26,13 +26,13 @@ const getResponse = (input: string): string => {
   for (const [key, val] of Object.entries(botResponses)) {
     if (lower.includes(key.split(' ').slice(0, 3).join(' ')) || lower === key) return val;
   }
-  return "Thanks for your message! I'm **Civie**, your CivicPulse assistant. I can help you voice concerns, understand how civic advocacy works, or navigate the platform. Try asking me one of the quick questions! 😊";
+  return "Hey there! I'm **Civie** ⚡ — your CivicaPulse sidekick. I can help you speak up, understand how civic advocacy works, or find your way around. Try one of the quick questions! 😊";
 };
 
 const CivieChat = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { id: 'welcome', role: 'assistant', content: "Hi! I'm **Civie** 👋, your CivicPulse assistant. How can I help you today?" },
+    { id: 'welcome', role: 'assistant', content: "Hey! I'm **Civie** ⚡ Your CivicaPulse sidekick. What can I help you with?" },
   ]);
   const [input, setInput] = useState('');
 
@@ -55,13 +55,12 @@ const CivieChat = () => {
             className="fixed bottom-20 left-4 z-[9998] w-80 sm:w-96 bg-card border rounded-xl shadow-xl overflow-hidden flex flex-col"
             style={{ maxHeight: '60vh' }}
           >
-            {/* Header */}
             <div className="civic-gradient px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-lg">🤖</span>
+                <span className="text-lg">⚡</span>
                 <div>
                   <p className="text-sm font-semibold text-primary-foreground">Civie</p>
-                  <p className="text-[10px] text-primary-foreground/60">CivicPulse Assistant</p>
+                  <p className="text-[10px] text-primary-foreground/60">CivicaPulse Sidekick</p>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} className="text-primary-foreground/60 hover:text-primary-foreground">
@@ -69,7 +68,6 @@ const CivieChat = () => {
               </button>
             </div>
 
-            {/* Messages */}
             <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-[200px]">
               {messages.map((msg) => (
                 <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -88,7 +86,6 @@ const CivieChat = () => {
               ))}
             </div>
 
-            {/* Quick replies */}
             {messages.length <= 2 && (
               <div className="px-3 pb-2 flex flex-wrap gap-1">
                 {quickReplies.map((q) => (
@@ -103,7 +100,6 @@ const CivieChat = () => {
               </div>
             )}
 
-            {/* Input */}
             <div className="border-t p-2 flex gap-2">
               <input
                 value={input}
@@ -120,7 +116,6 @@ const CivieChat = () => {
         )}
       </AnimatePresence>
 
-      {/* FAB */}
       <button
         onClick={() => setOpen(!open)}
         className="fixed bottom-4 left-4 z-[9998] w-12 h-12 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 transition-transform"

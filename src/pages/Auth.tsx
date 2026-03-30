@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Mail, Lock, User, ArrowLeft, Building2, Shield } from 'lucide-react';
+import { Zap, Mail, Lock, User, ArrowLeft, Building2, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,7 +37,7 @@ const Auth = () => {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast.success('Welcome back!');
+        toast.success('Welcome back, hero! 🔥');
         navigate('/dashboard');
       }
     } catch (error: any) {
@@ -56,17 +56,17 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="civic-gradient">
+      <header className="civic-gradient border-b border-primary/20">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <button onClick={() => navigate('/')} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-foreground/20 backdrop-blur-sm">
-            <MapPin className="w-5 h-5 text-primary-foreground" />
+            <Zap className="w-5 h-5 text-[hsl(var(--civic-cyan))]" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicPulse</h1>
-            <p className="text-xs text-primary-foreground/70">Report. Vote. Resolve.</p>
+            <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicaPulse</h1>
+            <p className="text-xs text-primary-foreground/70">Speak Up. Step Up. Power Up.</p>
           </div>
         </div>
       </header>
@@ -78,12 +78,12 @@ const Auth = () => {
           className="w-full max-w-sm space-y-6"
         >
           <div className="text-center">
-            <span className="inline-block text-3xl mb-2">{mode === 'login' ? '👋' : '🚀'}</span>
+            <span className="inline-block text-3xl mb-2">{mode === 'login' ? '👋' : '⚡'}</span>
             <h2 className="text-xl font-bold font-heading text-foreground">
-              {mode === 'login' ? 'Welcome Back' : 'First Time User?'}
+              {mode === 'login' ? 'Welcome Back, Hero!' : 'Join the Movement'}
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
-              {mode === 'login' ? 'Log in to continue where you left off' : 'Create your account to start reporting issues in your community'}
+              {mode === 'login' ? 'Your community missed you — let\'s get back to it' : 'Create your account and start making real change'}
             </p>
           </div>
 
@@ -103,14 +103,14 @@ const Auth = () => {
           <AnimatePresence>
             {mode === 'signup' && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="space-y-2">
-                <label className="text-sm font-medium text-foreground">I am a...</label>
+                <label className="text-sm font-medium text-foreground">I'm joining as a...</label>
                 <div className="grid grid-cols-2 gap-3">
                   <button type="button" onClick={() => setUserType('general')}
                     className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${userType === 'general' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}>
                     <User className={`w-6 h-6 ${userType === 'general' ? 'text-primary' : 'text-muted-foreground'}`} />
                     <div className="text-center">
-                      <p className="text-sm font-semibold text-foreground">Citizen</p>
-                      <p className="text-[10px] text-muted-foreground">Report & vote</p>
+                      <p className="text-sm font-semibold text-foreground">Civic Hero</p>
+                      <p className="text-[10px] text-muted-foreground">Speak up & rally</p>
                     </div>
                   </button>
                   <button type="button" onClick={() => setUserType('municipality')}
@@ -118,7 +118,7 @@ const Auth = () => {
                     <Building2 className={`w-6 h-6 ${userType === 'municipality' ? 'text-primary' : 'text-muted-foreground'}`} />
                     <div className="text-center">
                       <p className="text-sm font-semibold text-foreground">Municipality</p>
-                      <p className="text-[10px] text-muted-foreground">Respond to issues</p>
+                      <p className="text-[10px] text-muted-foreground">Respond & resolve</p>
                     </div>
                   </button>
                 </div>
@@ -135,10 +135,10 @@ const Auth = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'signup' && (
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Display Name</label>
+                <label className="text-sm font-medium text-foreground">Your name</label>
                 <div className="relative">
                   <User className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                  <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your name" className="pl-10" required />
+                  <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="What should we call you?" className="pl-10" required />
                 </div>
               </div>
             )}
@@ -157,13 +157,13 @@ const Auth = () => {
               </div>
             </div>
             <Button type="submit" disabled={loading} size="lg" className="w-full text-base">
-              {loading ? 'Please wait...' : mode === 'login' ? 'Log In' : 'Sign Up'}
+              {loading ? 'Hang tight...' : mode === 'login' ? 'Log In' : 'Join the Movement'}
             </Button>
           </form>
 
           <div className="text-center">
             <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              {mode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Log In'}
+              {mode === 'login' ? "New here? Join the movement" : 'Already a hero? Log In'}
             </button>
           </div>
 
