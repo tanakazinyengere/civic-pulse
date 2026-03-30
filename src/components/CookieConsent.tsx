@@ -38,7 +38,7 @@ const CookieConsent = () => {
             <div className="flex-1">
               <p className="text-sm font-semibold text-card-foreground">We use cookies 🍪</p>
               <p className="text-xs text-muted-foreground mt-1">
-                We use cookies to enhance your experience, remember your preferences, and improve CivicPulse.
+                We use cookies to enhance your experience, remember your preferences, and improve CivicaPulse.
               </p>
             </div>
             <button onClick={handleDecline} className="text-muted-foreground hover:text-foreground">
