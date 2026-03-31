@@ -3,6 +3,7 @@ import { Heart, X, CreditCard } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { toast } from 'sonner';
 
 interface DonateModalProps {
@@ -15,6 +16,7 @@ const amounts = [5, 10, 25, 50, 100];
 const DonateModal = ({ open, onClose }: DonateModalProps) => {
   const [amount, setAmount] = useState(10);
   const [customAmount, setCustomAmount] = useState('');
+  const { t } = useLanguage();
 
   const handleDonate = () => {
     const donationAmount = customAmount ? parseFloat(customAmount) : amount;
@@ -46,7 +48,7 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
             <div className="civic-gradient px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Heart className="w-5 h-5 text-[hsl(var(--civic-crimson))]" />
-                <h3 className="text-lg font-bold text-primary-foreground font-heading">Fuel the Movement</h3>
+                <h3 className="text-lg font-bold text-primary-foreground font-heading">{t('donate')}</h3>
               </div>
               <button onClick={onClose} className="text-primary-foreground/60 hover:text-primary-foreground">
                 <X className="w-4 h-4" />
@@ -55,7 +57,7 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
 
             <div className="p-5 space-y-4">
               <p className="text-sm text-muted-foreground">
-                Every dollar keeps CivicaPulse free and growing. You're helping communities across Africa speak up and get things fixed. 🔥
+                Every dollar keeps {t('app.name')} free and growing. You're helping communities across Africa speak up and get things fixed. 🔥
               </p>
 
               <div className="space-y-2">

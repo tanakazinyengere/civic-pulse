@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import DonateModal from '@/components/DonateModal';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -19,6 +20,7 @@ const Landing = () => {
   const [donateOpen, setDonateOpen] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const cities = selectedCountry ? popularCities[selectedCountry]?.cities ?? [] : [];
 
@@ -46,15 +48,15 @@ const Landing = () => {
               <Zap className="w-5 h-5 text-[hsl(var(--civic-cyan))]" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">CivicaPulse</h1>
-              <p className="text-xs text-primary-foreground/70">Speak Up. Step Up. Power Up.</p>
+              <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight">{t('app.name')}</h1>
+              <p className="text-xs text-primary-foreground/70">{t('app.tagline')}</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
             <LanguageSwitcher />
             <ThemeToggle />
             <Button onClick={() => navigate('/pricing')} variant="ghost" size="sm" className="text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
-              Pricing
+              {t('nav.pricing')}
             </Button>
           </div>
         </div>
@@ -74,11 +76,12 @@ const Landing = () => {
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>
                 <span className="inline-block text-4xl mb-4">⚡</span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground font-heading leading-tight max-w-md mx-auto">
-                  Your neighborhood needs{' '}
-                  <span className="text-[hsl(var(--accent))]">heroes like you</span>
+                  {t('hero.title').split('heroes').length > 1 ? (
+                    <>{t('hero.title').split('heroes')[0]}<span className="text-[hsl(var(--accent))]">heroes</span>{t('hero.title').split('heroes')[1]}</>
+                  ) : t('hero.title')}
                 </h2>
                 <p className="text-primary-foreground/80 mt-3 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">
-                  Spot something broken? Say something. Rally your neighbors. Get it fixed. That's the CivicaPulse way — real people, real impact.
+                  {t('hero.subtitle')}
                 </p>
                 <p className="text-primary-foreground/60 mt-2 text-xs">
                   Created by <span className="font-semibold text-primary-foreground/80">Tanaka Zinyengere</span>.{' '}
@@ -92,12 +95,12 @@ const Landing = () => {
             {/* Features */}
             <div className="container mx-auto px-4 py-8 max-w-md space-y-4 flex-1">
               {[
-                { icon: Megaphone, title: 'Speak up, be heard', desc: 'Drop a pin, snap a photo — your neighborhood hears you instantly', color: 'text-[hsl(var(--civic-cyan))]', bg: 'bg-[hsl(var(--civic-cyan))]/10' },
-                { icon: Flame, title: 'Rally your crew', desc: 'Upvote ▲ to turn up the heat on issues that matter. Together, you\'re unstoppable', color: 'text-[hsl(var(--accent))]', bg: 'bg-accent/10' },
-                { icon: CheckCircle, title: 'Watch it get done', desc: 'Track concerns from "spotted" → "on it" → "nailed it!" — real change, real time', color: 'text-[hsl(var(--success))]', bg: 'bg-[hsl(var(--success))]/10' },
+                { icon: Megaphone, title: t('feature1.title'), desc: t('feature1.desc'), color: 'text-[hsl(var(--civic-cyan))]', bg: 'bg-[hsl(var(--civic-cyan))]/10' },
+                { icon: Flame, title: t('feature2.title'), desc: t('feature2.desc'), color: 'text-[hsl(var(--accent))]', bg: 'bg-accent/10' },
+                { icon: CheckCircle, title: t('feature3.title'), desc: t('feature3.desc'), color: 'text-[hsl(var(--success))]', bg: 'bg-[hsl(var(--success))]/10' },
               ].map((f, i) => (
                 <motion.div
-                  key={f.title}
+                  key={i}
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.2 + i * 0.1 }}
@@ -115,15 +118,15 @@ const Landing = () => {
 
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }} className="pt-4 space-y-3">
                 <Button onClick={() => setStep('signup')} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl">
-                  Let's Go! <ArrowRight className="w-4 h-4" />
+                  {t('hero.cta')} <ArrowRight className="w-4 h-4" />
                 </Button>
                 {!user && (
                   <div className="flex gap-3">
                     <Button onClick={() => navigate('/auth?mode=login')} variant="outline" size="lg" className="flex-1 text-sm">
-                      Log In
+                      {t('nav.login')}
                     </Button>
                     <Button onClick={() => navigate('/auth?mode=signup')} variant="secondary" size="lg" className="flex-1 text-sm">
-                      Sign Up
+                      {t('nav.signup')}
                     </Button>
                   </div>
                 )}
@@ -132,7 +135,7 @@ const Landing = () => {
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-[hsl(var(--civic-crimson))]/30 bg-[hsl(var(--civic-crimson))]/5 text-[hsl(var(--civic-crimson))] text-sm font-medium hover:bg-[hsl(var(--civic-crimson))]/10 transition-colors"
                 >
                   <Heart className="w-4 h-4" />
-                  Fuel the Movement — Donate
+                  {t('donate')}
                 </button>
               </motion.div>
             </div>
@@ -148,21 +151,19 @@ const Landing = () => {
             <div className="w-full max-w-sm space-y-6">
               <div className="text-center">
                 <span className="inline-block text-3xl mb-2">📍</span>
-                <h2 className="text-xl font-bold font-heading text-foreground">Where's your turf?</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Pick your city so we can show you what's buzzing in your area.
-                </p>
+                <h2 className="text-xl font-bold font-heading text-foreground">{t('location.title')}</h2>
+                <p className="text-sm text-muted-foreground mt-1">{t('location.subtitle')}</p>
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Country</label>
+                <label className="text-sm font-medium text-foreground">{t('location.country')}</label>
                 <div className="relative">
                   <select
                     value={selectedCountry}
                     onChange={(e) => { setSelectedCountry(e.target.value); setSelectedCity(''); }}
                     className="w-full h-11 px-3 pr-10 rounded-lg border border-input bg-card text-foreground text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring"
                   >
-                    <option value="">Select your country</option>
+                    <option value="">{t('location.selectCountry')}</option>
                     {countries.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -170,7 +171,7 @@ const Landing = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">City</label>
+                <label className="text-sm font-medium text-foreground">{t('location.city')}</label>
                 <div className="relative">
                   <select
                     value={selectedCity}
@@ -178,7 +179,7 @@ const Landing = () => {
                     disabled={!selectedCountry}
                     className="w-full h-11 px-3 pr-10 rounded-lg border border-input bg-card text-foreground text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="">Select your city</option>
+                    <option value="">{t('location.selectCity')}</option>
                     {cities.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
                   </select>
                   <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -187,11 +188,11 @@ const Landing = () => {
 
               <Button onClick={handleStart} disabled={!selectedCountry || !selectedCity} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl">
                 <MapPin className="w-4 h-4" />
-                Dive into {selectedCity || 'your city'}
+                {t('location.dive', { city: selectedCity || t('location.city').toLowerCase() })}
               </Button>
 
               <button onClick={() => setStep('hero')} className="w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors">
-                ← Back
+                {t('back')}
               </button>
             </div>
           </motion.div>

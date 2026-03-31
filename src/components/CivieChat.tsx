@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MessageCircle, X, Send } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Message {
   id: string;
@@ -11,13 +12,13 @@ interface Message {
 
 const quickReplies = [
   'How do I speak up?',
-  'What is CivicaPulse?',
+  'What is Civica?',
   'How does advocacy work?',
 ];
 
 const botResponses: Record<string, string> = {
   'how do i speak up?': "Hit the **Speak Up!** button at the top — snap a pic, drop a pin, and your community will see it instantly! 🔥 The more people rally behind it, the faster things get fixed.",
-  'what is civicapulse?': "**CivicaPulse** is where everyday heroes like you power real change. Spot something? Say something. Rally your crew. Watch it get fixed. That's the vibe — real people, real impact. ⚡",
+  'what is civica?': "**Civica** is where everyday heroes like you power real change. Spot something? Say something. Rally your crew. Watch it get fixed. That's the vibe — real people, real impact. ⚡",
   'how does advocacy work?': "Use **▲** to amplify concerns you back, **▼** to cool things down. The hotter the issue, the louder the signal! You earn points, level up, and unlock badges as a civic hero. 🏆",
 };
 
@@ -26,13 +27,14 @@ const getResponse = (input: string): string => {
   for (const [key, val] of Object.entries(botResponses)) {
     if (lower.includes(key.split(' ').slice(0, 3).join(' ')) || lower === key) return val;
   }
-  return "Hey there! I'm **Civie** ⚡ — your CivicaPulse sidekick. I can help you speak up, understand how civic advocacy works, or find your way around. Try one of the quick questions! 😊";
+  return "Hey there! I'm **Civie** ⚡ — your Civica sidekick. I can help you speak up, understand how civic advocacy works, or find your way around. Try one of the quick questions! 😊";
 };
 
 const CivieChat = () => {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([
-    { id: 'welcome', role: 'assistant', content: "Hey! I'm **Civie** ⚡ Your CivicaPulse sidekick. What can I help you with?" },
+    { id: 'welcome', role: 'assistant', content: t('civie.welcome') },
   ]);
   const [input, setInput] = useState('');
 
@@ -60,7 +62,7 @@ const CivieChat = () => {
                 <span className="text-lg">⚡</span>
                 <div>
                   <p className="text-sm font-semibold text-primary-foreground">Civie</p>
-                  <p className="text-[10px] text-primary-foreground/60">CivicaPulse Sidekick</p>
+                  <p className="text-[10px] text-primary-foreground/60">{t('app.name')} Sidekick</p>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} className="text-primary-foreground/60 hover:text-primary-foreground">

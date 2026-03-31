@@ -1,6 +1,7 @@
-import { MapPin, Plus, LogOut, User, Shield, Zap, Settings, Users, ChevronDown } from 'lucide-react';
+import { MapPin, Plus, LogOut, User, Shield, Zap, Settings, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -15,17 +16,12 @@ interface HeaderProps {
 }
 
 const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderProps) => {
-  const { user, isAdmin, isMunicipality, signOut, profile } = useAuth();
+  const { user, isAdmin, isMunicipality, profile } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/');
-  };
-
-  // Close menu on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
@@ -44,7 +40,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
             </div>
             <div>
               <h1 className="text-lg font-bold text-primary-foreground font-heading tracking-tight group-hover:text-primary-foreground/90 transition-colors">
-                CivicaPulse
+                {t('app.name')}
               </h1>
               {cityName ? (
                 <p className="flex items-center gap-1 text-xs text-primary-foreground/70">
@@ -52,7 +48,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                   {cityName}, {countryName}
                 </p>
               ) : (
-                <p className="text-xs text-primary-foreground/70">Speak Up. Step Up. Power Up.</p>
+                <p className="text-xs text-primary-foreground/70">{t('app.tagline')}</p>
               )}
             </div>
           </button>
@@ -70,7 +66,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                   className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground text-[10px] font-semibold hover:bg-primary-foreground/20 transition-colors"
                 >
                   <Shield className="w-3 h-3" />
-                  {isAdmin ? 'Admin' : 'Municipality'}
+                  {isAdmin ? 'Admin' : t('auth.municipality')}
                 </button>
               )}
 
@@ -94,20 +90,16 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                     </div>
                     <div className="py-1">
                       <button onClick={() => { navigate('/civic-level'); setMenuOpen(false); }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
-                        <User className="w-4 h-4 text-muted-foreground" /> My Profile
+                        <User className="w-4 h-4 text-muted-foreground" /> {t('nav.profile')}
                       </button>
                       <button onClick={() => { navigate('/pricing'); setMenuOpen(false); }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
-                        <Settings className="w-4 h-4 text-muted-foreground" /> Settings & Plans
+                        <Settings className="w-4 h-4 text-muted-foreground" /> {t('nav.settings')}
                       </button>
                       {cityName && (
                         <button onClick={() => { onChangeCity?.(); setMenuOpen(false); }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
-                          <MapPin className="w-4 h-4 text-muted-foreground" /> Change City
+                          <MapPin className="w-4 h-4 text-muted-foreground" /> {t('nav.changeCity')}
                         </button>
                       )}
-                      <div className="border-t my-1" />
-                      <button onClick={() => { handleSignOut(); setMenuOpen(false); }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-destructive hover:bg-muted transition-colors">
-                        <LogOut className="w-4 h-4" /> Sign Out
-                      </button>
                     </div>
                   </div>
                 )}
@@ -119,7 +111,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                 className="btn-action-amber gap-1 rounded-lg"
               >
                 <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">Speak Up!</span>
+                <span className="hidden sm:inline">{t('nav.report')}</span>
               </Button>
             </>
           ) : (
@@ -131,7 +123,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                 className="gap-1"
               >
                 <User className="w-4 h-4" />
-                <span className="hidden sm:inline">Log In</span>
+                <span className="hidden sm:inline">{t('nav.login')}</span>
               </Button>
             </>
           )}

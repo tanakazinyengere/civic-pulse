@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const CookieConsent = () => {
   const [show, setShow] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
-    const consent = localStorage.getItem('civicpulse-cookies');
+    const consent = localStorage.getItem('civica-cookies');
     if (!consent) {
       const timer = setTimeout(() => setShow(true), 1500);
       return () => clearTimeout(timer);
@@ -15,12 +17,12 @@ const CookieConsent = () => {
   }, []);
 
   const handleAccept = () => {
-    localStorage.setItem('civicpulse-cookies', 'accepted');
+    localStorage.setItem('civica-cookies', 'accepted');
     setShow(false);
   };
 
   const handleDecline = () => {
-    localStorage.setItem('civicpulse-cookies', 'declined');
+    localStorage.setItem('civica-cookies', 'declined');
     setShow(false);
   };
 
@@ -36,22 +38,16 @@ const CookieConsent = () => {
           <div className="flex items-start gap-3">
             <Cookie className="w-5 h-5 text-accent shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-semibold text-card-foreground">We use cookies 🍪</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                We use cookies to enhance your experience, remember your preferences, and improve CivicaPulse.
-              </p>
+              <p className="text-sm font-semibold text-card-foreground">{t('cookie.title')}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t('cookie.desc')}</p>
             </div>
             <button onClick={handleDecline} className="text-muted-foreground hover:text-foreground">
               <X className="w-4 h-4" />
             </button>
           </div>
           <div className="flex gap-2">
-            <Button onClick={handleAccept} size="sm" className="flex-1 text-xs">
-              Accept All
-            </Button>
-            <Button onClick={handleDecline} size="sm" variant="outline" className="flex-1 text-xs">
-              Decline
-            </Button>
+            <Button onClick={handleAccept} size="sm" className="flex-1 text-xs">{t('cookie.accept')}</Button>
+            <Button onClick={handleDecline} size="sm" variant="outline" className="flex-1 text-xs">{t('cookie.decline')}</Button>
           </div>
         </motion.div>
       )}

@@ -3,6 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import CivicLevel, { getLevelInfo, getNextLevel } from '@/components/CivicLevel';
 import Footer from '@/components/Footer';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -33,6 +34,7 @@ const milestones = [
 const CivicDashboard = () => {
   const navigate = useNavigate();
   const { profile } = useAuth();
+  const { t } = useLanguage();
   const points = profile?.points || 0;
   const level = profile?.level || 1;
 
@@ -43,7 +45,7 @@ const CivicDashboard = () => {
           <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-primary-foreground hover:text-primary-foreground/80 transition-colors">
             <ArrowLeft className="w-4 h-4" />
             <Zap className="w-4 h-4 text-[hsl(var(--civic-cyan))]" />
-            <span className="font-heading font-bold text-lg">My Civic Level</span>
+            <span className="font-heading font-bold text-lg">{t('nav.profile')}</span>
           </button>
           <div className="flex items-center gap-1">
             <LanguageSwitcher />

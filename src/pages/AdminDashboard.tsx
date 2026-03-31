@@ -4,6 +4,7 @@ import { ArrowLeft, Users, Shield, CheckCircle, XCircle, BarChart3, Activity, Za
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -22,6 +23,7 @@ interface Profile {
 
 const AdminDashboard = () => {
   const { isAdmin, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,7 +78,7 @@ const AdminDashboard = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <Zap className="w-5 h-5 text-[hsl(var(--civic-cyan))]" />
-          <h1 className="text-lg font-bold text-primary-foreground font-heading">CivicaPulse Admin</h1>
+          <h1 className="text-lg font-bold text-primary-foreground font-heading">{t('app.name')} Admin</h1>
         </div>
       </header>
 

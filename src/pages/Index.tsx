@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Map, List, Plus, Heart, Search } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Map, List, Plus, Heart, Search, Lock } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -18,6 +19,7 @@ import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 const Index = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const userLocation = getStoredLocation();
 
   useEffect(() => {
@@ -49,6 +51,9 @@ const Index = () => {
 
   const selectedIssue = cityIssues.find((i) => i.id === selectedIssueId);
 
+  // Guest users can only view map
+  const canViewList = !!user;
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header
@@ -61,7 +66,7 @@ const Index = () => {
       {/* Demo banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
         <p className="text-center text-xs text-accent-foreground/70">
-          ⚡ These are <strong>demo concerns</strong> to show how CivicaPulse works in {userLocation?.city}. Jump in and become a civic hero!
+          ⚡ {t('demo.banner', { city: userLocation?.city || '' })}
         </p>
       </div>
 
@@ -72,7 +77,7 @@ const Index = () => {
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search what's happening in your neighborhood..."
+            placeholder={t('search.placeholder')}
             className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
           />
         </div>
@@ -87,15 +92,22 @@ const Index = () => {
                 view === 'map' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <Map className="w-4 h-4" /> Map
+              <Map className="w-4 h-4" /> {t('map')}
             </button>
             <button
-              onClick={() => setView('list')}
+              onClick={() => {
+                if (!canViewList) {
+                  navigate('/auth?mode=login');
+                  return;
+                }
+                setView('list');
+              }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
                 view === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <List className="w-4 h-4" /> List
+              {!canViewList && <Lock className="w-3 h-3" />}
+              <List className="w-4 h-4" /> {t('list')}
             </button>
           </div>
           <div className="flex-1 overflow-hidden">
@@ -114,6 +126,12 @@ const Index = () => {
           ) : view === 'map' ? (
             <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative h-[calc(100vh-320px)] min-h-[400px]">
               <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} center={userLocation ? [userLocation.lat, userLocation.lng] : undefined} zoom={userLocation?.zoom} />
+              {!user && (
+                <div className="absolute top-4 right-4 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg border p-3 shadow-lg max-w-[200px]">
+                  <p className="text-xs text-muted-foreground mb-2">{t('guest.mapOnly')}</p>
+                  <button onClick={() => navigate('/auth?mode=login')} className="text-xs font-semibold text-primary hover:underline">{t('nav.login')} →</button>
+                </div>
+              )}
             </motion.div>
           ) : (
             <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">
@@ -122,8 +140,8 @@ const Index = () => {
               ))}
               {filteredIssues.length === 0 && (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg font-heading font-semibold">Nothing here yet</p>
-                  <p className="text-sm mt-1">Try a different category or search term</p>
+                  <p className="text-lg font-heading font-semibold">{t('noResults')}</p>
+                  <p className="text-sm mt-1">{t('noResultsHint')}</p>
                 </div>
               )}
             </motion.div>
@@ -138,7 +156,7 @@ const Index = () => {
           className="flex items-center justify-center gap-2 w-full text-sm text-[hsl(var(--civic-crimson))] hover:underline font-medium"
         >
           <Heart className="w-4 h-4" />
-          Fuel the Movement — Donate
+          {t('donate')}
         </button>
       </div>
 
