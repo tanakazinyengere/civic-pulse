@@ -2,6 +2,7 @@ import { Check, Star, Crown, ArrowLeft, Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Footer from '@/components/Footer';
@@ -69,7 +70,7 @@ const tiers = [
     description: 'For municipalities & websites',
     icon: '🔗',
     features: [
-      'Embed CivicaPulse on any website',
+      'Embed Civica on any website',
       'Custom branding options',
       'API access',
       'Analytics dashboard',
@@ -84,14 +85,15 @@ const tiers = [
 
 const Pricing = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="civic-gradient border-b border-primary/20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <button onClick={() => navigate('/')} className="flex items-center gap-2 text-primary-foreground hover:text-primary-foreground/80 transition-colors">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-primary-foreground hover:text-primary-foreground/80 transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            <span className="font-heading font-bold text-lg">CivicaPulse</span>
+            <span className="font-heading font-bold text-lg">{t('app.name')}</span>
           </button>
           <div className="flex items-center gap-1">
             <LanguageSwitcher />
@@ -103,10 +105,10 @@ const Pricing = () => {
       <div className="flex-1 container mx-auto px-4 py-12 max-w-6xl">
         <div className="text-center mb-12">
           <h1 className="text-3xl sm:text-4xl font-bold font-heading text-foreground">
-            Pick Your Superpower
+            {t('pricing.title')}
           </h1>
           <p className="text-muted-foreground mt-3 max-w-lg mx-auto">
-            Every tier unlocks more impact. Level up your civic game and be the hero your community needs.
+            {t('pricing.subtitle')}
           </p>
         </div>
 
