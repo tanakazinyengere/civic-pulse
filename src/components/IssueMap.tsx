@@ -45,7 +45,6 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
       maxZoom: 18,
     }).addTo(map);
 
-    // Add street labels on top of satellite
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 18,
     }).addTo(map);
@@ -69,37 +68,44 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
     mapRef.current.setView(center as L.LatLngExpression, zoom, { animate: true });
   }, [center[0], center[1], zoom]);
 
-  // Update markers when issues change
+  // Update markers when issues change - use a slight delay to ensure map is ready
   useEffect(() => {
-    if (!mapRef.current || !markersRef.current) return;
+    const addMarkers = () => {
+      if (!mapRef.current || !markersRef.current) return;
 
-    markersRef.current.clearLayers();
+      markersRef.current.clearLayers();
 
-    issues.forEach((issue) => {
-      const statusLabel = issue.status === 'open' ? '● Open' : issue.status === 'in-progress' ? '● In Progress' : '● Resolved';
+      console.log('[IssueMap] Adding', issues.length, 'markers');
 
-      const isActive = issue.comments.length > 1 || issue.upvotes > 30;
+      issues.forEach((issue) => {
+        const statusLabel = issue.status === 'open' ? '● Open' : issue.status === 'in-progress' ? '● In Progress' : '● Resolved';
+        const isActive = issue.comments.length > 1 || issue.upvotes > 30;
 
-      const marker = L.marker([issue.lat, issue.lng], {
-        icon: createMarkerIcon(statusColors[issue.status], isActive),
-      });
+        const marker = L.marker([issue.lat, issue.lng], {
+          icon: createMarkerIcon(statusColors[issue.status], isActive),
+        });
 
-      marker.bindPopup(`
-        <div style="font-family: Inter, sans-serif; min-width: 200px;">
-          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-            <span>${categoryIcons[issue.category]}</span>
-            <span style="font-size: 12px; font-weight: 500; color: ${statusColors[issue.status]};">${statusLabel}</span>
+        marker.bindPopup(`
+          <div style="font-family: Inter, sans-serif; min-width: 200px;">
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+              <span>${categoryIcons[issue.category]}</span>
+              <span style="font-size: 12px; font-weight: 500; color: ${statusColors[issue.status]};">${statusLabel}</span>
+            </div>
+            <p style="font-weight: 600; font-size: 13px; line-height: 1.4; margin: 0 0 4px 0;">${issue.title}</p>
+            <p style="font-size: 11px; color: #6b7280; margin: 0 0 8px 0;">${issue.location}</p>
+            <button onclick="window.__civicIssueClick__('${issue.id}')" style="font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; background: ${statusColors[issue.status]}18; color: ${statusColors[issue.status]};">
+              View Details →
+            </button>
           </div>
-          <p style="font-weight: 600; font-size: 13px; line-height: 1.4; margin: 0 0 4px 0;">${issue.title}</p>
-          <p style="font-size: 11px; color: #6b7280; margin: 0 0 8px 0;">${issue.location}</p>
-          <button onclick="window.__civicIssueClick__('${issue.id}')" style="font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; background: ${statusColors[issue.status]}18; color: ${statusColors[issue.status]};">
-            View Details →
-          </button>
-        </div>
-      `);
+        `);
 
-      marker.addTo(markersRef.current!);
-    });
+        marker.addTo(markersRef.current!);
+      });
+    };
+
+    // Small delay to ensure map container is fully rendered
+    const timer = setTimeout(addMarkers, 100);
+    return () => clearTimeout(timer);
   }, [issues]);
 
   // Wire up click handler via window
@@ -122,15 +128,15 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-destructive" />
-            <span className="text-xs text-card-foreground">Open</span>
+            <span className="text-xs text-card-foreground">Open ({issues.filter(i => i.status === 'open').length})</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-warning" />
-            <span className="text-xs text-card-foreground">In Progress</span>
+            <span className="text-xs text-card-foreground">In Progress ({issues.filter(i => i.status === 'in-progress').length})</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-success" />
-            <span className="text-xs text-card-foreground">Resolved</span>
+            <span className="text-xs text-card-foreground">Resolved ({issues.filter(i => i.status === 'resolved').length})</span>
           </div>
         </div>
       </div>
