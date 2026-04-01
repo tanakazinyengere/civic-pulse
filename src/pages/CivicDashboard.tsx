@@ -1,4 +1,5 @@
-import { ArrowLeft, Trophy, Target, TrendingUp, Award, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Trophy, Target, TrendingUp, Award, Zap, Linkedin } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +9,7 @@ import CivicLevel, { getLevelInfo, getNextLevel } from '@/components/CivicLevel'
 import Footer from '@/components/Footer';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import LinkedInCard from '@/components/LinkedInCard';
 
 const badges = [
   { emoji: '🔥', name: 'First Spark', desc: 'Submit your first concern', earned: true },
@@ -37,6 +39,7 @@ const CivicDashboard = () => {
   const { t } = useLanguage();
   const points = profile?.points || 0;
   const level = profile?.level || 1;
+  const [linkedInOpen, setLinkedInOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -60,6 +63,11 @@ const CivicDashboard = () => {
             <CivicLevel points={points} level={level} />
           </CardContent>
         </Card>
+
+        {/* LinkedIn Share */}
+        <Button onClick={() => setLinkedInOpen(true)} className="w-full gap-2 bg-[#0077B5] hover:bg-[#006097] text-white">
+          <Linkedin className="w-4 h-4" /> Share Your Civic Leadership Card
+        </Button>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
@@ -127,6 +135,7 @@ const CivicDashboard = () => {
         </div>
       </div>
 
+      <LinkedInCard open={linkedInOpen} onClose={() => setLinkedInOpen(false)} />
       <Footer />
     </div>
   );

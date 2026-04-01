@@ -13,6 +13,8 @@ import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
 import DonateModal from '@/components/DonateModal';
+import ActiveMissions from '@/components/ActiveMissions';
+import OnboardingTips from '@/components/OnboardingTips';
 import { getDemoIssuesForCity, type IssueCategory } from '@/lib/mockData';
 import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
@@ -29,7 +31,7 @@ const Index = () => {
   const cityIssues = useMemo(() => {
     if (!userLocation) return [];
     return getDemoIssuesForCity(userLocation.city, userLocation.country, userLocation.lat, userLocation.lng);
-  }, [userLocation?.city, userLocation?.country]);
+  }, [userLocation?.city, userLocation?.country, userLocation?.lat, userLocation?.lng]);
 
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
@@ -50,8 +52,6 @@ const Index = () => {
   }, [selectedCategory, cityIssues, searchQuery]);
 
   const selectedIssue = cityIssues.find((i) => i.id === selectedIssueId);
-
-  // Guest users can only view map
   const canViewList = !!user;
 
   return (
@@ -62,6 +62,7 @@ const Index = () => {
         countryName={userLocation?.country}
         onChangeCity={() => { clearLocation(); navigate('/'); }}
       />
+      <OnboardingTips />
 
       {/* Demo banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
@@ -124,14 +125,18 @@ const Index = () => {
               <IssueDetail issue={selectedIssue} onBack={() => setSelectedIssueId(null)} />
             </motion.div>
           ) : view === 'map' ? (
-            <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative h-[calc(100vh-320px)] min-h-[400px]">
-              <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} center={userLocation ? [userLocation.lat, userLocation.lng] : undefined} zoom={userLocation?.zoom} />
-              {!user && (
-                <div className="absolute top-4 right-4 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg border p-3 shadow-lg max-w-[200px]">
-                  <p className="text-xs text-muted-foreground mb-2">{t('guest.mapOnly')}</p>
-                  <button onClick={() => navigate('/auth?mode=login')} className="text-xs font-semibold text-primary hover:underline">{t('nav.login')} →</button>
-                </div>
-              )}
+            <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+              <div className="relative h-[calc(100vh-380px)] min-h-[350px]">
+                <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} center={userLocation ? [userLocation.lat, userLocation.lng] : undefined} zoom={userLocation?.zoom} />
+                {!user && (
+                  <div className="absolute top-4 right-4 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg border p-3 shadow-lg max-w-[200px]">
+                    <p className="text-xs text-muted-foreground mb-2">{t('guest.mapOnly')}</p>
+                    <button onClick={() => navigate('/auth?mode=login')} className="text-xs font-semibold text-primary hover:underline">{t('nav.login')} →</button>
+                  </div>
+                )}
+              </div>
+              {/* Active Missions below map */}
+              <ActiveMissions />
             </motion.div>
           ) : (
             <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">

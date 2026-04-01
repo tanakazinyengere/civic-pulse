@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Linkedin, Share2, X, Award, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+
+const levelNames = ['Newcomer', 'Observer', 'Reporter', 'Advocate', 'Champion', 'Guardian', 'Legend', 'Civic Hero'];
+
+const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+  const { profile } = useAuth();
+  const points = profile?.points || 0;
+  const level = profile?.level || 1;
+  const levelName = levelNames[Math.min(level - 1, levelNames.length - 1)];
+  const city = profile?.city || 'my city';
+  const displayName = profile?.display_name || 'Civic Advocate';
+
+  const postText = encodeURIComponent(
+    `I'm officially a ${levelName} on Civica! 🏆 Together with my community, we're making real change in ${city}. Join the movement → civica.app`
+  );
+
+  const shareToLinkedIn = () => {
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://civica.app')}&summary=${postText}`, '_blank');
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[2000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm space-y-4"
+          >
+            {/* The Card */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-[#3B82F6] p-6 text-white shadow-2xl">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-[#00F2FF]" />
+                    <span className="text-sm font-bold tracking-tight">Civica</span>
+                  </div>
+                  <span className="text-[10px] uppercase tracking-widest text-white/60">Civic Leadership Card</span>
+                </div>
+
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-xl font-bold">
+                    {displayName.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="font-bold text-lg">{displayName}</p>
+                    <p className="text-sm text-white/70">Civic Advocate</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="bg-white/10 rounded-lg p-3 text-center">
+                    <Award className="w-5 h-5 mx-auto mb-1 text-[#FFD700]" />
+                    <p className="text-xs text-white/60">Level</p>
+                    <p className="font-bold text-sm">{levelName}</p>
+                  </div>
+                  <div className="bg-white/10 rounded-lg p-3 text-center">
+                    <Zap className="w-5 h-5 mx-auto mb-1 text-[#00F2FF]" />
+                    <p className="text-xs text-white/60">Impact Points</p>
+                    <p className="font-bold text-sm">{points.toLocaleString()}</p>
+                  </div>
+                </div>
+
+                <p className="text-[10px] text-white/40 text-center">civica.app • Voice. Advocate. Collaborate.</p>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-2">
+              <Button onClick={shareToLinkedIn} className="flex-1 gap-2 bg-[#0077B5] hover:bg-[#006097] text-white">
+                <Linkedin className="w-4 h-4" /> Post to LinkedIn
+              </Button>
+              <Button onClick={onClose} variant="outline" size="icon">
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default LinkedInCard;

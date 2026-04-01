@@ -1,0 +1,64 @@
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { useAuth } from '@/contexts/AuthContext';
+
+const ConfettiWelcome = () => {
+  const { user, profile } = useAuth();
+  const hasFired = useRef(false);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const prevUser = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!user || hasFired.current) return;
+    
+    // Only fire on fresh login (user transitions from null to logged in)
+    const wasLoggedOut = prevUser.current === null;
+    prevUser.current = user.id;
+    
+    if (!wasLoggedOut) return;
+
+    // Check if returning user
+    const lastLogin = localStorage.getItem('civica_last_login');
+    const isReturning = !!lastLogin;
+    localStorage.setItem('civica_last_login', new Date().toISOString());
+
+    hasFired.current = true;
+    setShowWelcome(true);
+
+    // Fire confetti
+    const colors = ['#FF8C00', '#00F2FF', '#FFD700', '#22c55e', '#FF2D55'];
+    confetti({
+      particleCount: 80,
+      spread: 70,
+      origin: { y: 0.3 },
+      colors,
+    });
+
+    setTimeout(() => setShowWelcome(false), 4000);
+  }, [user]);
+
+  const displayName = profile?.display_name || user?.email?.split('@')[0] || 'Hero';
+
+  return (
+    <AnimatePresence>
+      {showWelcome && (
+        <motion.div
+          initial={{ opacity: 0, y: -40, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -40, scale: 0.9 }}
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-[2000]"
+        >
+          <div className="bg-card border-2 border-[hsl(var(--accent))]/40 rounded-2xl px-6 py-4 shadow-2xl text-center">
+            <p className="text-lg font-bold font-heading text-card-foreground">
+              Welcome back, {displayName}! 🔥
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">Ready to make an impact today?</p>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default ConfettiWelcome;
