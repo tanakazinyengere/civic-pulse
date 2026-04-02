@@ -20,6 +20,7 @@ const ConfettiWelcome = () => {
     const lastLogin = localStorage.getItem('civica_last_login');
     const isReturning = !!lastLogin;
     localStorage.setItem('civica_last_login', new Date().toISOString());
+    localStorage.setItem('civica_returning', isReturning ? 'true' : 'false');
 
     hasFired.current = true;
     setShowWelcome(true);
