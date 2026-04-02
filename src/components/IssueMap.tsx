@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { type Issue, statusColors, categoryIcons } from '@/lib/mockData';
 
-const createMarkerIcon = (color: string, isActive: boolean = false) => {
+const createMarkerIcon = (color: string) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="40" viewBox="0 0 28 40">
     <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.268 21.732 0 14 0z" fill="${color}" stroke="white" stroke-width="2"/>
     <circle cx="14" cy="14" r="6" fill="white"/>
@@ -13,7 +13,7 @@ const createMarkerIcon = (color: string, isActive: boolean = false) => {
     iconSize: [28, 40],
     iconAnchor: [14, 40],
     popupAnchor: [0, -40],
-    className: `custom-marker ${isActive ? 'marker-active' : ''}`,
+    className: 'custom-marker',
   });
 };
 
@@ -79,10 +79,9 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
 
       issues.forEach((issue) => {
         const statusLabel = issue.status === 'open' ? '● Open' : issue.status === 'in-progress' ? '● In Progress' : '● Resolved';
-        const isActive = issue.comments.length > 1 || issue.upvotes > 30;
 
         const marker = L.marker([issue.lat, issue.lng], {
-          icon: createMarkerIcon(statusColors[issue.status], isActive),
+          icon: createMarkerIcon(statusColors[issue.status]),
         });
 
         marker.bindPopup(`
@@ -101,6 +100,13 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
 
         marker.addTo(markersRef.current!);
       });
+
+      if (issues.length > 0 && markersRef.current) {
+        const bounds = markersRef.current.getBounds();
+        if (bounds.isValid()) {
+          mapRef.current.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+        }
+      }
     };
 
     // Small delay to ensure map container is fully rendered

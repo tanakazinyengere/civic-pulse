@@ -207,15 +207,11 @@
   }
 
   .custom-marker {
-    transition: transform 0.2s ease;
-  }
-
-  .custom-marker:hover {
-    transform: scale(1.2) !important;
+    transition: none;
   }
 
   .marker-active {
-    animation: marker-bounce 1.5s ease-in-out infinite;
+    /* disabled */
   }
 
   .marker-pulse {

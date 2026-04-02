@@ -19,7 +19,7 @@ const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void })
   );
 
   const shareToLinkedIn = () => {
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://civica.app')}&summary=${postText}`, '_blank');
+    window.open(`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent('https://tanakalocalhero.lovable.app')}&title=${encodeURIComponent(`${displayName} - ${levelName} on Civica`)}&summary=${postText}`, '_blank');
   };
 
   return (

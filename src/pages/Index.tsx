@@ -15,6 +15,7 @@ import ReportForm from '@/components/ReportForm';
 import DonateModal from '@/components/DonateModal';
 import ActiveMissions from '@/components/ActiveMissions';
 import OnboardingTips from '@/components/OnboardingTips';
+import TopVoices from '@/components/TopVoices';
 import { getDemoIssuesForCity, type IssueCategory } from '@/lib/mockData';
 import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 
@@ -137,6 +138,7 @@ const Index = () => {
               </div>
               {/* Active Missions below map */}
               <ActiveMissions />
+              <TopVoices />
             </motion.div>
           ) : (
             <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">
