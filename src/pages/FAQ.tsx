@@ -7,54 +7,18 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Footer from '@/components/Footer';
 
 const faqs = [
-  {
-    q: 'What is Civica?',
-    a: 'Civica is a community-powered platform where everyday people can report local issues — like potholes, broken streetlights, or water problems — and rally their neighbors to get them fixed. Think of it as your neighborhood's voice, amplified.',
-  },
-  {
-    q: 'Is Civica free to use?',
-    a: 'Yes! The core features are completely free. You can report concerns, vote on issues, comment, and track progress at no cost. We also offer Premium and Gold tiers for power users who want extra features like unlimited reports, priority visibility, and community group management.',
-  },
-  {
-    q: 'How do I report a concern?',
-    a: 'Once you're logged in, tap the "Report" button in the header. Pick a category (pothole, water, streetlight, etc.), describe the issue, drop a pin or use your GPS location, snap a photo, and submit. Your concern will appear on the map for your community to see and support.',
-  },
-  {
-    q: 'Do I need to create an account?',
-    a: 'You can browse the map and see reported concerns without an account. But to report issues, vote, comment, or earn civic points, you'll need to sign up. It takes less than a minute!',
-  },
-  {
-    q: 'How does voting work?',
-    a: 'Every concern has upvote (▲) and downvote (▼) buttons. Upvoting a concern signals that it matters to more people, pushing it higher on the priority list. The more votes an issue gets, the louder the signal to municipalities.',
-  },
-  {
-    q: 'What are Civic Points and Levels?',
-    a: 'Every action you take — reporting, voting, commenting — earns you Civic Points. As you accumulate points, you level up from Newcomer all the way to Civic Hero. Higher levels unlock badges and recognition on the leaderboard.',
-  },
-  {
-    q: 'What are Active Missions?',
-    a: 'Active Missions are community-wide goals like "Map all broken streetlights this month" or "Get 100 potholes reported." When you contribute to a mission, you help the whole community reach its goal faster. You can see live progress and how many neighbors are participating.',
-  },
-  {
-    q: 'Can municipalities use Civica?',
-    a: 'Absolutely! Municipalities can sign up with a dedicated account type to respond to community concerns, update issue statuses, and show residents they're taking action. We also offer an Embed plan so municipalities can integrate Civica directly into their own websites.',
-  },
-  {
-    q: 'How do I share my impact on LinkedIn?',
-    a: 'Visit your Civic Dashboard and click "Share Your Civic Leadership Card." This generates a professional card showing your level and impact stats that you can post directly to LinkedIn.',
-  },
-  {
-    q: 'Is my data safe?',
-    a: 'Yes. We use industry-standard security practices including encrypted connections, row-level security on all data, and strict access controls. Your personal information is never shared publicly without your consent.',
-  },
-  {
-    q: 'What cities does Civica support?',
-    a: 'Civica supports cities across Africa and beyond. When you first visit, you select your country and city. We're continuously adding more locations based on user demand.',
-  },
-  {
-    q: 'How can I donate or support?',
-    a: 'You can support Civica by clicking the "Fuel the Movement — Donate" link on the main page. Donations help us maintain the platform, expand to new cities, and build more features for communities.',
-  },
+  { q: 'What is Civica?', a: 'Civica is a community-powered platform where everyday people can report local issues like potholes, broken streetlights, or water problems and rally their neighbors to get them fixed.' },
+  { q: 'Is Civica free to use?', a: 'Yes! The core features are completely free. You can report concerns, vote on issues, comment, and track progress at no cost. We also offer Premium and Gold tiers for power users.' },
+  { q: 'How do I report a concern?', a: 'Once logged in, tap the Report button in the header. Pick a category, describe the issue, drop a pin or use your GPS location, snap a photo, and submit.' },
+  { q: 'Do I need to create an account?', a: 'You can browse the map without an account. But to report issues, vote, comment, or earn civic points, you will need to sign up. It takes less than a minute!' },
+  { q: 'How does voting work?', a: 'Every concern has upvote and downvote buttons. Upvoting signals that the issue matters to more people, pushing it higher on the priority list.' },
+  { q: 'What are Civic Points and Levels?', a: 'Every action you take - reporting, voting, commenting - earns you Civic Points. As you accumulate points, you level up from Newcomer all the way to Civic Hero.' },
+  { q: 'What are Active Missions?', a: 'Active Missions are community-wide goals like mapping all broken streetlights. When you contribute to a mission, you help the whole community reach its goal faster.' },
+  { q: 'Can municipalities use Civica?', a: 'Absolutely! Municipalities can sign up with a dedicated account type to respond to community concerns and update issue statuses. We also offer an Embed plan for website integration.' },
+  { q: 'How do I share my impact on LinkedIn?', a: 'Visit your Civic Dashboard and click Share Your Civic Leadership Card. This generates a professional card showing your level and impact stats.' },
+  { q: 'Is my data safe?', a: 'Yes. We use industry-standard security practices including encrypted connections, row-level security on all data, and strict access controls.' },
+  { q: 'What cities does Civica support?', a: 'Civica supports cities across Africa and beyond. When you first visit, you select your country and city. We are continuously adding more locations.' },
+  { q: 'How can I donate or support?', a: 'You can support Civica by clicking the Fuel the Movement link on the main page. Donations help us maintain the platform and expand to new cities.' },
 ];
 
 const FAQ = () => {
@@ -93,11 +57,7 @@ const FAQ = () => {
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-muted/50 transition-colors"
               >
                 <span className="text-sm font-semibold text-card-foreground pr-4">{faq.q}</span>
-                {openIdx === i ? (
-                  <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
-                )}
+                {openIdx === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
               </button>
               {openIdx === i && (
                 <div className="px-5 pb-4 border-t">
