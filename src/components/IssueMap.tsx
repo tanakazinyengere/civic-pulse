@@ -101,12 +101,11 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
         marker.addTo(markersRef.current!);
       });
 
-      if (issues.length > 0 && markersRef.current) {
       if (issues.length > 0) {
         const markerLatLngs = issues.map(i => L.latLng(i.lat, i.lng));
         const bounds = L.latLngBounds(markerLatLngs);
         if (bounds.isValid()) {
-          mapRef.current.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+          mapRef.current!.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
         }
       }
     };
