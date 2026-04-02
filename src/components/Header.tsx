@@ -1,4 +1,4 @@
-import { MapPin, Plus, LogOut, User, Shield, Zap, Settings, ChevronDown } from 'lucide-react';
+import { MapPin, Plus, User, Shield, Zap, Settings, ChevronDown, HelpCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -55,6 +55,13 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
         </div>
 
         <div className="flex items-center gap-1">
+          <button
+            onClick={() => navigate('/faq')}
+            className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-full text-primary-foreground/70 text-xs hover:text-primary-foreground hover:bg-primary-foreground/10 transition-colors"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            FAQ
+          </button>
           <LanguageSwitcher />
           <ThemeToggle />
           

@@ -4,7 +4,7 @@ import { X, Lightbulb } from 'lucide-react';
 
 const tips = [
   { id: 'tip-map', text: '📍 Explore your city map — each pin is a community concern waiting for your voice!' },
-  { id: 'tip-speak', text: '📢 Tap "Speak Up" to raise a concern and rally your neighbors behind it.' },
+  { id: 'tip-speak', text: '📢 Tap "Report" to flag a concern and rally your neighbors behind it.' },
   { id: 'tip-vote', text: '🗳️ Upvote concerns to push them higher on the priority list.' },
   { id: 'tip-missions', text: '🎯 Join Active Missions to team up with neighbors on city-wide goals!' },
   { id: 'tip-level', text: '🏆 Every action earns points — level up from Newcomer to Civic Hero!' },

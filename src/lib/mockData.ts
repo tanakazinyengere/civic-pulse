@@ -92,8 +92,8 @@ const demoTemplates: DemoTemplate[] = [
       { id: 'dc1', author: 'Community Member', avatar: 'CM', text: 'I can confirm this. The smell is terrible and getting worse.', createdAt: '1 hour ago' },
       { id: 'dc2', author: 'Local Resident', avatar: 'LR', text: 'We need to escalate this to the city council immediately.', createdAt: '45 min ago' },
     ],
-    latOffset: 0.005,
-    lngOffset: 0.008,
+    latOffset: 0.002,
+    lngOffset: 0.003,
   },
   {
     titleTemplate: 'Dangerous pothole on highway near {city}',
@@ -108,8 +108,8 @@ const demoTemplates: DemoTemplate[] = [
     comments: [
       { id: 'dc3', author: 'Roads Dept', avatar: 'RD', text: 'Road maintenance team has been dispatched. ETA 3 hours.', createdAt: '3 hours ago' },
     ],
-    latOffset: -0.015,
-    lngOffset: 0.02,
+    latOffset: -0.004,
+    lngOffset: 0.005,
   },
   {
     titleTemplate: 'Street lights out in {city} central area',
@@ -122,8 +122,8 @@ const demoTemplates: DemoTemplate[] = [
     upvotes: 18,
     downvotes: 2,
     comments: [],
-    latOffset: 0.01,
-    lngOffset: -0.01,
+    latOffset: 0.005,
+    lngOffset: -0.003,
   },
   {
     titleTemplate: 'No water supply in {city} suburbs',
@@ -139,8 +139,8 @@ const demoTemplates: DemoTemplate[] = [
       { id: 'dc4', author: 'Concerned Parent', avatar: 'CP', text: 'We have a baby and desperately need clean water.', createdAt: '1 day ago' },
       { id: 'dc5', author: 'Neighbor', avatar: 'NB', text: 'I heard the main pipe burst near the water treatment plant.', createdAt: '20 hours ago' },
     ],
-    latOffset: -0.02,
-    lngOffset: -0.015,
+    latOffset: -0.006,
+    lngOffset: -0.004,
   },
   {
     titleTemplate: 'Illegal dumping near {city} river',
@@ -155,8 +155,8 @@ const demoTemplates: DemoTemplate[] = [
     comments: [
       { id: 'dc6', author: 'Environment Officer', avatar: 'EO', text: 'Cleanup crew completed the work. The polluter has been identified and fined. Thank you for reporting!', createdAt: '1 day ago' },
     ],
-    latOffset: 0.008,
-    lngOffset: 0.015,
+    latOffset: 0.003,
+    lngOffset: 0.006,
   },
   {
     titleTemplate: 'Burst water main flooding {city} road',
@@ -171,8 +171,8 @@ const demoTemplates: DemoTemplate[] = [
     comments: [
       { id: 'dc7', author: 'Water Authority', avatar: 'WA', text: 'Team is on site. Repair expected to take 4-6 hours.', createdAt: '4 hours ago' },
     ],
-    latOffset: -0.008,
-    lngOffset: 0.005,
+    latOffset: -0.003,
+    lngOffset: 0.002,
   },
   {
     titleTemplate: 'Collapsed road section in {city}',
@@ -187,8 +187,8 @@ const demoTemplates: DemoTemplate[] = [
     comments: [
       { id: 'dc8', author: 'Commuter', avatar: 'CO', text: 'This is extremely dangerous! A bus almost fell in this morning.', createdAt: '6 hours ago' },
     ],
-    latOffset: 0.012,
-    lngOffset: -0.007,
+    latOffset: 0.006,
+    lngOffset: -0.002,
   },
 ];
 

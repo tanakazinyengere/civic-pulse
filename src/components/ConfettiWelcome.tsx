@@ -15,13 +15,12 @@ const ConfettiWelcome = () => {
     // Only fire on fresh login (user transitions from null to logged in)
     const wasLoggedOut = prevUser.current === null;
     prevUser.current = user.id;
-    
     if (!wasLoggedOut) return;
 
-    // Check if returning user
     const lastLogin = localStorage.getItem('civica_last_login');
     const isReturning = !!lastLogin;
     localStorage.setItem('civica_last_login', new Date().toISOString());
+    localStorage.setItem('civica_returning', isReturning ? 'true' : 'false');
 
     hasFired.current = true;
     setShowWelcome(true);
@@ -49,11 +48,13 @@ const ConfettiWelcome = () => {
           exit={{ opacity: 0, y: -40, scale: 0.9 }}
           className="fixed top-20 left-1/2 -translate-x-1/2 z-[2000]"
         >
-          <div className="bg-card border-2 border-[hsl(var(--accent))]/40 rounded-2xl px-6 py-4 shadow-2xl text-center">
+          <div className="bg-card border-2 border-[hsl(var(--accent))]/40 rounded-2xl px-6 py-4 shadow-2xl text-center" data-returning={localStorage.getItem('civica_last_login') ? 'true' : 'false'}>
             <p className="text-lg font-bold font-heading text-card-foreground">
-              Welcome back, {displayName}! 🔥
+              {localStorage.getItem('civica_returning') === 'true' ? `Welcome back, ${displayName}! 🔥` : `Welcome, ${displayName}! 🎉`}
             </p>
-            <p className="text-xs text-muted-foreground mt-1">Ready to make an impact today?</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {localStorage.getItem('civica_returning') === 'true' ? 'Ready to make an impact today?' : 'Your community journey starts now!'}
+            </p>
           </div>
         </motion.div>
       )}

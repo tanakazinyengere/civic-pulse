@@ -160,7 +160,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-5 border-b">
-              <h2 className="text-lg font-bold font-heading text-card-foreground">🔥 Speak Up</h2>
+              <h2 className="text-lg font-bold font-heading text-card-foreground">📋 Report a Concern</h2>
               <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
                 <X className="w-5 h-5" />
               </button>
@@ -285,7 +285,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
               </div>
 
               <Button type="submit" className="w-full btn-action-amber rounded-xl" size="lg">
-                🔥 Submit & Make It Heard
+                📋 Submit Report
               </Button>
             </form>
           </motion.div>
