@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Map, List, Plus, Heart, Search, Lock } from 'lucide-react';
@@ -18,6 +18,7 @@ import OnboardingTips from '@/components/OnboardingTips';
 import TopVoices from '@/components/TopVoices';
 import { getDemoIssuesForCity, type IssueCategory } from '@/lib/mockData';
 import { getStoredLocation, clearLocation } from '@/lib/userLocation';
+import { useRealReports } from '@/hooks/useRealReports';
 
 const Index = () => {
   const navigate = useNavigate();
@@ -34,6 +35,11 @@ const Index = () => {
     return getDemoIssuesForCity(userLocation.city, userLocation.country, userLocation.lat, userLocation.lng);
   }, [userLocation?.city, userLocation?.country, userLocation?.lat, userLocation?.lng]);
 
+  const { reports: realReports, refetch: refetchReports } = useRealReports(userLocation?.city);
+
+  // Combine demo + real reports
+  const allIssues = useMemo(() => [...cityIssues, ...realReports], [cityIssues, realReports]);
+
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
@@ -42,7 +48,7 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredIssues = useMemo(() => {
-    let issues = selectedCategory === 'all' ? cityIssues : cityIssues.filter((i) => i.category === selectedCategory);
+    let issues = selectedCategory === 'all' ? allIssues : allIssues.filter((i) => i.category === selectedCategory);
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       issues = issues.filter(
@@ -50,10 +56,14 @@ const Index = () => {
       );
     }
     return issues;
-  }, [selectedCategory, cityIssues, searchQuery]);
+  }, [selectedCategory, allIssues, searchQuery]);
 
-  const selectedIssue = cityIssues.find((i) => i.id === selectedIssueId);
+  const selectedIssue = allIssues.find((i) => i.id === selectedIssueId);
   const canViewList = !!user;
+
+  const handleReportCreated = useCallback(() => {
+    refetchReports();
+  }, [refetchReports]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -84,10 +94,10 @@ const Index = () => {
           />
         </div>
         <div className="flex items-center justify-between">
-          <StatsBar issues={cityIssues} />
+          <StatsBar issues={allIssues} />
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex bg-card rounded-lg border p-1 gap-1">
+          <div className="flex bg-card rounded-lg border p-1 gap-1" data-tip="map-toggle">
             <button
               onClick={() => setView('map')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
@@ -136,8 +146,9 @@ const Index = () => {
                   </div>
                 )}
               </div>
-              {/* Active Missions below map */}
-              <ActiveMissions />
+              <div data-tip="missions">
+                <ActiveMissions />
+              </div>
               <TopVoices />
             </motion.div>
           ) : (
@@ -171,13 +182,14 @@ const Index = () => {
       {user && (
         <button
           onClick={() => setReportOpen(true)}
+          data-tip="report-btn"
           className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full btn-action-amber shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
         >
           <Plus className="w-6 h-6" />
         </button>
       )}
 
-      <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} />
+      <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} onReportCreated={handleReportCreated} />
       <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
       <Footer />
     </div>
