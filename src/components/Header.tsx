@@ -116,6 +116,7 @@ const Header = ({ onReportClick, cityName, countryName, onChangeCity }: HeaderPr
                 onClick={onReportClick}
                 size="sm"
                 className="btn-action-amber gap-1 rounded-lg"
+                data-tip="report-btn"
               >
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">{t('nav.report')}</span>
