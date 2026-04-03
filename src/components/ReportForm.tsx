@@ -8,10 +8,13 @@ import { type IssueCategory, categoryLabels, categoryIcons } from '@/lib/mockDat
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { getStoredLocation } from '@/lib/userLocation';
 
 interface ReportFormProps {
   open: boolean;
   onClose: () => void;
+  onReportCreated?: () => void;
 }
 
 const categories: IssueCategory[] = ['sewage', 'pothole', 'streetlight', 'water', 'waste', 'other'];
@@ -23,15 +26,18 @@ interface PhotoWithGeo {
   timestamp: string;
 }
 
-const ReportForm = ({ open, onClose }: ReportFormProps) => {
+const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<IssueCategory>('sewage');
   const [location, setLocation] = useState('');
+  const [geoLat, setGeoLat] = useState<number | null>(null);
+  const [geoLng, setGeoLng] = useState<number | null>(null);
   const [photos, setPhotos] = useState<PhotoWithGeo[]>([]);
   const [gettingLocation, setGettingLocation] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (open && !user) {
@@ -54,7 +60,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
             <span className="text-4xl mb-4 block">⚡</span>
             <h2 className="text-xl font-bold font-heading text-card-foreground mb-2">Ready to make a difference?</h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Log in to speak up, rally your neighbors, and power real change in your community.
+              Log in to report issues and rally your neighbors behind real change.
             </p>
             <div className="flex gap-3">
               <Button onClick={() => { onClose(); navigate('/auth?mode=login'); }} className="flex-1 gap-2">
@@ -107,7 +113,8 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
       async (position) => {
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
-        // Try reverse geocoding
+        setGeoLat(lat);
+        setGeoLng(lng);
         try {
           const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`);
           const data = await res.json();
@@ -126,18 +133,50 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) {
       toast.error('Please fill in all required fields');
       return;
     }
-    toast.success('Your voice has been heard! 🔥 Thank you for stepping up.');
+    if (!user) return;
+
+    setSubmitting(true);
+    const userLocation = getStoredLocation();
+
+    // Use geo coordinates from GPS, or fall back to city center with a small random offset
+    const lat = geoLat ?? (userLocation ? userLocation.lat + (Math.random() - 0.5) * 0.008 : null);
+    const lng = geoLng ?? (userLocation ? userLocation.lng + (Math.random() - 0.5) * 0.008 : null);
+
+    const { error } = await supabase.from('reports').insert({
+      user_id: user.id,
+      title: title.trim(),
+      description: description.trim(),
+      category,
+      location: location.trim() || null,
+      lat,
+      lng,
+      city: userLocation?.city || null,
+      country: userLocation?.country || null,
+    });
+
+    setSubmitting(false);
+
+    if (error) {
+      toast.error('Failed to submit report. Please try again.');
+      console.error('Report insert error:', error);
+      return;
+    }
+
+    toast.success('Report submitted! Thank you for making a difference. 🎉');
     setTitle('');
     setDescription('');
     setCategory('sewage');
     setLocation('');
+    setGeoLat(null);
+    setGeoLng(null);
     setPhotos([]);
+    onReportCreated?.();
     onClose();
   };
 
@@ -197,6 +236,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Burst pipe flooding Main St"
                   className="bg-secondary/50"
+                  maxLength={200}
                 />
               </div>
 
@@ -208,6 +248,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What did you see? How bad is it? Who's affected?"
                   className="min-h-[100px] bg-secondary/50"
+                  maxLength={2000}
                 />
               </div>
 
@@ -220,6 +261,7 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="Type address or use GPS →"
                     className="bg-secondary/50"
+                    maxLength={500}
                   />
                   <Button
                     type="button"
@@ -284,7 +326,8 @@ const ReportForm = ({ open, onClose }: ReportFormProps) => {
                 />
               </div>
 
-              <Button type="submit" className="w-full btn-action-amber rounded-xl" size="lg">
+              <Button type="submit" className="w-full btn-action-amber rounded-xl" size="lg" disabled={submitting}>
+                {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                 📋 Submit Report
               </Button>
             </form>
