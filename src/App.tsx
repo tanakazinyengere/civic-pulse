@@ -17,6 +17,7 @@ import Pricing from "./pages/Pricing.tsx";
 import CivicDashboard from "./pages/CivicDashboard.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import FAQ from "./pages/FAQ.tsx";
+import Contact from "./pages/Contact.tsx";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,7 @@ const App = () => (
                 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/civic-level" element={<CivicDashboard />} />
                 <Route path="/faq" element={<FAQ />} />
+                <Route path="/contact" element={<Contact />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <CivieChat />

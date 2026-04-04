@@ -101,14 +101,57 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
   }
+
+  /* Fluid Typography */
+  h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+  h2 { font-size: clamp(1.25rem, 3vw, 2rem); }
+  h3 { font-size: clamp(1.1rem, 2.5vw, 1.5rem); }
+  p, li, span, a, button, input, textarea, select, label {
+    font-size: clamp(0.825rem, 1.5vw, 1rem);
+  }
 }
 
 @layer components {
+  /* Glassmorphism */
+  .glass-card {
+    background: hsl(var(--card) / 0.7);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid hsl(var(--border) / 0.5);
+    box-shadow: 0 4px 30px hsl(var(--foreground) / 0.05);
+  }
+
+  .dark .glass-card {
+    background: hsl(var(--card) / 0.5);
+    border: 1px solid hsl(var(--border) / 0.3);
+    box-shadow: 0 4px 30px hsl(var(--foreground) / 0.1);
+  }
+
+  .glass-btn {
+    background: hsl(var(--card) / 0.6);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    border: 1px solid hsl(var(--border) / 0.4);
+    transition: all 0.2s ease;
+  }
+
+  .glass-btn:hover {
+    background: hsl(var(--card) / 0.8);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px hsl(var(--foreground) / 0.08);
+  }
+
+  .glass-btn:active {
+    transform: scale(0.97);
+  }
+
   .civic-gradient {
     background: linear-gradient(135deg, hsl(220 60% 15%), hsl(215 80% 30%));
   }
@@ -166,6 +209,7 @@
     background: linear-gradient(135deg, hsl(36 100% 50%), hsl(51 100% 50%));
     color: hsl(220 20% 6%);
     font-weight: 700;
+    transition: all 0.2s ease;
   }
 
   .btn-action-amber:hover {
@@ -174,20 +218,37 @@
     box-shadow: 0 4px 20px hsl(36 100% 50% / 0.3);
   }
 
+  .btn-action-amber:active {
+    transform: scale(0.97);
+  }
+
   .btn-civic-crimson {
     background: hsl(345 100% 59%);
     color: white;
     font-weight: 600;
+    transition: all 0.2s ease;
   }
 
   .btn-civic-crimson:hover {
     background: hsl(345 100% 55%);
     box-shadow: 0 4px 20px hsl(345 100% 59% / 0.3);
+    transform: translateY(-1px);
   }
 
-  @keyframes marker-bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
+  .btn-civic-crimson:active {
+    transform: scale(0.97);
+  }
+
+  /* Skeleton loader */
+  .skeleton {
+    background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--muted-foreground) / 0.08) 50%, hsl(var(--muted)) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  }
+
+  @keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 
   @keyframes marker-pulse {
@@ -210,10 +271,6 @@
     transition: none;
   }
 
-  .marker-active {
-    /* disabled */
-  }
-
   .marker-pulse {
     animation: marker-pulse 2s ease-out infinite;
   }
@@ -223,4 +280,42 @@
     background-size: 200% 100%;
     animation: badge-shine 3s ease-in-out infinite;
   }
+
+  /* Micro-interactions */
+  .interactive-btn {
+    transition: all 0.15s ease;
+  }
+  .interactive-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px hsl(var(--foreground) / 0.1);
+  }
+  .interactive-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Sticky CTA for mobile */
+  .sticky-cta {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    padding: 0.75rem 1rem;
+    background: hsl(var(--background) / 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  /* Safe zone padding */
+  .safe-zone {
+    @apply px-4 sm:px-10;
+  }
+}
+
+/* Focus states for keyboard nav */
+*:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 4px;
 }
