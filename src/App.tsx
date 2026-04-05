@@ -9,6 +9,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import CookieConsent from "@/components/CookieConsent";
 import CivieChat from "@/components/CivieChat";
 import ConfettiWelcome from "@/components/ConfettiWelcome";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import Landing from "./pages/Landing.tsx";
 import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
@@ -35,7 +36,7 @@ const App = () => (
                 <Route path="/" element={<Landing />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/dashboard" element={<Index />} />
-                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
                 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/civic-level" element={<CivicDashboard />} />
                 <Route path="/faq" element={<FAQ />} />
