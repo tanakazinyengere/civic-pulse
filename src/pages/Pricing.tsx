@@ -1,8 +1,12 @@
-import { Check, Star, Crown, ArrowLeft, Code } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Star, Crown, ArrowLeft, Code, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { createCheckout } from '@/lib/lemonSqueezy';
+import { toast } from 'sonner';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Footer from '@/components/Footer';
@@ -24,6 +28,7 @@ const tiers = [
     cta: 'Get Started Free',
     variant: 'outline' as const,
     highlight: false,
+    action: 'free' as const,
   },
   {
     name: 'Premium',
@@ -43,6 +48,7 @@ const tiers = [
     cta: 'Power Up',
     variant: 'default' as const,
     highlight: true,
+    action: 'pro' as const,
   },
   {
     name: 'Gold Premium',
@@ -62,6 +68,7 @@ const tiers = [
     cta: 'Go Gold',
     variant: 'default' as const,
     highlight: false,
+    action: 'pro' as const,
   },
   {
     name: 'Embed',
@@ -80,12 +87,38 @@ const tiers = [
     cta: 'Get Embed Code',
     variant: 'outline' as const,
     highlight: false,
+    action: 'pro' as const,
   },
 ];
 
 const Pricing = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const [loadingTier, setLoadingTier] = useState<string | null>(null);
+
+  const handleTierClick = async (tier: typeof tiers[0]) => {
+    if (tier.action === 'free') {
+      navigate('/auth?mode=signup');
+      return;
+    }
+
+    if (!user) {
+      toast.info('Please sign in first');
+      navigate('/auth?mode=login&returnTo=/pricing');
+      return;
+    }
+
+    setLoadingTier(tier.name);
+    try {
+      const url = await createCheckout('pro');
+      window.open(url, '_blank');
+    } catch (err: any) {
+      toast.error(err.message || 'Could not start checkout');
+    } finally {
+      setLoadingTier(null);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -149,12 +182,18 @@ const Pricing = () => {
               <CardFooter>
                 <Button
                   variant={tier.variant}
-                  className={`w-full ${tier.highlight ? 'btn-action-amber' : ''}`}
-                  onClick={() => navigate('/auth?mode=signup')}
+                  disabled={loadingTier === tier.name}
+                  className={`w-full min-h-[44px] ${tier.highlight ? 'btn-action-amber' : ''}`}
+                  onClick={() => handleTierClick(tier)}
                 >
-                  {tier.name === 'Gold Premium' && <Crown className="w-4 h-4 mr-1" />}
-                  {tier.name === 'Embed' && <Code className="w-4 h-4 mr-1" />}
-                  {tier.cta}
+                  {loadingTier === tier.name ? (
+                    <Loader2 className="w-4 h-4 animate-spin mr-1" />
+                  ) : tier.name === 'Gold Premium' ? (
+                    <Crown className="w-4 h-4 mr-1" />
+                  ) : tier.name === 'Embed' ? (
+                    <Code className="w-4 h-4 mr-1" />
+                  ) : null}
+                  {loadingTier === tier.name ? 'Opening…' : tier.cta}
                 </Button>
               </CardFooter>
             </Card>
