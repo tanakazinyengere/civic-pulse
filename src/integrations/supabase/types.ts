@@ -44,6 +44,9 @@ export type Database = {
           display_name: string
           id: string
           is_premium: boolean
+          is_supporter: boolean
+          lemon_customer_id: string | null
+          lemon_subscription_id: string | null
           level: number
           municipality_verified: boolean
           points: number
@@ -59,6 +62,9 @@ export type Database = {
           display_name: string
           id?: string
           is_premium?: boolean
+          is_supporter?: boolean
+          lemon_customer_id?: string | null
+          lemon_subscription_id?: string | null
           level?: number
           municipality_verified?: boolean
           points?: number
@@ -74,6 +80,9 @@ export type Database = {
           display_name?: string
           id?: string
           is_premium?: boolean
+          is_supporter?: boolean
+          lemon_customer_id?: string | null
+          lemon_subscription_id?: string | null
           level?: number
           municipality_verified?: boolean
           points?: number

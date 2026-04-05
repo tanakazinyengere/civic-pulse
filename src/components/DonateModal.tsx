@@ -1,31 +1,43 @@
 import { useState } from 'react';
-import { Heart, X, CreditCard } from 'lucide-react';
+import { Heart, X, CreditCard, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { createCheckout } from '@/lib/lemonSqueezy';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 interface DonateModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-const amounts = [5, 10, 25, 50, 100];
-
 const DonateModal = ({ open, onClose }: DonateModalProps) => {
-  const [amount, setAmount] = useState(10);
-  const [customAmount, setCustomAmount] = useState('');
+  const [loading, setLoading] = useState(false);
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-  const handleDonate = () => {
-    const donationAmount = customAmount ? parseFloat(customAmount) : amount;
-    if (!donationAmount || donationAmount <= 0) {
-      toast.error('Please enter a valid amount');
+  const handleDonate = async () => {
+    if (!user) {
+      toast.info('Please sign in to donate');
+      navigate('/auth?mode=login&returnTo=/dashboard');
+      onClose();
       return;
     }
-    toast.info('Payment processing coming soon! Thank you for fueling the movement. 💚');
-    onClose();
+
+    setLoading(true);
+    try {
+      const url = await createCheckout('donation');
+      window.open(url, '_blank');
+      onClose();
+    } catch (err: any) {
+      console.error('Checkout error:', err);
+      toast.error(err.message || 'Could not start checkout');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -57,39 +69,13 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
 
             <div className="p-5 space-y-4">
               <p className="text-sm text-muted-foreground">
-                Every dollar keeps {t('app.name')} free and growing. You're helping communities across Africa speak up and get things fixed. 🔥
+                Every contribution keeps {t('app.name')} free and growing. You're helping communities across Africa speak up and get things fixed. 💚
               </p>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Pick your power level (USD)</label>
-                <div className="grid grid-cols-5 gap-2">
-                  {amounts.map((a) => (
-                    <button
-                      key={a}
-                      onClick={() => { setAmount(a); setCustomAmount(''); }}
-                      className={`py-2 rounded-lg text-sm font-semibold transition-all ${
-                        amount === a && !customAmount
-                          ? 'btn-action-amber'
-                          : 'bg-muted text-muted-foreground hover:bg-primary/10'
-                      }`}
-                    >
-                      ${a}
-                    </button>
-                  ))}
-                </div>
-                <Input
-                  type="number"
-                  value={customAmount}
-                  onChange={(e) => setCustomAmount(e.target.value)}
-                  placeholder="Custom amount"
-                  className="mt-2"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-foreground">Payment methods</p>
+                <p className="text-xs font-medium text-foreground">Accepted payment methods</p>
                 <div className="flex flex-wrap gap-2">
-                  {['Visa', 'Mastercard', 'Stripe', 'Google Pay', 'Apple Pay'].map((m) => (
+                  {['Visa', 'Mastercard', 'Google Pay', 'Apple Pay'].map((m) => (
                     <span key={m} className="text-[10px] px-2 py-1 rounded-full bg-muted text-muted-foreground font-medium">
                       {m}
                     </span>
@@ -97,13 +83,18 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
                 </div>
               </div>
 
-              <Button onClick={handleDonate} size="lg" className="w-full gap-2 btn-civic-crimson rounded-xl">
-                <CreditCard className="w-4 h-4" />
-                Donate ${customAmount || amount}
+              <Button
+                onClick={handleDonate}
+                disabled={loading}
+                size="lg"
+                className="w-full gap-2 btn-civic-crimson rounded-xl min-h-[44px]"
+              >
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+                {loading ? 'Opening checkout…' : 'Support the Mission'}
               </Button>
 
               <p className="text-[10px] text-center text-muted-foreground">
-                Secure payment powered by Stripe. Created by Tanaka Zinyengere.
+                Secure payment powered by Lemon Squeezy. Created by Tanaka Zinyengere.
               </p>
             </div>
           </motion.div>
