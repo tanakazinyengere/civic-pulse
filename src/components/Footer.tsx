@@ -72,12 +72,16 @@ const Footer = () => {
           <p className="text-xs text-muted-foreground">
             {t('footer.copyright', { year: new Date().getFullYear().toString() })}
           </p>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
             <button onClick={() => navigate('/contact')} className="hover:text-foreground transition-colors">Contact Support</button>
             <span>•</span>
             <span>Terms of Service</span>
             <span>•</span>
             <span>Privacy Policy</span>
+            <span>•</span>
+            <span className="flex items-center gap-1">🔒 SSL Encrypted</span>
+            <span>•</span>
+            <span className="flex items-center gap-1">🛡️ RLS Protected</span>
           </div>
         </div>
       </div>

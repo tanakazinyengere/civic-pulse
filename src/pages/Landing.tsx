@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin, ArrowRight, Globe, Users, CheckCircle, ChevronDown, ExternalLink, Heart, Zap, Megaphone, Flame } from 'lucide-react';
+import { MapPin, ArrowRight, ChevronDown, ExternalLink, Heart, Zap, Megaphone, Flame, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
@@ -10,6 +10,10 @@ import DonateModal from '@/components/DonateModal';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Footer from '@/components/Footer';
+import SocialProof from '@/components/landing/SocialProof';
+import BentoFeatures from '@/components/landing/BentoFeatures';
+import FAQSection from '@/components/landing/FAQSection';
+import StickyCTA from '@/components/landing/StickyCTA';
 
 const countries = Object.keys(popularCities).sort();
 
@@ -93,7 +97,7 @@ const Landing = () => {
             </div>
 
             {/* Features */}
-            <div className="container mx-auto px-4 py-8 max-w-md space-y-4 flex-1">
+            <div className="container mx-auto px-4 py-8 max-w-md space-y-4">
               {[
                 { icon: Megaphone, title: t('feature1.title'), desc: t('feature1.desc'), color: 'text-[hsl(var(--civic-cyan))]', bg: 'bg-[hsl(var(--civic-cyan))]/10' },
                 { icon: Flame, title: t('feature2.title'), desc: t('feature2.desc'), color: 'text-[hsl(var(--accent))]', bg: 'bg-accent/10' },
@@ -104,7 +108,7 @@ const Landing = () => {
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.2 + i * 0.1 }}
-                  className="flex items-start gap-4 p-4 rounded-xl bg-card border civic-glow"
+                  className="flex items-start gap-4 p-4 rounded-xl bg-card border civic-glow interactive-btn cursor-default"
                 >
                   <div className={`w-10 h-10 rounded-lg ${f.bg} flex items-center justify-center shrink-0`}>
                     <f.icon className={`w-5 h-5 ${f.color}`} />
@@ -117,28 +121,33 @@ const Landing = () => {
               ))}
 
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }} className="pt-4 space-y-3">
-                <Button onClick={() => setStep('signup')} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl">
+                <Button onClick={() => setStep('signup')} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl interactive-btn">
                   {t('hero.cta')} <ArrowRight className="w-4 h-4" />
                 </Button>
                 {!user && (
                   <div className="flex gap-3">
-                    <Button onClick={() => navigate('/auth?mode=login')} variant="outline" size="lg" className="flex-1 text-sm">
+                    <Button onClick={() => navigate('/auth?mode=login')} variant="outline" size="lg" className="flex-1 text-sm interactive-btn">
                       {t('nav.login')}
                     </Button>
-                    <Button onClick={() => navigate('/auth?mode=signup')} variant="secondary" size="lg" className="flex-1 text-sm">
+                    <Button onClick={() => navigate('/auth?mode=signup')} variant="secondary" size="lg" className="flex-1 text-sm interactive-btn">
                       {t('nav.signup')}
                     </Button>
                   </div>
                 )}
                 <button
                   onClick={() => setDonateOpen(true)}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-[hsl(var(--civic-crimson))]/30 bg-[hsl(var(--civic-crimson))]/5 text-[hsl(var(--civic-crimson))] text-sm font-medium hover:bg-[hsl(var(--civic-crimson))]/10 transition-colors"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-[hsl(var(--civic-crimson))]/30 bg-[hsl(var(--civic-crimson))]/5 text-[hsl(var(--civic-crimson))] text-sm font-medium hover:bg-[hsl(var(--civic-crimson))]/10 transition-colors interactive-btn"
                 >
                   <Heart className="w-4 h-4" />
                   {t('donate')}
                 </button>
               </motion.div>
             </div>
+
+            {/* Sales funnel sections */}
+            <SocialProof />
+            <BentoFeatures />
+            <FAQSection />
           </motion.div>
         ) : (
           <motion.div
@@ -186,7 +195,7 @@ const Landing = () => {
                 </div>
               </div>
 
-              <Button onClick={handleStart} disabled={!selectedCountry || !selectedCity} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl">
+              <Button onClick={handleStart} disabled={!selectedCountry || !selectedCity} size="lg" className="w-full gap-2 text-base btn-action-amber rounded-xl interactive-btn">
                 <MapPin className="w-4 h-4" />
                 {t('location.dive', { city: selectedCity || t('location.city').toLowerCase() })}
               </Button>
@@ -198,6 +207,8 @@ const Landing = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <StickyCTA onStart={() => setStep('signup')} onDonate={() => setDonateOpen(true)} />
       <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
       <Footer />
     </div>
