@@ -153,7 +153,7 @@ const Auth = () => {
                 <label className="text-sm font-medium text-foreground">{t('auth.yourName')}</label>
                 <div className="relative">
                   <User className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                  <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={t('auth.namePlaceholder')} className="pl-10 min-h-[44px]" required />
+                  <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={t('auth.namePlaceholder')} className="pl-10 min-h-[44px] rounded-2xl" required />
                 </div>
               </div>
             )}
@@ -161,17 +161,31 @@ const Auth = () => {
               <label className="text-sm font-medium text-foreground">{t('auth.email')}</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="pl-10 min-h-[44px]" required />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="pl-10 min-h-[44px] rounded-2xl" required />
               </div>
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">{t('auth.password')}</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="pl-10 min-h-[44px]" required minLength={6} />
+                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="pl-10 min-h-[44px] rounded-2xl" required minLength={6} />
               </div>
             </div>
-            <Button type="submit" disabled={loading} size="lg" className="w-full text-base min-h-[44px]">
+
+            {/* Clickwrap consent */}
+            {mode === 'signup' && (
+              <div className="flex items-start gap-2">
+                <input type="checkbox" id="terms-agree" required className="mt-1 rounded border-input" />
+                <label htmlFor="terms-agree" className="text-[10px] text-muted-foreground leading-tight">
+                  I agree to the{' '}
+                  <a href="/terms" target="_blank" className="text-primary hover:underline">Terms of Service</a>
+                  {' '}and{' '}
+                  <a href="/privacy" target="_blank" className="text-primary hover:underline">Privacy Policy</a>
+                </label>
+              </div>
+            )}
+
+            <Button type="submit" disabled={loading} size="lg" className="w-full text-base min-h-[44px] rounded-2xl">
               {loading ? 'Hang tight...' : mode === 'login' ? t('nav.login') : t('auth.joinMovement')}
             </Button>
           </form>

@@ -14,8 +14,8 @@ import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
 import DonateModal from '@/components/DonateModal';
 import ActiveMissions from '@/components/ActiveMissions';
-import OnboardingTips from '@/components/OnboardingTips';
 import TopVoices from '@/components/TopVoices';
+import { IssueListSkeleton, MapSkeleton } from '@/components/SkeletonLoaders';
 import { getDemoIssuesForCity, type IssueCategory } from '@/lib/mockData';
 import { getStoredLocation, clearLocation } from '@/lib/userLocation';
 import { useRealReports } from '@/hooks/useRealReports';
@@ -35,9 +35,8 @@ const Index = () => {
     return getDemoIssuesForCity(userLocation.city, userLocation.country, userLocation.lat, userLocation.lng);
   }, [userLocation?.city, userLocation?.country, userLocation?.lat, userLocation?.lng]);
 
-  const { reports: realReports, refetch: refetchReports } = useRealReports(userLocation?.city);
+  const { reports: realReports, loading: reportsLoading, refetch: refetchReports } = useRealReports(userLocation?.city);
 
-  // Combine demo + real reports
   const allIssues = useMemo(() => [...cityIssues, ...realReports], [cityIssues, realReports]);
 
   const [view, setView] = useState<'map' | 'list'>('map');
@@ -46,6 +45,12 @@ const Index = () => {
   const [reportOpen, setReportOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [mapReady, setMapReady] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMapReady(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredIssues = useMemo(() => {
     let issues = selectedCategory === 'all' ? allIssues : allIssues.filter((i) => i.category === selectedCategory);
@@ -66,14 +71,13 @@ const Index = () => {
   }, [refetchReports]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
       <Header
         onReportClick={() => setReportOpen(true)}
         cityName={userLocation?.city}
         countryName={userLocation?.country}
         onChangeCity={() => { clearLocation(); navigate('/'); }}
       />
-      <OnboardingTips />
 
       {/* Demo banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
@@ -90,17 +94,17 @@ const Index = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('search.placeholder')}
-            className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+            className="w-full h-10 pl-10 pr-4 rounded-2xl border border-input liquid-glass text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
           />
         </div>
         <div className="flex items-center justify-between">
           <StatsBar issues={allIssues} />
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex bg-card rounded-lg border p-1 gap-1" data-tip="map-toggle">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex liquid-glass rounded-2xl border p-1 gap-1" data-tip="map-toggle">
             <button
               onClick={() => setView('map')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
                 view === 'map' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -108,13 +112,10 @@ const Index = () => {
             </button>
             <button
               onClick={() => {
-                if (!canViewList) {
-                  navigate('/auth?mode=login');
-                  return;
-                }
+                if (!canViewList) { navigate('/auth?mode=login'); return; }
                 setView('list');
               }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
                 view === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -138,9 +139,13 @@ const Index = () => {
           ) : view === 'map' ? (
             <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
               <div className="relative h-[calc(100vh-380px)] min-h-[350px]">
-                <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} center={userLocation ? [userLocation.lat, userLocation.lng] : undefined} zoom={userLocation?.zoom} />
+                {!mapReady ? (
+                  <MapSkeleton />
+                ) : (
+                  <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} center={userLocation ? [userLocation.lat, userLocation.lng] : undefined} zoom={userLocation?.zoom} />
+                )}
                 {!user && (
-                  <div className="absolute top-4 right-4 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg border p-3 shadow-lg max-w-[200px]">
+                  <div className="absolute top-4 right-4 z-[1000] liquid-glass rounded-2xl border p-3 shadow-glass max-w-[200px]">
                     <p className="text-xs text-muted-foreground mb-2">{t('guest.mapOnly')}</p>
                     <button onClick={() => navigate('/auth?mode=login')} className="text-xs font-semibold text-primary hover:underline">{t('nav.login')} →</button>
                   </div>
@@ -153,14 +158,17 @@ const Index = () => {
             </motion.div>
           ) : (
             <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">
-              {filteredIssues.map((issue) => (
-                <IssueCard key={issue.id} issue={issue} onClick={setSelectedIssueId} />
-              ))}
-              {filteredIssues.length === 0 && (
+              {reportsLoading && allIssues.length === 0 ? (
+                <IssueListSkeleton count={3} />
+              ) : filteredIssues.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
                   <p className="text-lg font-heading font-semibold">{t('noResults')}</p>
                   <p className="text-sm mt-1">{t('noResultsHint')}</p>
                 </div>
+              ) : (
+                filteredIssues.map((issue) => (
+                  <IssueCard key={issue.id} issue={issue} onClick={setSelectedIssueId} />
+                ))
               )}
             </motion.div>
           )}
@@ -168,7 +176,7 @@ const Index = () => {
       </div>
 
       {/* Donate bar */}
-      <div className="border-t bg-card px-4 py-3">
+      <div className="border-t liquid-glass px-4 py-3">
         <button
           onClick={() => setDonateOpen(true)}
           className="flex items-center justify-center gap-2 w-full text-sm text-[hsl(var(--civic-crimson))] hover:underline font-medium"
@@ -178,7 +186,7 @@ const Index = () => {
         </button>
       </div>
 
-      {/* Mobile FAB - only for logged in users */}
+      {/* Mobile FAB */}
       {user && (
         <button
           onClick={() => setReportOpen(true)}
