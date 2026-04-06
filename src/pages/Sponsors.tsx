@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { createDonationCheckout } from '@/lib/lemonSqueezy';
+import { createCheckout } from '@/lib/lemonSqueezy';
 import Footer from '@/components/Footer';
 
 interface Sponsor {
@@ -33,7 +33,10 @@ const Sponsors = () => {
 
   const handleDonate = async () => {
     if (!user) { navigate('/auth?mode=login'); return; }
-    await createDonationCheckout(user.email || '');
+    try {
+      const url = await createCheckout('donation');
+      window.open(url, '_blank');
+    } catch { toast.error('Failed to open checkout'); }
   };
 
   return (
