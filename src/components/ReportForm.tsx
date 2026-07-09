@@ -79,58 +79,73 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
-    navigator.geolocation?.getCurrentPosition(
-      (position) => {
-        Array.from(files).forEach((file) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            setPhotos((prev) => [...prev, { dataUrl: reader.result as string, lat: position.coords.latitude, lng: position.coords.longitude, timestamp: new Date().toISOString() }]);
-          };
-          reader.readAsDataURL(file);
-        });
-        toast.success('Photo geotagged with your location! 📍');
-      },
-      () => {
-        Array.from(files).forEach((file) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            setPhotos((prev) => [...prev, { dataUrl: reader.result as string, lat: null, lng: null, timestamp: new Date().toISOString() }]);
-          };
-          reader.readAsDataURL(file);
-        });
-        toast.info('Photo added without geotag — location access denied');
+
+    const addPhotos = (lat: number | null, lng: number | null) => {
+      Array.from(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setPhotos((prev) => [...prev, { dataUrl: reader.result as string, lat, lng, timestamp: new Date().toISOString() }]);
+        };
+        reader.readAsDataURL(file);
+      });
+    };
+
+    try {
+      if (!navigator.geolocation) {
+        addPhotos(null, null);
+        return;
       }
-    );
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          addPhotos(position.coords.latitude, position.coords.longitude);
+          toast.success('Photo geotagged with your location! 📍');
+        },
+        () => {
+          addPhotos(null, null);
+          toast.info('Photo added without geotag — location access denied');
+        }
+      );
+    } catch (err) {
+      console.error('Geolocation unavailable:', err);
+      addPhotos(null, null);
+      toast.info('Photo added without geotag — location unavailable');
+    }
   };
 
   const handleGetLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser');
-      return;
-    }
-    setGettingLocation(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        setGeoLat(lat);
-        setGeoLng(lng);
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`);
-          const data = await res.json();
-          const addr = data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-          setLocation(addr);
-        } catch {
-          setLocation(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
-        }
-        setGettingLocation(false);
-        toast.success('📍 Got your location!');
-      },
-      () => {
-        toast.error('Unable to get your location');
-        setGettingLocation(false);
+    try {
+      if (!navigator.geolocation) {
+        toast.error('Geolocation is not supported by your browser');
+        return;
       }
-    );
+      setGettingLocation(true);
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          setGeoLat(lat);
+          setGeoLng(lng);
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`);
+            const data = await res.json();
+            const addr = data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            setLocation(addr);
+          } catch {
+            setLocation(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+          }
+          setGettingLocation(false);
+          toast.success('📍 Got your location!');
+        },
+        () => {
+          toast.error('Unable to get your location');
+          setGettingLocation(false);
+        }
+      );
+    } catch (err) {
+      console.error('Geolocation unavailable:', err);
+      toast.error('Unable to access location on this device');
+      setGettingLocation(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

@@ -35,7 +35,7 @@ const Index = () => {
     return getDemoIssuesForCity(userLocation.city, userLocation.country, userLocation.lat, userLocation.lng);
   }, [userLocation?.city, userLocation?.country, userLocation?.lat, userLocation?.lng]);
 
-  const { reports: realReports, loading: reportsLoading, refetch: refetchReports } = useRealReports(userLocation?.city);
+  const { reports: realReports, loading: reportsLoading, error: reportsError, refetch: refetchReports } = useRealReports(userLocation?.city);
 
   const allIssues = useMemo(() => [...cityIssues, ...realReports], [cityIssues, realReports]);
 
@@ -158,7 +158,18 @@ const Index = () => {
             </motion.div>
           ) : (
             <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">
-              {reportsLoading && allIssues.length === 0 ? (
+              {reportsError && realReports.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <p className="text-lg font-heading font-semibold">Something went wrong</p>
+                  <p className="text-sm mt-1">{reportsError}</p>
+                  <button
+                    onClick={() => refetchReports()}
+                    className="mt-4 text-sm font-semibold text-primary hover:underline"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : reportsLoading && allIssues.length === 0 ? (
                 <IssueListSkeleton count={3} />
               ) : filteredIssues.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
