@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { createCheckout } from '@/lib/lemonSqueezy';
+import { createCheckout, PURCHASES_AVAILABLE } from '@/lib/lemonSqueezy';
 import { toast } from 'sonner';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -196,7 +196,7 @@ const Pricing = () => {
               <CardFooter>
                 <Button
                   variant={tier.variant}
-                  disabled={loadingTier === tier.name}
+                  disabled={loadingTier === tier.name || !PURCHASES_AVAILABLE}
                   className={`w-full min-h-[44px] ${tier.highlight ? 'btn-action-amber' : ''}`}
                   onClick={() => handleTierClick(tier)}
                 >
@@ -207,7 +207,7 @@ const Pricing = () => {
                   ) : tier.name === 'Embed' ? (
                     <Code className="w-4 h-4 mr-1" />
                   ) : null}
-                  {loadingTier === tier.name ? 'Opening…' : tier.cta}
+                  {loadingTier === tier.name ? 'Opening…' : PURCHASES_AVAILABLE ? tier.cta : 'Not available in the app'}
                 </Button>
               </CardFooter>
             </Card>
