@@ -18,7 +18,7 @@ const Terms = () => {
 
           <section className="space-y-2">
             <h2 className="text-lg font-heading font-bold text-foreground">1. Acceptance of Terms</h2>
-            <p className="text-sm text-muted-foreground">By using Civica, you agree to these Terms of Service. If you do not agree, please do not use the platform.</p>
+            <p className="text-sm text-muted-foreground">By using Civic Pulse, you agree to these Terms of Service. If you do not agree, please do not use the platform.</p>
           </section>
 
           <section className="space-y-2">
@@ -28,7 +28,7 @@ const Terms = () => {
 
           <section className="space-y-2">
             <h2 className="text-lg font-heading font-bold text-foreground">3. Disclaimer</h2>
-            <p className="text-sm text-muted-foreground">Civica is provided for informational purposes only. Reports and community content are user-generated. Use at your own risk. We do not guarantee the accuracy of any report.</p>
+            <p className="text-sm text-muted-foreground">Civic Pulse is provided for informational purposes only. Reports and community content are user-generated. Use at your own risk. We do not guarantee the accuracy of any report.</p>
           </section>
 
           <section className="space-y-2">
@@ -38,17 +38,17 @@ const Terms = () => {
 
           <section className="space-y-2">
             <h2 className="text-lg font-heading font-bold text-foreground">5. DMCA & Copyright</h2>
-            <p className="text-sm text-muted-foreground">We respect intellectual property. If you believe content on Civica infringes your copyright, contact us at <a href="mailto:tanakazinyengere2@gmail.com" className="text-primary hover:underline">tanakazinyengere2@gmail.com</a> with a DMCA notice.</p>
+            <p className="text-sm text-muted-foreground">We respect intellectual property. If you believe content on Civic Pulse infringes your copyright, contact us at <a href="mailto:tanakazinyengere2@gmail.com" className="text-primary hover:underline">tanakazinyengere2@gmail.com</a> with a DMCA notice.</p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-heading font-bold text-foreground">6. Accessibility</h2>
-            <p className="text-sm text-muted-foreground">We are committed to making Civica accessible to all users. We follow WCAG 2.1 guidelines and continuously improve keyboard navigation, screen reader support, and color contrast.</p>
+            <p className="text-sm text-muted-foreground">We are committed to making Civic Pulse accessible to all users. We follow WCAG 2.1 guidelines and continuously improve keyboard navigation, screen reader support, and color contrast.</p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-heading font-bold text-foreground">7. Limitation of Liability</h2>
-            <p className="text-sm text-muted-foreground">Civica and its creator Tanaka Zinyengere shall not be liable for any indirect, incidental, or consequential damages arising from use of the platform.</p>
+            <p className="text-sm text-muted-foreground">Civic Pulse and its creator Tanaka Zinyengere shall not be liable for any indirect, incidental, or consequential damages arising from use of the platform.</p>
           </section>
         </div>
       </div>

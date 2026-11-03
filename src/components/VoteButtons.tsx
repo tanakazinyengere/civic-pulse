@@ -1,81 +1,137 @@
 import { useState } from 'react';
+import { ArrowBigDown, ArrowBigUp, MessageCircle, Share2 } from 'lucide-react';
+import { toast } from 'sonner';
+
+type Vote = 'up' | 'down' | null;
 
 interface VoteButtonsProps {
+  issueId: string;
+  issueTitle?: string;
   initialUpvotes: number;
   initialDownvotes: number;
   commentsCount: number;
   compact?: boolean;
   onVote?: (type: 'up' | 'down', newCount: number) => void;
+  onCommentClick?: () => void;
 }
 
-const VoteButtons = ({ initialUpvotes, initialDownvotes, commentsCount, compact = false, onVote }: VoteButtonsProps) => {
-  const [upvotes, setUpvotes] = useState(initialUpvotes);
-  const [downvotes, setDownvotes] = useState(initialDownvotes);
-  const [voted, setVoted] = useState<'up' | 'down' | null>(null);
-  const [reposted, setReposted] = useState(false);
+const voteStorageKey = (issueId: string) => `civicpulse-vote-${issueId}`;
+
+const readStoredVote = (issueId: string): Vote => {
+  try {
+    const value = localStorage.getItem(voteStorageKey(issueId));
+    return value === 'up' || value === 'down' ? value : null;
+  } catch {
+    return null;
+  }
+};
+
+const VoteButtons = ({
+  issueId,
+  issueTitle,
+  initialUpvotes,
+  initialDownvotes,
+  commentsCount,
+  compact = false,
+  onVote,
+  onCommentClick,
+}: VoteButtonsProps) => {
+  const [voted, setVoted] = useState<Vote>(() => readStoredVote(issueId));
+  const [shared, setShared] = useState(false);
+
+  const upvotes = initialUpvotes + (voted === 'up' ? 1 : 0);
+  const downvotes = initialDownvotes + (voted === 'down' ? 1 : 0);
 
   const handleVote = (type: 'up' | 'down') => {
-    if (voted === type) {
-      setVoted(null);
-      if (type === 'up') { setUpvotes((v) => v - 1); onVote?.('up', upvotes - 1); }
-      else { setDownvotes((v) => v - 1); onVote?.('down', downvotes - 1); }
-    } else {
-      if (voted === 'up') setUpvotes((v) => v - 1);
-      if (voted === 'down') setDownvotes((v) => v - 1);
-      setVoted(type);
-      if (type === 'up') { setUpvotes((v) => v + 1); onVote?.('up', upvotes + 1); }
-      else { setDownvotes((v) => v + 1); onVote?.('down', downvotes + 1); }
+    const next: Vote = voted === type ? null : type;
+    setVoted(next);
+    try {
+      if (next) localStorage.setItem(voteStorageKey(issueId), next);
+      else localStorage.removeItem(voteStorageKey(issueId));
+    } catch {
+      // Private browsing can block storage — voting still works for this session.
+    }
+
+    const newCount =
+      next === 'up' ? initialUpvotes + 1 : next === 'down' ? initialDownvotes + 1 : type === 'up' ? initialUpvotes : initialDownvotes;
+    onVote?.(type, newCount);
+  };
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?issue=${encodeURIComponent(issueId)}`;
+    const title = issueTitle ? `${issueTitle} — Civic Pulse` : 'Civic Pulse';
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text: title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success('Report link copied');
+      }
+      setShared(true);
+    } catch (error) {
+      // A dismissed share sheet is not an error worth shouting about.
+      if ((error as Error)?.name !== 'AbortError') {
+        toast.error('Could not share this report');
+      }
     }
   };
 
   const btnSize = compact ? 'text-xs px-2 py-1' : 'text-sm px-3 py-1.5';
+  const iconSize = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
 
   return (
     <div className="flex items-center gap-2">
       {/* Upvote */}
       <button
         onClick={(e) => { e.stopPropagation(); handleVote('up'); }}
+        aria-label={`Upvote (${upvotes})`}
+        aria-pressed={voted === 'up'}
         className={`flex items-center gap-1 rounded-lg font-semibold transition-all duration-150 ${btnSize} ${
           voted === 'up'
             ? 'bg-primary/15 text-primary'
             : 'text-muted-foreground hover:bg-muted hover:text-primary'
         }`}
       >
-        <span className={`${compact ? 'text-sm' : 'text-base'} leading-none ${voted === 'up' ? 'scale-110' : ''} transition-transform`}>▲</span>
+        <ArrowBigUp className={`${iconSize} ${voted === 'up' ? 'scale-110' : ''} transition-transform`} />
         {upvotes}
       </button>
 
       {/* Downvote */}
       <button
         onClick={(e) => { e.stopPropagation(); handleVote('down'); }}
+        aria-label={`Downvote (${downvotes})`}
+        aria-pressed={voted === 'down'}
         className={`flex items-center gap-1 rounded-lg font-semibold transition-all duration-150 ${btnSize} ${
           voted === 'down'
             ? 'bg-destructive/15 text-destructive'
             : 'text-muted-foreground hover:bg-muted hover:text-destructive'
         }`}
       >
-        <span className={`${compact ? 'text-sm' : 'text-base'} leading-none ${voted === 'down' ? 'scale-110' : ''} transition-transform`}>▼</span>
+        <ArrowBigDown className={`${iconSize} ${voted === 'down' ? 'scale-110' : ''} transition-transform`} />
         {downvotes}
       </button>
 
-      {/* Repost */}
+      {/* Share */}
       <button
-        onClick={(e) => { e.stopPropagation(); setReposted(!reposted); }}
+        onClick={(e) => { e.stopPropagation(); handleShare(); }}
+        aria-label="Share this report"
         className={`flex items-center gap-1 rounded-lg font-semibold transition-all duration-150 ${btnSize} ${
-          reposted
+          shared
             ? 'bg-green-500/15 text-green-600'
             : 'text-muted-foreground hover:bg-muted hover:text-green-600'
         }`}
       >
-        <span className={`${compact ? 'text-sm' : 'text-base'} leading-none`}>⟲</span>
+        <Share2 className={iconSize} />
       </button>
 
       {/* Comments */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
+        onClick={(e) => { e.stopPropagation(); onCommentClick?.(); }}
+        aria-label={`Comments (${commentsCount})`}
         className={`flex items-center gap-1 rounded-lg font-semibold transition-all duration-150 ${btnSize} text-muted-foreground hover:bg-muted hover:text-foreground`}
       >
-        <span className={`${compact ? 'text-sm' : 'text-base'} leading-none`}>◂</span>
+        <MessageCircle className={iconSize} />
         {commentsCount}
       </button>
     </div>

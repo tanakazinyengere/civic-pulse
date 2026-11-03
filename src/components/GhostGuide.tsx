@@ -14,21 +14,21 @@ interface Tip {
 
 const tipsDatabase: Tip[] = [
   // Dashboard
-  { id: 'dash-map', route: '/dashboard', text: '📍 Explore your city map — each pin is a community concern waiting for your voice!', targetSelector: '[data-tip="map-toggle"]' },
-  { id: 'dash-report', route: '/dashboard', text: '📋 Tap "Report" to flag a concern and rally your neighbors behind it.', targetSelector: '[data-tip="report-btn"]' },
-  { id: 'dash-vote', route: '/dashboard', text: '🗳️ Upvote concerns to push them higher on the priority list.' },
-  { id: 'dash-missions', route: '/dashboard', text: '🎯 Check out Active Missions to team up with neighbors on city-wide goals!', targetSelector: '[data-tip="missions"]' },
-  { id: 'dash-level', route: '/dashboard', text: '🏆 Every action earns points — level up from Newcomer to Civic Hero!' },
-  { id: 'dash-share', route: '/dashboard', text: '🔗 Share your impact on LinkedIn with your Civic Leadership Card.' },
+  { id: 'dash-map', route: '/dashboard', text: 'Explore your city map — each pin is a community concern waiting for your voice!', targetSelector: '[data-tip="map-toggle"]' },
+  { id: 'dash-report', route: '/dashboard', text: 'Tap "Report" to flag a concern and rally your neighbors behind it.', targetSelector: '[data-tip="report-btn"]' },
+  { id: 'dash-vote', route: '/dashboard', text: 'Upvote concerns to push them higher on the priority list.' },
+  { id: 'dash-missions', route: '/dashboard', text: 'Check out Active Missions to team up with neighbors on city-wide goals!', targetSelector: '[data-tip="missions"]' },
+  { id: 'dash-level', route: '/dashboard', text: 'Every action earns points — level up from Newcomer to Civic Hero!' },
+  { id: 'dash-share', route: '/dashboard', text: 'Share your impact on LinkedIn with your Civic Leadership Card.' },
   // Landing
-  { id: 'land-explore', route: '/', text: '🌍 Choose your city to see what your neighbors are talking about!' },
-  { id: 'land-donate', route: '/', text: '❤️ Support the mission — every donation fuels community change.' },
+  { id: 'land-explore', route: '/', text: 'Choose your city to see what your neighbors are talking about!' },
+  { id: 'land-donate', route: '/', text: 'Support the mission — every donation fuels community change.' },
   // Pricing
-  { id: 'price-pro', route: '/pricing', text: '⚡ Go Pro for unlimited reports and priority support!' },
+  { id: 'price-pro', route: '/pricing', text: 'Go Pro for unlimited reports and priority support!' },
   // Profile
-  { id: 'civic-badge', route: '/civic-level', text: '🏅 Share your Civic Leadership Card on LinkedIn to inspire others!' },
+  { id: 'civic-badge', route: '/civic-level', text: 'Share your Civic Leadership Card on LinkedIn to inspire others!' },
   // Auth
-  { id: 'auth-privacy', route: '/auth', text: '🔒 We value your privacy. Your data is encrypted and never sold.' },
+  { id: 'auth-privacy', route: '/auth', text: 'We value your privacy. Your data is encrypted and never sold.' },
 ];
 
 // ─── Context ───
@@ -43,12 +43,12 @@ export const useGhostGuide = () => useContext(GhostGuideContext);
 
 export const GhostGuideProvider = ({ children }: { children: React.ReactNode }) => {
   const [tutorialMode, setTutorialMode] = useState(() => {
-    return localStorage.getItem('civica_tutorial_mode') !== 'false';
+    return localStorage.getItem('civicpulse_tutorial_mode') !== 'false';
   });
 
   const updateTutorialMode = (v: boolean) => {
     setTutorialMode(v);
-    localStorage.setItem('civica_tutorial_mode', v ? 'true' : 'false');
+    localStorage.setItem('civicpulse_tutorial_mode', v ? 'true' : 'false');
   };
 
   return (
@@ -69,7 +69,7 @@ const GhostGuide = () => {
   const [dismissed, setDismissed] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const getDismissed = (): string[] => JSON.parse(localStorage.getItem('civica_dismissed_tips') || '[]');
+  const getDismissed = (): string[] => JSON.parse(localStorage.getItem('civicpulse_dismissed_tips') || '[]');
 
   const showRandomTip = useCallback(() => {
     if (!tutorialMode) return;
@@ -107,7 +107,7 @@ const GhostGuide = () => {
     if (currentTip) {
       const d = getDismissed();
       d.push(currentTip.id);
-      localStorage.setItem('civica_dismissed_tips', JSON.stringify(d));
+      localStorage.setItem('civicpulse_dismissed_tips', JSON.stringify(d));
     }
     setCurrentTip(null);
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -115,7 +115,7 @@ const GhostGuide = () => {
 
   const handleDontShowAgain = () => {
     handleDismiss();
-    localStorage.setItem('civica_tutorial_mode', 'false');
+    localStorage.setItem('civicpulse_tutorial_mode', 'false');
   };
 
   if (!tutorialMode || dismissed) return null;

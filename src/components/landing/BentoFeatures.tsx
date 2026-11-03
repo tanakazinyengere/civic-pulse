@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Camera, MapPin, MessageSquare, Trophy, BarChart3, Shield, Lock } from 'lucide-react';
+import { Camera, MapPin, MessageSquare, Trophy, BarChart3, Shield, Lock, Zap } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 const features = [
@@ -47,7 +47,9 @@ const BentoFeatures = () => {
                 <h3 className="font-heading font-semibold text-foreground text-sm mb-1">{f.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
                 {locked && (
-                  <p className="text-[10px] text-[hsl(var(--accent))] font-semibold mt-2">⚡ Pro Feature</p>
+                  <p className="flex items-center gap-1 text-[10px] text-[hsl(var(--accent))] font-semibold mt-2">
+                    <Zap className="w-3 h-3" /> Pro Feature
+                  </p>
                 )}
               </motion.div>
             );

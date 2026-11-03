@@ -1,4 +1,5 @@
-import { type IssueCategory, categoryLabels, categoryIcons } from '@/lib/mockData';
+import { type IssueCategory, categoryLabels } from '@/lib/mockData';
+import CategoryIcon from '@/components/CategoryIcon';
 
 interface CategoryFilterProps {
   selected: IssueCategory | 'all';
@@ -20,7 +21,7 @@ const CategoryFilter = ({ selected, onSelect }: CategoryFilterProps) => {
               : 'bg-card text-muted-foreground border hover:bg-secondary'
             }`}
         >
-          <span>{cat === 'all' ? '📌' : categoryIcons[cat]}</span>
+          <CategoryIcon category={cat} className="w-4 h-4" />
           <span>{cat === 'all' ? 'All Issues' : categoryLabels[cat]}</span>
         </button>
       ))}

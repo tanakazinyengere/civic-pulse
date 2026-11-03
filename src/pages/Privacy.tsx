@@ -23,7 +23,7 @@ const Privacy = () => {
 
           <section className="space-y-2">
             <h2 className="text-lg font-heading font-bold text-foreground">2. How We Use Your Data</h2>
-            <p className="text-sm text-muted-foreground">Your data is used to provide the Civica platform services, including displaying community reports, managing your account, and processing donations/subscriptions via Lemon Squeezy.</p>
+            <p className="text-sm text-muted-foreground">Your data is used to provide the Civic Pulse platform services, including displaying community reports, managing your account, and processing donations/subscriptions via Lemon Squeezy.</p>
           </section>
 
           <section className="space-y-2">

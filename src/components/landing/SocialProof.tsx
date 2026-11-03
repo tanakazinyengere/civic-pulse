@@ -5,13 +5,13 @@ const stats = [
   { icon: Users, label: 'Active Citizens', value: '2,400+', color: 'text-[hsl(var(--civic-cyan))]' },
   { icon: MapPin, label: 'Cities Covered', value: '85+', color: 'text-[hsl(var(--accent))]' },
   { icon: TrendingUp, label: 'Issues Resolved', value: '1,200+', color: 'text-[hsl(var(--success))]' },
-  { icon: Star, label: 'Community Rating', value: '4.8★', color: 'text-[hsl(var(--civic-gold))]' },
+  { icon: Star, label: 'Community Rating', value: '4.8/5', color: 'text-[hsl(var(--civic-gold))]' },
 ];
 
 const testimonials = [
   { name: 'Chipo M.', city: 'Harare', text: 'Finally a platform that actually connects us to the people who can fix things.' },
   { name: 'Kwame O.', city: 'Accra', text: 'Reported a burst pipe — it was fixed in 3 days. This app is powerful.' },
-  { name: 'Amina K.', city: 'Nairobi', text: 'Our community group uses Civica daily. We feel heard for the first time.' },
+  { name: 'Amina K.', city: 'Nairobi', text: 'Our community group uses Civic Pulse daily. We feel heard for the first time.' },
   { name: 'Thabo N.', city: 'Johannesburg', text: 'The civic level system makes reporting fun. I\'m already level 5!' },
   { name: 'Fatima B.', city: 'Lagos', text: 'Municipality actually responded to my report within 48 hours. Game changer.' },
 ];

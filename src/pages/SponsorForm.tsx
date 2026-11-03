@@ -105,7 +105,7 @@ const SponsorForm = () => {
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">Personal Note</label>
             <p className="text-[10px] text-muted-foreground">Inspire someone else to also donate.</p>
-            <Textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Why I support Civica..." className="rounded-2xl min-h-[80px]" maxLength={280} />
+            <Textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Why I support Civic Pulse..." className="rounded-2xl min-h-[80px]" maxLength={280} />
           </div>
 
           <Button type="submit" disabled={loading} className="w-full btn-action-amber rounded-2xl interactive-btn min-h-[44px]">

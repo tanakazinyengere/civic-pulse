@@ -69,7 +69,7 @@ const DonateModal = ({ open, onClose }: DonateModalProps) => {
 
             <div className="p-5 space-y-4">
               <p className="text-sm text-muted-foreground">
-                Every contribution keeps {t('app.name')} free and growing. You're helping communities across Africa speak up and get things fixed. 💚
+                Every contribution keeps {t('app.name')} free and growing. You're helping communities across Africa speak up and get things fixed. 
               </p>
 
               <div className="space-y-2">

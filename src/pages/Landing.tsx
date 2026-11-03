@@ -78,7 +78,9 @@ const Landing = () => {
             {/* Hero */}
             <div className="civic-gradient px-4 pb-12 pt-6 text-center">
               <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>
-                <span className="inline-block text-4xl mb-4">⚡</span>
+                <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-foreground/15 mb-4">
+                  <Zap className="w-7 h-7 text-[hsl(var(--civic-cyan))]" />
+                </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground font-heading leading-tight max-w-md mx-auto">
                   {t('hero.title').split('heroes').length > 1 ? (
                     <>{t('hero.title').split('heroes')[0]}<span className="text-[hsl(var(--accent))]">heroes</span>{t('hero.title').split('heroes')[1]}</>
@@ -159,7 +161,9 @@ const Landing = () => {
           >
             <div className="w-full max-w-sm space-y-6">
               <div className="text-center">
-                <span className="inline-block text-3xl mb-2">📍</span>
+                <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
+                  <MapPin className="w-6 h-6 text-primary" />
+                </span>
                 <h2 className="text-xl font-bold font-heading text-foreground">{t('location.title')}</h2>
                 <p className="text-sm text-muted-foreground mt-1">{t('location.subtitle')}</p>
               </div>

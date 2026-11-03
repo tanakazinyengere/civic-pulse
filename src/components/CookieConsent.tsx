@@ -9,7 +9,7 @@ const CookieConsent = () => {
   const { t } = useLanguage();
 
   useEffect(() => {
-    const consent = localStorage.getItem('civica-cookies');
+    const consent = localStorage.getItem('civicpulse-cookies');
     if (!consent) {
       const timer = setTimeout(() => setShow(true), 1500);
       return () => clearTimeout(timer);
@@ -17,12 +17,12 @@ const CookieConsent = () => {
   }, []);
 
   const handleAccept = () => {
-    localStorage.setItem('civica-cookies', 'accepted');
+    localStorage.setItem('civicpulse-cookies', 'accepted');
     setShow(false);
   };
 
   const handleDecline = () => {
-    localStorage.setItem('civica-cookies', 'declined');
+    localStorage.setItem('civicpulse-cookies', 'declined');
     setShow(false);
   };
 

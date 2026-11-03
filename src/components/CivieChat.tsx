@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MessageCircle, X, Send } from 'lucide-react';
+import { MessageCircle, X, Send, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -12,14 +12,14 @@ interface Message {
 
 const quickReplies = [
   'How do I speak up?',
-  'What is Civica?',
+  'What is Civic Pulse?',
   'How does advocacy work?',
 ];
 
 const botResponses: Record<string, string> = {
-  'how do i speak up?': "Hit the **Speak Up!** button at the top — snap a pic, drop a pin, and your community will see it instantly! 🔥 The more people rally behind it, the faster things get fixed.",
-  'what is civica?': "**Civica** is where everyday heroes like you power real change. Spot something? Say something. Rally your crew. Watch it get fixed. That's the vibe — real people, real impact. ⚡",
-  'how does advocacy work?': "Use **▲** to amplify concerns you back, **▼** to cool things down. The hotter the issue, the louder the signal! You earn points, level up, and unlock badges as a civic hero. 🏆",
+  'how do i speak up?': "Hit the **Speak Up!** button at the top — snap a pic, drop a pin, and your community will see it instantly. The more people rally behind it, the faster things get fixed.",
+  'what is Civic Pulse?': "**Civic Pulse** is where everyday heroes like you power real change. Spot something? Say something. Rally your crew. Watch it get fixed. That's the vibe — real people, real impact.",
+  'how does advocacy work?': "Use the upvote button to amplify concerns you back, and the downvote button to cool things down. The hotter the issue, the louder the signal. You earn points, level up, and unlock badges as a civic hero.",
 };
 
 const getResponse = (input: string): string => {
@@ -27,7 +27,7 @@ const getResponse = (input: string): string => {
   for (const [key, val] of Object.entries(botResponses)) {
     if (lower.includes(key.split(' ').slice(0, 3).join(' ')) || lower === key) return val;
   }
-  return "Hey there! I'm **Civie** ⚡ — your Civica sidekick. I can help you speak up, understand how civic advocacy works, or find your way around. Try one of the quick questions! 😊";
+  return "Hey there! I'm **Civie** — your Civic Pulse sidekick. I can help you speak up, understand how civic advocacy works, or find your way around. Try one of the quick questions!";
 };
 
 const CivieChat = () => {
@@ -59,7 +59,7 @@ const CivieChat = () => {
           >
             <div className="civic-gradient px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-lg">⚡</span>
+                <Zap className="w-4 h-4 text-[hsl(var(--civic-cyan))]" />
                 <div>
                   <p className="text-sm font-semibold text-primary-foreground">Civie</p>
                   <p className="text-[10px] text-primary-foreground/60">{t('app.name')} Sidekick</p>

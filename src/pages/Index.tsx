@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Map, List, Plus, Heart, Search, Lock } from 'lucide-react';
+import { Map, List, Plus, Heart, Search, Lock, Zap } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -81,8 +81,8 @@ const Index = () => {
 
       {/* Demo banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
-        <p className="text-center text-xs text-accent-foreground/70">
-          ⚡ {t('demo.banner', { city: userLocation?.city || '' })}
+        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-accent-foreground/70">
+          <Zap className="w-3 h-3" /> {t('demo.banner', { city: userLocation?.city || '' })}
         </p>
       </div>
 
@@ -154,7 +154,7 @@ const Index = () => {
               <div data-tip="missions">
                 <ActiveMissions />
               </div>
-              <TopVoices />
+              <TopVoices issues={allIssues} />
             </motion.div>
           ) : (
             <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">

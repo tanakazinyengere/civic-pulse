@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Star, Crown, ArrowLeft, Code, Loader2 } from 'lucide-react';
+import { Check, Star, Crown, ArrowLeft, Code, Loader2, Sprout, Zap, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -17,7 +17,7 @@ const tiers = [
     price: '$0',
     period: 'forever',
     description: 'Start making a difference today',
-    icon: '🌱',
+    icon: Sprout as LucideIcon,
     features: [
       'Report up to 10 concerns/month',
       'Vote & comment on concerns',
@@ -35,7 +35,7 @@ const tiers = [
     price: '$4.99',
     period: '/month',
     description: 'For active civic heroes',
-    icon: '⚡',
+    icon: Zap as LucideIcon,
     features: [
       'Unlimited concern reports',
       'Priority visibility',
@@ -55,7 +55,7 @@ const tiers = [
     price: '$14.99',
     period: '/month',
     description: 'Lead civic change like a legend',
-    icon: '👑',
+    icon: Crown as LucideIcon,
     features: [
       'Everything in Premium',
       'Verified Civic Leader badge',
@@ -75,9 +75,9 @@ const tiers = [
     price: '$8',
     period: '/month',
     description: 'For municipalities & websites',
-    icon: '🔗',
+    icon: Code as LucideIcon,
     features: [
-      'Embed Civica on any website',
+      'Embed Civic Pulse on any website',
       'Custom branding options',
       'API access',
       'Analytics dashboard',
@@ -87,7 +87,7 @@ const tiers = [
     cta: 'Get Embed Code',
     variant: 'outline' as const,
     highlight: false,
-    action: 'pro' as const,
+    action: 'embed' as const,
   },
 ];
 
@@ -100,6 +100,18 @@ const Pricing = () => {
   const handleTierClick = async (tier: typeof tiers[0]) => {
     if (tier.action === 'free') {
       navigate('/auth?mode=signup');
+      return;
+    }
+
+    if (tier.action === 'embed') {
+      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://civicpulse.app';
+      const snippet = `<iframe src="${origin}" title="Civic Pulse" width="100%" height="720" style="border:0;border-radius:12px" loading="lazy"></iframe>`;
+      try {
+        await navigator.clipboard.writeText(snippet);
+        toast.success('Embed code copied to your clipboard');
+      } catch {
+        toast.error('Could not copy the embed code. Please allow clipboard access.');
+      }
       return;
     }
 
@@ -161,7 +173,9 @@ const Pricing = () => {
                 </div>
               )}
               <CardHeader className="text-center pb-2">
-                <span className="text-3xl mb-2 block">{tier.icon}</span>
+                <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 mb-2">
+                  <tier.icon className="w-5 h-5 text-primary" aria-hidden="true" />
+                </span>
                 <CardTitle className="text-xl">{tier.name}</CardTitle>
                 <CardDescription>{tier.description}</CardDescription>
               </CardHeader>

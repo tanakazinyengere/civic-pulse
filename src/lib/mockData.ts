@@ -46,15 +46,6 @@ export const categoryLabels: Record<IssueCategory, string> = {
   other: 'Other',
 };
 
-export const categoryIcons: Record<IssueCategory, string> = {
-  sewage: '🚰',
-  pothole: '🕳️',
-  streetlight: '💡',
-  water: '💧',
-  waste: '🗑️',
-  other: '📋',
-};
-
 export const statusColors: Record<IssueStatus, string> = {
   open: '#ef4444',
   'in-progress': '#f59e0b',
@@ -75,12 +66,15 @@ interface DemoTemplate {
   comments: Comment[];
   latOffset: number;
   lngOffset: number;
+  photoFile: string;
+  photoTimestamp: string;
 }
 
 const demoTemplates: DemoTemplate[] = [
   {
     titleTemplate: 'Major sewage burst on {road}',
-    descriptionTemplate: 'A large sewage pipe has burst near the main road in {city}. Raw sewage is flooding the road and sidewalk, creating a serious health hazard. Multiple families affected. This is a demo concern to show how CivicaPulse works.',
+    descriptionTemplate:
+      'A large sewage pipe has burst near the main road in {city}. Raw sewage is flooding the road and sidewalk, creating a serious health hazard. Multiple families affected. This is a demo concern to show how Civic Pulse works.',
     category: 'sewage',
     status: 'open',
     author: 'Demo User A',
@@ -94,10 +88,13 @@ const demoTemplates: DemoTemplate[] = [
     ],
     latOffset: 0.002,
     lngOffset: 0.003,
+    photoFile: 'sewage.jpg',
+    photoTimestamp: '2 hours ago',
   },
   {
     titleTemplate: 'Dangerous pothole on highway near {city}',
-    descriptionTemplate: 'There is a massive pothole on the main highway near {city}. It is deep enough to cause serious damage to vehicles. Three cars have already had flat tires today. Very dangerous at night. This is a demo report.',
+    descriptionTemplate:
+      'There is a massive pothole on the main highway near {city}. It is deep enough to cause serious damage to vehicles. Three cars have already had flat tires today. Very dangerous at night. This is a demo report.',
     category: 'pothole',
     status: 'in-progress',
     author: 'Demo User B',
@@ -110,10 +107,13 @@ const demoTemplates: DemoTemplate[] = [
     ],
     latOffset: -0.004,
     lngOffset: 0.005,
+    photoFile: 'pothole.jpg',
+    photoTimestamp: '5 hours ago',
   },
   {
     titleTemplate: 'Street lights out in {city} central area',
-    descriptionTemplate: 'All street lights in the central area of {city} have been out for five nights. It\'s extremely dark and unsafe. Several incidents reported. This is a demo report showing how CivicPulse tracks issues.',
+    descriptionTemplate:
+      "All street lights in the central area of {city} have been out for five nights. It's extremely dark and unsafe. Several incidents reported. This is a demo report showing how Civic Pulse tracks issues.",
     category: 'streetlight',
     status: 'open',
     author: 'Demo User C',
@@ -124,10 +124,13 @@ const demoTemplates: DemoTemplate[] = [
     comments: [],
     latOffset: 0.005,
     lngOffset: -0.003,
+    photoFile: 'streetlight.jpg',
+    photoTimestamp: '1 day ago',
   },
   {
     titleTemplate: 'No water supply in {city} suburbs',
-    descriptionTemplate: 'The suburban area of {city} has had no water for 4 days. No prior notice was given by the municipality. Residents are resorting to unsafe water sources. This is a demo report to illustrate the app.',
+    descriptionTemplate:
+      'The suburban area of {city} has had no water for 4 days. No prior notice was given by the municipality. Residents are resorting to unsafe water sources. This is a demo report to illustrate the app.',
     category: 'water',
     status: 'open',
     author: 'Demo User D',
@@ -141,10 +144,13 @@ const demoTemplates: DemoTemplate[] = [
     ],
     latOffset: -0.006,
     lngOffset: -0.004,
+    photoFile: 'water-supply.jpg',
+    photoTimestamp: '2 days ago',
   },
   {
     titleTemplate: 'Illegal dumping near {city} river',
-    descriptionTemplate: 'Large amounts of waste have been illegally dumped along the river near {city}. It\'s blocking the waterway and polluting the river downstream. This demo report shows how resolved issues are tracked.',
+    descriptionTemplate:
+      "Large amounts of waste have been illegally dumped along the river near {city}. It's blocking the waterway and polluting the river downstream. This demo report shows how resolved issues are tracked.",
     category: 'waste',
     status: 'resolved',
     author: 'Demo User E',
@@ -157,10 +163,13 @@ const demoTemplates: DemoTemplate[] = [
     ],
     latOffset: 0.003,
     lngOffset: 0.006,
+    photoFile: 'waste.jpg',
+    photoTimestamp: '5 days ago',
   },
   {
     titleTemplate: 'Burst water main flooding {city} road',
-    descriptionTemplate: 'A major water main has burst on a busy road in {city}. Water has been gushing for hours, flooding the road and nearby properties. Traffic is heavily affected. This is a demo report.',
+    descriptionTemplate:
+      'A major water main has burst on a busy road in {city}. Water has been gushing for hours, flooding the road and nearby properties. Traffic is heavily affected. This is a demo report.',
     category: 'water',
     status: 'in-progress',
     author: 'Demo User F',
@@ -173,10 +182,13 @@ const demoTemplates: DemoTemplate[] = [
     ],
     latOffset: -0.003,
     lngOffset: 0.002,
+    photoFile: 'water-main.jpg',
+    photoTimestamp: '6 hours ago',
   },
   {
     titleTemplate: 'Collapsed road section in {city}',
-    descriptionTemplate: 'A section of the road near the main market in {city} has collapsed, creating a sinkhole approximately 3 meters wide. Extremely dangerous for pedestrians and vehicles. This is a demo report.',
+    descriptionTemplate:
+      'A section of the road near the main market in {city} has collapsed, creating a sinkhole approximately 3 meters wide. Extremely dangerous for pedestrians and vehicles. This is a demo report.',
     category: 'pothole',
     status: 'open',
     author: 'Demo User G',
@@ -189,6 +201,8 @@ const demoTemplates: DemoTemplate[] = [
     ],
     latOffset: 0.006,
     lngOffset: -0.002,
+    photoFile: 'sinkhole.jpg',
+    photoTimestamp: '8 hours ago',
   },
 ];
 
@@ -212,26 +226,38 @@ const roadNames: Record<string, string> = {
 
 export function getDemoIssuesForCity(cityName: string, countryName: string, lat: number, lng: number): Issue[] {
   const road = roadNames[cityName] || 'Main Road';
-  return demoTemplates.map((t, i) => ({
-    id: `demo-${cityName.toLowerCase().replace(/\s/g, '-')}-${i + 1}`,
-    title: t.titleTemplate.replace('{road}', road).replace('{city}', cityName),
-    description: t.descriptionTemplate.replace(/\{city\}/g, cityName),
-    category: t.category,
-    status: t.status,
-    photos: [],
-    location: `${road}, ${cityName}`,
-    lat: lat + t.latOffset,
-    lng: lng + t.lngOffset,
-    author: t.author,
-    authorAvatar: t.authorAvatar,
-    createdAt: t.createdAt,
-    upvotes: t.upvotes,
-    downvotes: t.downvotes,
-    comments: t.comments,
-    city: cityName,
-    country: countryName,
-    isDemo: true,
-  }));
+  return demoTemplates.map((t, i) => {
+    const issueLat = lat + t.latOffset;
+    const issueLng = lng + t.lngOffset;
+
+    return {
+      id: `demo-${cityName.toLowerCase().replace(/\s/g, '-')}-${i + 1}`,
+      title: t.titleTemplate.replace('{road}', road).replace('{city}', cityName),
+      description: t.descriptionTemplate.replace(/\{city\}/g, cityName),
+      category: t.category,
+      status: t.status,
+      photos: [
+        {
+          url: `${import.meta.env.BASE_URL}reports/${t.photoFile}`,
+          lat: issueLat + 0.0002,
+          lng: issueLng - 0.0002,
+          timestamp: t.photoTimestamp,
+        },
+      ],
+      location: `${road}, ${cityName}`,
+      lat: issueLat,
+      lng: issueLng,
+      author: t.author,
+      authorAvatar: t.authorAvatar,
+      createdAt: t.createdAt,
+      upvotes: t.upvotes,
+      downvotes: t.downvotes,
+      comments: t.comments,
+      city: cityName,
+      country: countryName,
+      isDemo: true,
+    };
+  });
 }
 
 // Keep backward compat - default Harare issues

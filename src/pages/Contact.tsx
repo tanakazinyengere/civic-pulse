@@ -17,22 +17,24 @@ const Contact = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [sending, setSending] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
       toast.error('Please fill in all fields');
       return;
     }
-    setSending(true);
-    // Simulate form submission
-    await new Promise((r) => setTimeout(r, 1200));
-    toast.success('Message sent! We\'ll get back to you soon. 🙌');
+
+    const subject = `Civic Pulse suggestion from ${name.trim()}`;
+    const body = `${message.trim()}\n\n— ${name.trim()} (${email.trim()})`;
+    window.location.href = `mailto:tanakazinyengere2@gmail.com?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+
+    toast.success('Opening your email app to send the suggestion.');
     setName('');
     setEmail('');
     setMessage('');
-    setSending(false);
   };
 
   return (
@@ -119,11 +121,11 @@ const Contact = () => {
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground">Your Suggestion</label>
-                  <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Tell us how we can improve Civica..." rows={5} required maxLength={1000} />
+                  <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Tell us how we can improve Civic Pulse..." rows={5} required maxLength={1000} />
                 </div>
-                <Button type="submit" disabled={sending} size="lg" className="w-full gap-2 btn-action-amber rounded-xl">
+                <Button type="submit" size="lg" className="w-full gap-2 btn-action-amber rounded-xl">
                   <Send className="w-4 h-4" />
-                  {sending ? 'Sending...' : 'Send Suggestion'}
+                  Send Suggestion
                 </Button>
               </form>
             </div>

@@ -9,12 +9,12 @@ interface TipConfig {
 }
 
 const tips: TipConfig[] = [
-  { id: 'tip-map', text: '📍 Explore your city map — each pin is a community concern waiting for your voice!', targetSelector: '[data-tip="map-toggle"]' },
-  { id: 'tip-report', text: '📋 Tap "Report" to flag a concern and rally your neighbors behind it.', targetSelector: '[data-tip="report-btn"]' },
-  { id: 'tip-vote', text: '🗳️ Upvote concerns to push them higher on the priority list.' },
-  { id: 'tip-missions', text: '🎯 Check out Active Missions to team up with neighbors on city-wide goals!', targetSelector: '[data-tip="missions"]' },
-  { id: 'tip-level', text: '🏆 Every action earns points — level up from Newcomer to Civic Hero!' },
-  { id: 'tip-share', text: '🔗 Share your impact on LinkedIn with your Civic Leadership Card.' },
+  { id: 'tip-map', text: ' Explore your city map — each pin is a community concern waiting for your voice!', targetSelector: '[data-tip="map-toggle"]' },
+  { id: 'tip-report', text: ' Tap "Report" to flag a concern and rally your neighbors behind it.', targetSelector: '[data-tip="report-btn"]' },
+  { id: 'tip-vote', text: ' Upvote concerns to push them higher on the priority list.' },
+  { id: 'tip-missions', text: ' Check out Active Missions to team up with neighbors on city-wide goals!', targetSelector: '[data-tip="missions"]' },
+  { id: 'tip-level', text: ' Every action earns points — level up from Newcomer to Civic Hero!' },
+  { id: 'tip-share', text: ' Share your impact on LinkedIn with your Civic Leadership Card.' },
 ];
 
 const INACTIVITY_TIMEOUT = 60000; // 1 minute of inactivity
@@ -28,13 +28,13 @@ const OnboardingTips = () => {
   const tipCycleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem('civica_learner_mode');
+    const stored = localStorage.getItem('civicpulse_learner_mode');
     if (stored === 'false') {
       setLearnerMode(false);
       setDismissed(true);
       return;
     }
-    const seenTips = JSON.parse(localStorage.getItem('civica_seen_tips') || '[]');
+    const seenTips = JSON.parse(localStorage.getItem('civicpulse_seen_tips') || '[]');
     if (seenTips.length >= tips.length) {
       setDismissed(true);
       return;
@@ -55,7 +55,7 @@ const OnboardingTips = () => {
       if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
       inactivityTimer.current = setTimeout(() => {
         // User inactive — cycle to next unseen tip
-        const seenTips = JSON.parse(localStorage.getItem('civica_seen_tips') || '[]');
+        const seenTips = JSON.parse(localStorage.getItem('civicpulse_seen_tips') || '[]');
         const nextIdx = tips.findIndex(t => !seenTips.includes(t.id));
         if (nextIdx >= 0 && nextIdx !== currentTip) {
           showTip(nextIdx);
@@ -94,9 +94,9 @@ const OnboardingTips = () => {
 
   const dismissTip = useCallback(() => {
     if (currentTip === null) return;
-    const seenTips = JSON.parse(localStorage.getItem('civica_seen_tips') || '[]');
+    const seenTips = JSON.parse(localStorage.getItem('civicpulse_seen_tips') || '[]');
     seenTips.push(tips[currentTip].id);
-    localStorage.setItem('civica_seen_tips', JSON.stringify(seenTips));
+    localStorage.setItem('civicpulse_seen_tips', JSON.stringify(seenTips));
     setCurrentTip(null);
     setTipPosition(null);
 
@@ -110,7 +110,7 @@ const OnboardingTips = () => {
   }, [currentTip, showTip]);
 
   const disableAll = () => {
-    localStorage.setItem('civica_learner_mode', 'false');
+    localStorage.setItem('civicpulse_learner_mode', 'false');
     setCurrentTip(null);
     setDismissed(true);
     if (tipCycleTimer.current) clearTimeout(tipCycleTimer.current);

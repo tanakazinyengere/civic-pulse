@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Users, Droplets, Lightbulb, TrafficCone, Trash2, Wrench } from 'lucide-react';
+import { Users, Droplets, Lightbulb, TrafficCone, Trash2, Wrench, Target } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -41,7 +41,7 @@ const ActiveMissions = () => {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold font-heading text-foreground flex items-center gap-2">
-          🎯 Active Community Missions
+           <Target className="w-4 h-4 text-primary" /> Active Community Missions
         </h3>
         <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Live</span>
       </div>

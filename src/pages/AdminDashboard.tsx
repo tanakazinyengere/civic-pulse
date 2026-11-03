@@ -71,7 +71,7 @@ const AdminDashboard = () => {
     const { error } = await supabase.from('profiles').update({ municipality_verified: verify }).eq('user_id', userId);
     if (error) { toast.error('Failed to update'); return; }
     setProfiles((prev) => prev.map((p) => (p.user_id === userId ? { ...p, municipality_verified: verify } : p)));
-    toast.success(verify ? 'Municipality verified! ✅' : 'Verification revoked');
+    toast.success(verify ? 'Municipality verified! ' : 'Verification revoked');
   };
 
   const handleSponsorAction = async (id: string, action: 'approve' | 'reject') => {
@@ -79,7 +79,7 @@ const AdminDashboard = () => {
       const { error } = await supabase.from('sponsors').update({ status: 'live' }).eq('id', id);
       if (error) { toast.error('Failed'); return; }
       setSponsors(prev => prev.map(s => s.id === id ? { ...s, status: 'live' } : s));
-      toast.success('Sponsor approved! 🌟');
+      toast.success('Sponsor approved! ');
     } else {
       const { error } = await supabase.from('sponsors').delete().eq('id', id);
       if (error) { toast.error('Failed'); return; }

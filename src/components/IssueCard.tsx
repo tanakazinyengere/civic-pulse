@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { type Issue, categoryLabels, categoryIcons, statusColors } from '@/lib/mockData';
+import { type Issue, categoryLabels, statusColors } from '@/lib/mockData';
+import CategoryIcon from '@/components/CategoryIcon';
 import VoteButtons from '@/components/VoteButtons';
 
 interface IssueCardProps {
@@ -29,7 +30,7 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
       {photos.length > 0 && (
         <div className="h-36 overflow-hidden relative">
           <img src={photos[0].url} alt={issue.title} className="w-full h-full object-cover" />
-          {photos[0].lat && (
+          {photos[0].lat !== null && photos[0].lng !== null && (
             <div className="absolute bottom-2 left-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5 backdrop-blur-sm">
               <MapPin className="w-2 h-2" />
               Geotagged
@@ -45,7 +46,7 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
       <div className="p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-lg">{categoryIcons[issue.category]}</span>
+            <CategoryIcon category={issue.category} className="w-4 h-4 text-primary" />
             <span className="text-xs font-medium text-muted-foreground">
               {categoryLabels[issue.category]}
             </span>
@@ -74,10 +75,13 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
 
         <div className="flex items-center justify-between pt-2 border-t">
           <VoteButtons
+            issueId={issue.id}
+            issueTitle={issue.title}
             initialUpvotes={issue.upvotes}
             initialDownvotes={issue.downvotes}
             commentsCount={comments.length}
             compact
+            onCommentClick={() => onClick(issue.id)}
           />
           <span className="text-xs text-muted-foreground">{issue.createdAt}</span>
         </div>

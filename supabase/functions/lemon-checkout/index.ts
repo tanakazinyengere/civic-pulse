@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
             },
           },
           product_options: {
-            redirect_url: `${req.headers.get("origin") || "https://tanacivica.lovable.app"}/dashboard?payment=${type}_success`,
+            redirect_url: `${req.headers.get("origin") || "https://civicpulse.app"}/dashboard?payment=${type}_success`,
           },
         },
         relationships: {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Zap, Mail, Lock, User, ArrowLeft, Building2, Shield } from 'lucide-react';
+import { Zap, Mail, Lock, User, ArrowLeft, Building2, Shield, LogIn, UserPlus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,7 +47,7 @@ const Auth = () => {
           "Login is taking too long. Please check your connection and try again."
         );
         if (error) throw error;
-        toast.success('Welcome back! 🔥');
+        toast.success('Welcome back!');
         navigate('/dashboard');
       }
     } catch (error: any) {
@@ -105,7 +105,9 @@ const Auth = () => {
           className="w-full max-w-sm space-y-6"
         >
           <div className="text-center">
-            <span className="inline-block text-3xl mb-2">{mode === 'login' ? '👋' : '⚡'}</span>
+            <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
+              {mode === 'login' ? <LogIn className="w-6 h-6 text-primary" /> : <UserPlus className="w-6 h-6 text-primary" />}
+            </span>
             <h2 className="text-xl font-bold font-heading text-foreground">
               {mode === 'login' ? t('auth.welcomeBack') : t('auth.joinMovement')}
             </h2>

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Linkedin, Share2, X, Award, Zap } from 'lucide-react';
+import { Linkedin, X, Award, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -14,12 +14,23 @@ const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void })
   const city = profile?.city || 'my city';
   const displayName = profile?.display_name || 'Civic Advocate';
 
+  const shareUrl = useMemo(() => {
+    if (typeof window === 'undefined') return 'https://civicpulse.app';
+    return window.location.origin;
+  }, []);
+
   const postText = encodeURIComponent(
-    `I'm officially a ${levelName} on Civica! 🏆 Together with my community, we're making real change in ${city}. Join the movement → civica.app`
+    `I'm officially a ${levelName} on Civic Pulse! Together with my community, we're making real change in ${city}. Join the movement → ${shareUrl}`
   );
 
   const shareToLinkedIn = () => {
-    window.open(`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent('https://tanakalocalhero.lovable.app')}&title=${encodeURIComponent(`${displayName} - ${levelName} on Civica`)}&summary=${postText}`, '_blank');
+    window.open(
+      `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(
+        `${displayName} - ${levelName} on Civic Pulse`
+      )}&summary=${postText}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
   };
 
   return (
@@ -43,12 +54,12 @@ const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void })
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-[#3B82F6] p-6 text-white shadow-2xl">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
               <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-              
+
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <Zap className="w-5 h-5 text-[#00F2FF]" />
-                    <span className="text-sm font-bold tracking-tight">Civica</span>
+                    <span className="text-sm font-bold tracking-tight">Civic Pulse</span>
                   </div>
                   <span className="text-[10px] uppercase tracking-widest text-white/60">Civic Leadership Card</span>
                 </div>
@@ -76,7 +87,7 @@ const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void })
                   </div>
                 </div>
 
-                <p className="text-[10px] text-white/40 text-center">civica.app • Voice. Advocate. Collaborate.</p>
+                <p className="text-[10px] text-white/40 text-center">{shareUrl.replace(/^https?:\/\//, '')} • Voice. Advocate. Collaborate.</p>
               </div>
             </div>
 
@@ -85,7 +96,7 @@ const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void })
               <Button onClick={shareToLinkedIn} className="flex-1 gap-2 bg-[#0077B5] hover:bg-[#006097] text-white">
                 <Linkedin className="w-4 h-4" /> Post to LinkedIn
               </Button>
-              <Button onClick={onClose} variant="outline" size="icon">
+              <Button onClick={onClose} variant="outline" size="icon" aria-label="Close">
                 <X className="w-4 h-4" />
               </Button>
             </div>

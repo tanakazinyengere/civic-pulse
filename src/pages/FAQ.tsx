@@ -7,18 +7,18 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Footer from '@/components/Footer';
 
 const faqs = [
-  { q: 'What is Civica?', a: 'Civica is a community-powered platform where everyday people can report local issues like potholes, broken streetlights, or water problems and rally their neighbors to get them fixed.' },
-  { q: 'Is Civica free to use?', a: 'Yes! The core features are completely free. You can report concerns, vote on issues, comment, and track progress at no cost. We also offer Premium and Gold tiers for power users.' },
+  { q: 'What is Civic Pulse?', a: 'Civic Pulse is a community-powered platform where everyday people can report local issues like potholes, broken streetlights, or water problems and rally their neighbors to get them fixed.' },
+  { q: 'Is Civic Pulse free to use?', a: 'Yes! The core features are completely free. You can report concerns, vote on issues, comment, and track progress at no cost. We also offer Premium and Gold tiers for power users.' },
   { q: 'How do I report a concern?', a: 'Once logged in, tap the Report button in the header. Pick a category, describe the issue, drop a pin or use your GPS location, snap a photo, and submit.' },
   { q: 'Do I need to create an account?', a: 'You can browse the map without an account. But to report issues, vote, comment, or earn civic points, you will need to sign up. It takes less than a minute!' },
   { q: 'How does voting work?', a: 'Every concern has upvote and downvote buttons. Upvoting signals that the issue matters to more people, pushing it higher on the priority list.' },
   { q: 'What are Civic Points and Levels?', a: 'Every action you take - reporting, voting, commenting - earns you Civic Points. As you accumulate points, you level up from Newcomer all the way to Civic Hero.' },
   { q: 'What are Active Missions?', a: 'Active Missions are community-wide goals like mapping all broken streetlights. When you contribute to a mission, you help the whole community reach its goal faster.' },
-  { q: 'Can municipalities use Civica?', a: 'Absolutely! Municipalities can sign up with a dedicated account type to respond to community concerns and update issue statuses. We also offer an Embed plan for website integration.' },
+  { q: 'Can municipalities use Civic Pulse?', a: 'Absolutely! Municipalities can sign up with a dedicated account type to respond to community concerns and update issue statuses. We also offer an Embed plan for website integration.' },
   { q: 'How do I share my impact on LinkedIn?', a: 'Visit your Civic Dashboard and click Share Your Civic Leadership Card. This generates a professional card showing your level and impact stats.' },
   { q: 'Is my data safe?', a: 'Yes. We use industry-standard security practices including encrypted connections, row-level security on all data, and strict access controls.' },
-  { q: 'What cities does Civica support?', a: 'Civica supports cities across Africa and beyond. When you first visit, you select your country and city. We are continuously adding more locations.' },
-  { q: 'How can I donate or support?', a: 'You can support Civica by clicking the Fuel the Movement link on the main page. Donations help us maintain the platform and expand to new cities.' },
+  { q: 'What cities does Civic Pulse support?', a: 'Civic Pulse supports cities across Africa and beyond. When you first visit, you select your country and city. We are continuously adding more locations.' },
+  { q: 'How can I donate or support?', a: 'You can support Civic Pulse by clicking the Fuel the Movement link on the main page. Donations help us maintain the platform and expand to new cities.' },
 ];
 
 const FAQ = () => {
@@ -46,7 +46,7 @@ const FAQ = () => {
         <div className="text-center mb-8">
           <HelpCircle className="w-10 h-10 mx-auto text-[hsl(var(--civic-cyan))] mb-3" />
           <h1 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">Frequently Asked Questions</h1>
-          <p className="text-muted-foreground mt-2 text-sm">Everything you need to know about Civica</p>
+          <p className="text-muted-foreground mt-2 text-sm">Everything you need to know about Civic Pulse</p>
         </div>
 
         <div className="space-y-3">

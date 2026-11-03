@@ -1,18 +1,28 @@
+import { Award, Eye, Megaphone, Shield, Sprout, Star, Trophy, Users, type LucideIcon } from 'lucide-react';
+
 interface CivicLevelProps {
   points: number;
   level: number;
   compact?: boolean;
 }
 
-const levelData = [
-  { level: 1, title: 'Newcomer', minPoints: 0, emoji: '🌱', color: 'text-green-600' },
-  { level: 2, title: 'Observer', minPoints: 50, emoji: '👀', color: 'text-blue-500' },
-  { level: 3, title: 'Reporter', minPoints: 150, emoji: '📢', color: 'text-yellow-600' },
-  { level: 4, title: 'Advocate', minPoints: 500, emoji: '🗣️', color: 'text-orange-500' },
-  { level: 5, title: 'Champion', minPoints: 1000, emoji: '🏆', color: 'text-amber-500' },
-  { level: 6, title: 'Guardian', minPoints: 2500, emoji: '🛡️', color: 'text-purple-500' },
-  { level: 7, title: 'Legend', minPoints: 5000, emoji: '⭐', color: 'text-pink-500' },
-  { level: 8, title: 'Civic Hero', minPoints: 10000, emoji: '🦸', color: 'text-red-500' },
+interface LevelInfo {
+  level: number;
+  title: string;
+  minPoints: number;
+  icon: LucideIcon;
+  color: string;
+}
+
+const levelData: LevelInfo[] = [
+  { level: 1, title: 'Newcomer', minPoints: 0, icon: Sprout, color: 'text-green-600' },
+  { level: 2, title: 'Observer', minPoints: 50, icon: Eye, color: 'text-blue-500' },
+  { level: 3, title: 'Reporter', minPoints: 150, icon: Megaphone, color: 'text-yellow-600' },
+  { level: 4, title: 'Advocate', minPoints: 500, icon: Users, color: 'text-orange-500' },
+  { level: 5, title: 'Champion', minPoints: 1000, icon: Trophy, color: 'text-amber-500' },
+  { level: 6, title: 'Guardian', minPoints: 2500, icon: Shield, color: 'text-purple-500' },
+  { level: 7, title: 'Legend', minPoints: 5000, icon: Star, color: 'text-pink-500' },
+  { level: 8, title: 'Civic Hero', minPoints: 10000, icon: Award, color: 'text-red-500' },
 ];
 
 export const getLevelInfo = (level: number) => {
@@ -23,15 +33,21 @@ export const getNextLevel = (level: number) => {
   return levelData.find((l) => l.level === level + 1);
 };
 
+export const getLevelForPoints = (points: number) => {
+  return [...levelData].reverse().find((l) => points >= l.minPoints) || levelData[0];
+};
+
 const CivicLevel = ({ points, level, compact = false }: CivicLevelProps) => {
   const info = getLevelInfo(level);
   const next = getNextLevel(level);
+  const Icon = info.icon;
+  const NextIcon = next?.icon;
   const progress = next ? ((points - info.minPoints) / (next.minPoints - info.minPoints)) * 100 : 100;
 
   if (compact) {
     return (
-      <div className="flex items-center gap-1">
-        <span className="text-xs">{info.emoji}</span>
+      <div className="flex items-center gap-1" title={`${info.title} · ${points} points`}>
+        <Icon className={`w-3 h-3 ${info.color}`} />
         <span className={`text-[10px] font-semibold ${info.color}`}>Lv.{level}</span>
       </div>
     );
@@ -41,15 +57,17 @@ const CivicLevel = ({ points, level, compact = false }: CivicLevelProps) => {
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-lg">{info.emoji}</span>
+          <Icon className={`w-5 h-5 ${info.color}`} />
           <div>
             <p className={`text-sm font-bold ${info.color}`}>{info.title}</p>
             <p className="text-[10px] text-muted-foreground">Level {level} · {points} points</p>
           </div>
         </div>
-        {next && (
-          <p className="text-[10px] text-muted-foreground">
-            {next.minPoints - points} pts to {next.emoji} {next.title}
+        {next && NextIcon && (
+          <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+            {next.minPoints - points} pts to
+            <NextIcon className={`w-3 h-3 ${next.color}`} />
+            {next.title}
           </p>
         )}
       </div>

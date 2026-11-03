@@ -3,11 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 
 const faqs = [
-  { q: 'Is Civica really free?', a: 'Yes! Reporting concerns, voting, and commenting are completely free. Pro features like analytics dashboards and direct municipality messaging are available with a subscription.' },
+  { q: 'Is Civic Pulse really free?', a: 'Yes! Reporting concerns, voting, and commenting are completely free. Pro features like analytics dashboards and direct municipality messaging are available with a subscription.' },
   { q: 'Does my city need to be signed up?', a: 'No. Citizens drive the platform. When enough people in your city report, municipalities naturally pay attention. We also actively onboard city officials.' },
   { q: 'What happens after I report?', a: 'Your report appears on the city map for all citizens to see and vote on. High-priority concerns get surfaced to municipalities for action.' },
   { q: 'Is my data safe?', a: 'Absolutely. We use bank-grade encryption, row-level security, and never share personal data with third parties. Your privacy matters.' },
-  { q: 'Can I use this for my organization?', a: 'Yes! Our Embed plan lets municipalities and organizations embed Civica directly into their website with custom branding.' },
+  { q: 'Can I use this for my organization?', a: 'Yes! Our Embed plan lets municipalities and organizations embed Civic Pulse directly into their website with custom branding.' },
 ];
 
 const FAQSection = () => {
