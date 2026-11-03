@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.tanakazinyengere.communityconnect',
-  appName: 'Community Connect',
+  appId: 'com.palse',
+  appName: 'Civic Pulse',
   webDir: 'dist',
 };
 

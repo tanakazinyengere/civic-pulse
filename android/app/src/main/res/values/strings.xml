@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Community Connect</string>
-    <string name="title_activity_main">Community Connect</string>
-    <string name="package_name">com.tanakazinyengere.communityconnect</string>
-    <string name="custom_url_scheme">com.tanakazinyengere.communityconnect</string>
+    <string name="app_name">Civic Pulse</string>
+    <string name="title_activity_main">Civic Pulse</string>
+    <string name="package_name">com.palse</string>
+    <string name="custom_url_scheme">com.palse</string>
 </resources>

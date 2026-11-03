@@ -1,4 +1,4 @@
-package com.tanakazinyengere.communityconnect;
+package com.palse;
 
 import com.getcapacitor.BridgeActivity;
 
