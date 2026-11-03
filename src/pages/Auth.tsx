@@ -13,7 +13,7 @@ import { Capacitor } from '@capacitor/core';
 // Google refuses sign-in inside an embedded web view and a localhost redirect cannot return to the app, so inside the Android app
 // people use email and password; the web site keeps Google and Apple.
 const IN_APP = Capacitor.isNativePlatform();
-const WEB_ORIGIN = 'https://civicpulse.pages.dev';
+const WEB_ORIGIN = 'https://civicpulse-2zl.pages.dev';
 
 type AuthMode = 'login' | 'signup';
 type UserType = 'general' | 'municipality';
