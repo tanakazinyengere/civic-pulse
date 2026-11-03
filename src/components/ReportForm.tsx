@@ -202,7 +202,10 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     }
   };
 
-  const uploadPhotos = async (): Promise<{ uploaded: GeoPhoto[]; failed: number }> => {
+  const uploadPhotos = async (
+    fallbackLat: number | null,
+    fallbackLng: number | null
+  ): Promise<{ uploaded: GeoPhoto[]; failed: number }> => {
     if (!user || photos.length === 0) return { uploaded: [], failed: 0 };
 
     const uploaded: GeoPhoto[] = [];
@@ -223,8 +226,8 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
         const { data } = supabase.storage.from('avatars').getPublicUrl(path);
         uploaded.push({
           url: data.publicUrl,
-          lat: photo.lat ?? geoLat ?? 0,
-          lng: photo.lng ?? geoLng ?? 0,
+          lat: photo.lat ?? fallbackLat ?? 0,
+          lng: photo.lng ?? fallbackLng ?? 0,
           timestamp: photo.timestamp,
         });
       } catch (error) {
@@ -251,7 +254,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     const lat = geoLat ?? (userLocation ? userLocation.lat + (Math.random() - 0.5) * 0.008 : null);
     const lng = geoLng ?? (userLocation ? userLocation.lng + (Math.random() - 0.5) * 0.008 : null);
 
-    const { uploaded, failed } = await uploadPhotos();
+    const { uploaded, failed } = await uploadPhotos(lat, lng);
     const storedDescription = encodeDescriptionWithPhotos(description.trim(), uploaded);
 
     const { error } = await supabase.from('reports').insert({
