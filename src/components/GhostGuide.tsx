@@ -124,9 +124,12 @@ const GhostGuide = () => {
   if (!tutorialMode || dismissed) return null;
 
   const isNarrow = typeof window !== 'undefined' && window.innerWidth < 640;
+  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 384;
+  const bubbleWidth = Math.min(384, viewportWidth - 24);
+  const centeredLeft = Math.max(12, (viewportWidth - bubbleWidth) / 2);
   const style = position && !isNarrow
     ? { position: 'fixed' as const, top: position.top, left: position.left }
-    : { position: 'fixed' as const, top: position ? Math.max(72, Math.min(position.top, 120)) : 80, left: '50%', transform: 'translateX(-50%)' };
+    : { position: 'fixed' as const, top: position ? Math.max(72, Math.min(position.top, 120)) : 80, left: centeredLeft };
 
   return (
     <AnimatePresence>
