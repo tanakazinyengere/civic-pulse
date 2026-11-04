@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Loader2, MapPin, Shield, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin, Shield, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,6 @@ const Auth = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user, signInDemo, updateDemoProfile } = useAuth();
-  const [userType, setUserType] = useState<'general' | 'municipality'>('general');
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [accepted, setAccepted] = useState(true);
@@ -47,7 +46,7 @@ const Auth = () => {
       const profile = signInDemo({
         email: email || `${provider ?? 'civic'}.hero@civicpulse.demo`,
         displayName: displayName || (provider === 'google' ? 'Google User' : provider === 'apple' ? 'Apple User' : 'Resident'),
-        userType,
+        userType: 'general',
       });
 
       // Only keep a location the user already confirmed. A first-time visitor
@@ -112,7 +111,7 @@ const Auth = () => {
             <ul className="mt-8 space-y-3">
               {[
                 'Report concerns with a photo and exact location',
-                'Rally neighbours with upvotes and comments',
+                'Back neighbours with upvotes and comments',
                 'Track every fix and earn civic XP',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-white/75">
@@ -240,38 +239,17 @@ const Auth = () => {
 
                 <div className="space-y-1.5">
                   <p className="text-xs font-semibold text-foreground">{t('auth.joiningAs')}</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setUserType('general')}
-                      className={`flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-colors ${
-                        userType === 'general' ? 'border-foreground bg-foreground/[0.03]' : 'hover:bg-muted/60'
-                      }`}
-                    >
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                        <User className="h-3.5 w-3.5" /> {t('auth.general')}
+                  <div className="flex items-start gap-2.5 rounded-2xl border bg-muted/40 p-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <User className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-semibold text-foreground">{t('auth.general')}</span>
+                      <span className="mt-0.5 block text-[10px] leading-snug text-muted-foreground">
+                        {t('auth.generalDesc')}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">{t('auth.generalDesc')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setUserType('municipality')}
-                      className={`flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-colors ${
-                        userType === 'municipality' ? 'border-foreground bg-foreground/[0.03]' : 'hover:bg-muted/60'
-                      }`}
-                    >
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                        <Building2 className="h-3.5 w-3.5" /> {t('auth.municipality')}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground">{t('auth.municipalityDesc')}</span>
-                    </button>
+                    </span>
                   </div>
-                  {userType === 'municipality' && (
-                    <p className="flex items-start gap-1.5 rounded-xl bg-amber-500/10 p-2.5 text-[10px] leading-snug text-amber-700 dark:text-amber-300">
-                      <Shield className="mt-0.5 h-3 w-3 shrink-0" />
-                      Municipality accounts are verified by an admin before response tools unlock.
-                    </p>
-                  )}
                 </div>
 
                 <label className="flex items-start gap-2 text-[10px] leading-snug text-muted-foreground">

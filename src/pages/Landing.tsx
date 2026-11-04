@@ -3,27 +3,53 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  ArrowUpRight,
+  Building2,
+  Camera,
+  CheckCircle2,
   ChevronDown,
+  Heart,
+  Landmark,
   MapPin,
   Megaphone,
+  MessageCircle,
+  Newspaper,
+  Quote,
+  Radio,
+  Share2,
   ShieldCheck,
   Sparkles,
   TrendingUp,
   Trophy,
   Users,
+  Zap,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Footer from '@/components/Footer';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import DonateModal from '@/components/DonateModal';
 import AppPreview from '@/components/landing/AppPreview';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+
+const easeOut = [0.16, 1, 0.3, 1] as const;
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 22 },
+  show: { opacity: 1, y: 0 },
+};
+
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
+};
 
 const Landing = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useLanguage();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [donateOpen, setDonateOpen] = useState(false);
 
   const start = () => navigate(user ? '/dashboard' : '/auth');
 
@@ -34,17 +60,61 @@ const Landing = () => {
   }));
 
   const steps = [
-    { icon: Megaphone, title: t('landing.how.step1.title'), desc: t('landing.how.step1.desc') },
+    { icon: Camera, title: t('landing.how.step1.title'), desc: t('landing.how.step1.desc') },
     { icon: Users, title: t('landing.how.step2.title'), desc: t('landing.how.step2.desc') },
     { icon: ShieldCheck, title: t('landing.how.step3.title'), desc: t('landing.how.step3.desc') },
+  ];
+
+  const features = [
+    {
+      icon: MapPin,
+      title: t('landing.feature1.title'),
+      desc: t('landing.feature1.desc'),
+      accent: 'from-sky-500/20 via-sky-400/10 to-transparent text-sky-600',
+      tag: t('landing.how.step1.title'),
+    },
+    {
+      icon: TrendingUp,
+      title: t('landing.feature2.title'),
+      desc: t('landing.feature2.desc'),
+      accent: 'from-emerald-500/20 via-teal-400/10 to-transparent text-emerald-600',
+      tag: t('map'),
+    },
+    {
+      icon: Trophy,
+      title: t('landing.feature3.title'),
+      desc: t('landing.feature3.desc'),
+      accent: 'from-amber-500/20 via-orange-400/10 to-transparent text-amber-600',
+      tag: 'XP',
+    },
+  ];
+
+  const xpRows = [
+    { icon: Megaphone, label: t('landing.xp.reports'), value: t('landing.xp.reportsValue') },
+    { icon: Users, label: t('landing.xp.votes'), value: t('landing.xp.votesValue') },
+    { icon: MessageCircle, label: t('landing.xp.comments'), value: t('landing.xp.commentsValue') },
+    { icon: Sparkles, label: t('landing.xp.streak'), value: t('landing.xp.streakValue') },
+  ];
+
+  const voices = [
+    { quote: t('landing.voices.quote1'), author: t('landing.voices.author1'), initials: 'TB' },
+    { quote: t('landing.voices.quote2'), author: t('landing.voices.author2'), initials: 'KA' },
+    { quote: t('landing.voices.quote3'), author: t('landing.voices.author3'), initials: 'AM' },
+  ];
+
+  const morePartners = [
+    { icon: Landmark, name: 'Zimbabwe Civic Trust' },
+    { icon: Building2, name: 'Accra City Lab' },
+    { icon: Radio, name: 'Bulawayo Community Radio' },
+    { icon: Newspaper, name: 'Nairobi Data Collective' },
   ];
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <button onClick={() => navigate('/')} className="flex items-center gap-2.5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+          <button onClick={() => navigate('/')} className="flex shrink-0 items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-background">
               <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
                 <path
@@ -59,24 +129,36 @@ const Landing = () => {
             <span className="font-heading text-base font-bold tracking-tight">Civic Pulse</span>
           </button>
 
-          <nav className="hidden items-center gap-7 md:flex">
+          <nav className="hidden items-center gap-7 lg:flex">
             <a href="#how" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('landing.how.eyebrow')}
             </a>
             <a href="#features" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('landing.features.eyebrow')}
             </a>
+            <a href="#partners" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              {t('nav.sponsors')}
+            </a>
             <a href="#faq" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('nav.help')}
             </a>
           </nav>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <LanguageSwitcher />
+            <Button
+              onClick={() => setDonateOpen(true)}
+              variant="ghost"
+              size="sm"
+              className="hidden h-9 gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground hover:text-foreground sm:flex"
+            >
+              <Heart className="h-3.5 w-3.5 text-rose-500" />
+              {t('donate')}
+            </Button>
             <Button
               onClick={start}
               size="sm"
-              className="h-9 gap-1.5 rounded-full bg-foreground px-4 text-xs font-semibold text-background hover:bg-foreground/90"
+              className="h-9 gap-1.5 rounded-full bg-foreground px-3.5 text-xs font-semibold text-background hover:bg-foreground/90 sm:px-4"
             >
               {user ? t('nav.home') : t('landing.cta')}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -93,39 +175,44 @@ const Landing = () => {
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:pb-28">
-          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-            <span className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground shadow-sm backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              {t('landing.eyebrow')}
-            </span>
-
-            <h1
-              className="mt-6 max-w-xl font-heading font-bold leading-[1.04] tracking-[-0.03em] text-foreground"
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24">
+          <motion.div variants={stagger} initial="hidden" animate="show">
+            <motion.h1
+              variants={fadeUp}
+              transition={{ duration: 0.6, ease: easeOut }}
+              className="max-w-xl font-heading font-bold leading-[1.04] tracking-[-0.03em] text-foreground"
               style={{ fontSize: 'clamp(2.35rem, 6vw, 4.15rem)' }}
             >
-              {titleParts.map((part, index) => (
-                <span key={part}>
-                  {index === titleParts.length - 1 ? (
-                    <span className="bg-gradient-to-r from-primary via-sky-500 to-cyan-400 bg-clip-text text-transparent">
-                      {part}
-                      {index < titleParts.length - 1 ? '. ' : ''}
+              {titleParts.length > 0
+                ? titleParts.map((part, index) => (
+                    <span key={`${part}-${index}`}>
+                      {index === titleParts.length - 1 ? (
+                        <span className="bg-gradient-to-r from-primary via-sky-500 to-cyan-400 bg-clip-text text-transparent">
+                          {part}
+                        </span>
+                      ) : (
+                        <>
+                          {part}.{' '}
+                        </>
+                      )}
                     </span>
-                  ) : (
-                    <>
-                      {part}.{' '}
-                    </>
-                  )}
-                </span>
-              ))}
-              {titleParts.length === 0 && t('landing.title')}
-            </h1>
+                  ))
+                : t('landing.title')}
+            </motion.h1>
 
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <motion.p
+              variants={fadeUp}
+              transition={{ duration: 0.6, ease: easeOut }}
+              className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg"
+            >
               {t('landing.subtitle')}
-            </p>
+            </motion.p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <motion.div
+              variants={fadeUp}
+              transition={{ duration: 0.6, ease: easeOut }}
+              className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+            >
               <Button
                 onClick={start}
                 size="lg"
@@ -140,15 +227,24 @@ const Landing = () => {
               >
                 {t('landing.secondary')}
               </a>
-            </div>
+            </motion.div>
 
-            <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-muted-foreground">
+            <motion.p
+              variants={fadeUp}
+              transition={{ duration: 0.6, ease: easeOut }}
+              className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-muted-foreground"
+            >
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-primary" /> {t('landing.trust')}
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                {t('landing.trust')}
               </span>
-            </p>
+            </motion.p>
 
-            <div className="mt-8 flex items-center gap-3 rounded-2xl border bg-card/60 p-3 backdrop-blur sm:max-w-md">
+            <motion.div
+              variants={fadeUp}
+              transition={{ duration: 0.6, ease: easeOut }}
+              className="mt-8 flex items-center gap-3 rounded-2xl border bg-card/60 p-3 backdrop-blur sm:max-w-md"
+            >
               <div className="flex -space-x-2">
                 {['CM', 'TN', 'AK'].map((initials, index) => (
                   <span
@@ -167,13 +263,13 @@ const Landing = () => {
                 </span>{' '}
                 {t('landing.social.b', { cities: '85' })}
               </p>
-            </div>
+            </motion.div>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.12 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: easeOut }}
             className="relative"
           >
             <AppPreview />
@@ -183,8 +279,14 @@ const Landing = () => {
 
       {/* How it works */}
       <section id="how" className="border-y bg-muted/30">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="max-w-2xl">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, ease: easeOut }}
+            className="max-w-2xl"
+          >
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
               {t('landing.how.eyebrow')}
             </p>
@@ -197,16 +299,20 @@ const Landing = () => {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               {t('landing.how.subtitle')}
             </p>
-          </div>
+          </motion.div>
 
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: '-80px' }}
+            className="mt-10 grid gap-4 md:grid-cols-3"
+          >
             {steps.map((step, index) => (
               <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ delay: index * 0.08 }}
+                key={`${step.title}-${index}`}
+                variants={fadeUp}
+                transition={{ duration: 0.5, ease: easeOut }}
                 className="relative rounded-3xl border bg-background p-6"
               >
                 <span className="absolute right-5 top-4 font-heading text-4xl font-bold tabular-nums text-muted-foreground/15">
@@ -219,14 +325,31 @@ const Landing = () => {
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.desc}</p>
               </motion.div>
             ))}
+          </motion.div>
+
+          <div className="mt-8 flex justify-center">
+            <Button
+              onClick={start}
+              variant="outline"
+              className="h-11 gap-2 rounded-full bg-background px-5 text-xs font-semibold"
+            >
+              {t('landing.cta')}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
           </div>
         </div>
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="max-w-xl">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, ease: easeOut }}
+            className="max-w-xl"
+          >
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
               {t('landing.features.eyebrow')}
             </p>
@@ -236,7 +359,7 @@ const Landing = () => {
             >
               {t('landing.features.title')}
             </h2>
-          </div>
+          </motion.div>
           <button
             onClick={start}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
@@ -245,36 +368,18 @@ const Landing = () => {
           </button>
         </div>
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
-          {[
-            {
-              icon: MapPin,
-              title: t('landing.feature1.title'),
-              desc: t('landing.feature1.desc'),
-              accent: 'from-sky-500/15 to-cyan-400/5 text-sky-600',
-              tag: 'Reports',
-            },
-            {
-              icon: TrendingUp,
-              title: t('landing.feature2.title'),
-              desc: t('landing.feature2.desc'),
-              accent: 'from-emerald-500/15 to-teal-400/5 text-emerald-600',
-              tag: 'Map',
-            },
-            {
-              icon: Trophy,
-              title: t('landing.feature3.title'),
-              desc: t('landing.feature3.desc'),
-              accent: 'from-amber-500/15 to-orange-400/5 text-amber-600',
-              tag: 'XP',
-            },
-          ].map((feature, index) => (
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-80px' }}
+          className="mt-10 grid gap-4 lg:grid-cols-3"
+        >
+          {features.map((feature, index) => (
             <motion.div
-              key={feature.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ delay: index * 0.07 }}
+              key={`${feature.title}-${index}`}
+              variants={fadeUp}
+              transition={{ duration: 0.5, ease: easeOut }}
               className="group overflow-hidden rounded-3xl border bg-card p-6"
             >
               <div className={`flex h-24 items-end justify-between rounded-2xl bg-gradient-to-br p-4 ${feature.accent}`}>
@@ -287,12 +392,67 @@ const Landing = () => {
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.desc}</p>
             </motion.div>
           ))}
+        </motion.div>
+      </section>
+
+      {/* XP */}
+      <section className="border-y bg-gradient-to-b from-background via-primary/[0.04] to-background">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:items-center">
+          <motion.div
+            initial={{ opacity: 0, x: -18 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.55, ease: easeOut }}
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-600">
+              <Zap className="h-3 w-3" />
+              XP
+            </span>
+            <h2
+              className="mt-4 font-heading font-bold tracking-[-0.02em] text-foreground"
+              style={{ fontSize: 'clamp(1.7rem, 4vw, 2.5rem)' }}
+            >
+              {t('landing.xp.title')}
+            </h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {t('landing.xp.body')}
+            </p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-[11px] text-muted-foreground">
+              <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+              {t('landing.xp.streakValue')}
+            </p>
+          </motion.div>
+
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: '-80px' }}
+            className="grid gap-2.5 sm:grid-cols-2"
+          >
+            {xpRows.map((row, index) => (
+              <motion.div
+                key={`${row.label}-${index}`}
+                variants={fadeUp}
+                transition={{ duration: 0.45, ease: easeOut }}
+                className="flex items-center gap-3 rounded-2xl border bg-card p-3.5"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <row.icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-semibold text-foreground">{row.label}</span>
+                  <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{row.value}</span>
+                </span>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
       {/* Impact */}
-      <section className="border-y bg-foreground text-background">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section className="bg-foreground text-background">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
           <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
@@ -322,26 +482,182 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Partnership */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col items-center justify-center gap-4 rounded-3xl border bg-card px-6 py-8 text-center sm:flex-row sm:gap-8 sm:text-left">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            {t('landing.partner')}
-          </p>
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a2a66] text-sm font-black text-white">
-              A
-            </span>
-            <span className="font-heading text-xl font-bold tracking-tight text-foreground">
-              Afri<span className="text-[#0a2a66] dark:text-sky-400">PRIME</span>
-            </span>
+      {/* Voices */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <motion.h2
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.5, ease: easeOut }}
+          className="max-w-2xl font-heading font-bold tracking-[-0.02em] text-foreground"
+          style={{ fontSize: 'clamp(1.7rem, 4vw, 2.5rem)' }}
+        >
+          {t('landing.voices.title')}
+        </motion.h2>
+
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-80px' }}
+          className="mt-9 grid gap-4 md:grid-cols-3"
+        >
+          {voices.map((voice, index) => (
+            <motion.figure
+              key={`${voice.author}-${index}`}
+              variants={fadeUp}
+              transition={{ duration: 0.5, ease: easeOut }}
+              className="flex flex-col rounded-3xl border bg-card p-5"
+            >
+              <Quote className="h-5 w-5 shrink-0 text-primary/40" />
+              <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-foreground">
+                {voice.quote}
+              </blockquote>
+              <figcaption className="mt-5 flex items-center gap-2.5 border-t pt-4">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+                  {voice.initials}
+                </span>
+                <span className="min-w-0 truncate text-[11px] font-semibold text-muted-foreground">
+                  {voice.author}
+                </span>
+              </figcaption>
+            </motion.figure>
+          ))}
+        </motion.div>
+      </section>
+
+      {/* Partners */}
+      <section id="partners" className="border-y bg-muted/30">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, ease: easeOut }}
+            className="mx-auto max-w-2xl text-center"
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+              {t('landing.partner')}
+            </p>
+            <h2
+              className="mt-3 font-heading font-bold tracking-[-0.02em] text-foreground"
+              style={{ fontSize: 'clamp(1.7rem, 4vw, 2.5rem)' }}
+            >
+              {t('landing.partners.title')}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {t('landing.partners.body')}
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, ease: easeOut }}
+            className="mx-auto mt-9 flex max-w-3xl flex-col items-center justify-between gap-6 rounded-[2rem] border bg-card px-6 py-7 shadow-sm sm:flex-row sm:gap-10"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0a2a66] text-lg font-black text-white">
+                A
+              </span>
+              <div>
+                <p className="font-heading text-2xl font-bold leading-none tracking-tight text-foreground">
+                  Afri<span className="text-[#0a2a66] dark:text-sky-400">PRIME</span>
+                </p>
+                <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  {t('landing.partner')}
+                </p>
+              </div>
+            </div>
+            <a
+              href="mailto:hello@civicpulse.app?subject=Partnership"
+              className="inline-flex h-11 items-center gap-2 rounded-full border bg-background px-5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              {t('landing.partners.cta')}
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </motion.div>
+
+          <div className="mt-8">
+            <p className="text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              {t('landing.partners.more')}
+            </p>
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: '-60px' }}
+              className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+            >
+              {morePartners.map((partner) => (
+                <motion.div
+                  key={partner.name}
+                  variants={fadeUp}
+                  transition={{ duration: 0.45, ease: easeOut }}
+                  className="flex items-center gap-2.5 rounded-2xl border bg-background px-3 py-3"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                    <partner.icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 truncate text-[10px] font-semibold leading-tight text-foreground">
+                    {partner.name}
+                  </span>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            <p className="mt-5 text-center text-[11px] text-muted-foreground">
+              {t('landing.partners.note')}{' '}
+              <a
+                href="mailto:hello@civicpulse.app?subject=Partnership"
+                className="font-semibold text-primary hover:underline"
+              >
+                {t('landing.partners.cta')} →
+              </a>
+            </p>
           </div>
         </div>
       </section>
 
+      {/* Donate */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.5, ease: easeOut }}
+          className="relative overflow-hidden rounded-[2rem] border bg-card px-6 py-8 sm:px-10 sm:py-10"
+        >
+          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-rose-500/10 blur-3xl" />
+          <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-rose-600">
+                <Heart className="h-3 w-3" />
+                {t('donate')}
+              </span>
+              <h2 className="mt-3 font-heading text-xl font-bold tracking-[-0.01em] text-foreground sm:text-2xl">
+                {t('landing.donate.title')}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {t('landing.donate.body')}
+              </p>
+            </div>
+            <Button
+              onClick={() => setDonateOpen(true)}
+              size="lg"
+              className="h-12 shrink-0 gap-2 rounded-2xl bg-foreground px-6 text-sm font-semibold text-background hover:bg-foreground/90"
+            >
+              <Heart className="h-4 w-4" />
+              {t('landing.donate.cta')}
+            </Button>
+          </div>
+        </motion.div>
+      </section>
+
       {/* FAQ */}
       <section id="faq" className="border-t bg-muted/30">
-        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
           <h2
             className="text-center font-heading font-bold tracking-[-0.02em] text-foreground"
             style={{ fontSize: 'clamp(1.7rem, 4vw, 2.4rem)' }}
@@ -350,7 +666,7 @@ const Landing = () => {
           </h2>
           <div className="mt-8 space-y-2">
             {faqs.map((faq, index) => (
-              <div key={faq.q} className="overflow-hidden rounded-2xl border bg-background">
+              <div key={`${faq.q}-${index}`} className="overflow-hidden rounded-2xl border bg-background">
                 <button
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
                   className="flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-4 text-left"
@@ -384,11 +700,21 @@ const Landing = () => {
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#07111f] px-6 py-14 text-center text-white sm:px-12">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.55, ease: easeOut }}
+          className="relative overflow-hidden rounded-[2rem] bg-[#07111f] px-6 py-14 text-center text-white sm:px-12"
+        >
           <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-amber-400/15 blur-3xl" />
+          <span className="relative inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">
+            <CheckCircle2 className="h-3 w-3" />
+            {t('landing.trust')}
+          </span>
           <h2
-            className="relative mx-auto max-w-2xl font-heading font-bold tracking-[-0.02em]"
+            className="relative mx-auto mt-4 max-w-2xl font-heading font-bold tracking-[-0.02em]"
             style={{ fontSize: 'clamp(1.8rem, 4vw, 2.8rem)' }}
           >
             {t('landing.final.title')}
@@ -396,18 +722,29 @@ const Landing = () => {
           <p className="relative mx-auto mt-3 max-w-md text-sm text-white/60 sm:text-base">
             {t('landing.final.subtitle')}
           </p>
-          <Button
-            onClick={start}
-            size="lg"
-            className="relative mt-7 h-12 gap-2 rounded-2xl bg-white px-7 text-sm font-bold text-slate-900 hover:bg-white/90"
-          >
-            {t('landing.final.cta')}
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
+          <div className="relative mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button
+              onClick={start}
+              size="lg"
+              className="h-12 w-full gap-2 rounded-2xl bg-white px-7 text-sm font-bold text-slate-900 hover:bg-white/90 sm:w-auto"
+            >
+              {t('landing.final.cta')}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+            <button
+              onClick={() => setDonateOpen(true)}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 px-6 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 sm:w-auto"
+            >
+              <Share2 className="h-4 w-4" />
+              {t('landing.donate.cta')}
+            </button>
+          </div>
+        </motion.div>
       </section>
 
       <Footer />
+
+      <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
     </div>
   );
 };

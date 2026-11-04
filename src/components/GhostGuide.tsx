@@ -1,35 +1,31 @@
-import { useState, useEffect, useCallback, useRef, createContext, useContext } from 'react';
+import { useCallback, useEffect, useRef, useState, createContext, useContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Lightbulb } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 // ─── Tips Database ───
 interface Tip {
   id: string;
   route: string;
-  targetSelector?: string;
-  component?: string;
+  targetSelector: string;
 }
 
 const tipsDatabase: Tip[] = [
-  // Dashboard
-  { id: 'dash-map', route: '/dashboard', targetSelector: '[data-tip="map-toggle"]' },
+  { id: 'dash-map', route: '/dashboard', targetSelector: '[data-tip="filter-bar"]' },
   { id: 'dash-report', route: '/dashboard', targetSelector: '[data-tip="report-btn"]' },
-  { id: 'dash-vote', route: '/dashboard' },
-  { id: 'dash-missions', route: '/dashboard', targetSelector: '[data-tip="missions"]' },
-  { id: 'dash-level', route: '/dashboard' },
-  { id: 'dash-share', route: '/dashboard' },
-  // Landing
-  { id: 'land-explore', route: '/' },
-  { id: 'land-donate', route: '/' },
-  // Pricing
-  { id: 'price-pro', route: '/pricing' },
-  // Profile
-  { id: 'civic-badge', route: '/civic-level' },
-  // Auth
-  { id: 'auth-privacy', route: '/auth' },
+  { id: 'dash-sheet', route: '/dashboard', targetSelector: '[data-tip="map-toggle"]' },
+  { id: 'profile-location', route: '/profile', targetSelector: '[data-tip="location"]' },
+  { id: 'profile-reports', route: '/profile', targetSelector: '[data-tip="your-reports"]' },
+  { id: 'civic-badge', route: '/civic-level', targetSelector: '[data-tip="level-roadmap"]' },
+  { id: 'civic-share', route: '/civic-level', targetSelector: '[data-tip="share-card"]' },
 ];
+
+// Only the signed-in app gets tips. The marketing site stays quiet.
+const ALLOWED_ROUTES = new Set(['/dashboard', '/profile', '/civic-level']);
+
+const READ_KEY = 'civicpulse_dismissed_tips';
 
 // ─── Context ───
 interface GhostGuideContextType {
@@ -43,6 +39,7 @@ export const useGhostGuide = () => useContext(GhostGuideContext);
 
 export const GhostGuideProvider = ({ children }: { children: React.ReactNode }) => {
   const [tutorialMode, setTutorialMode] = useState(() => {
+    if (typeof window === 'undefined') return true;
     return localStorage.getItem('civicpulse_tutorial_mode') !== 'false';
   });
 
@@ -58,92 +55,167 @@ export const GhostGuideProvider = ({ children }: { children: React.ReactNode }) 
   );
 };
 
-// ─── Auto-Pulse Component ───
-const AUTO_PULSE_DURATION = 5000;
+const readSeen = (): string[] => {
+  try {
+    const raw = localStorage.getItem(READ_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+interface BubblePosition {
+  top: number;
+  left: number;
+  width: number;
+  placement: 'above' | 'below';
+  arrowLeft: number;
+}
+
+const AUTO_HIDE_MS = 9000;
+const BUBBLE_HEIGHT = 142;
 
 const GhostGuide = () => {
   const { tutorialMode } = useGhostGuide();
+  const { user } = useAuth();
   const { t } = useLanguage();
   const location = useLocation();
   const [currentTip, setCurrentTip] = useState<Tip | null>(null);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const [position, setPosition] = useState<BubblePosition | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tipRef = useRef<Tip | null>(null);
 
-  const getDismissed = (): string[] => JSON.parse(localStorage.getItem('civicpulse_dismissed_tips') || '[]');
+  const clearTimers = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (retryRef.current) clearTimeout(retryRef.current);
+    timerRef.current = null;
+    retryRef.current = null;
+  };
 
-  const showRandomTip = useCallback(() => {
-    if (!tutorialMode) return;
-    const dismissedIds = getDismissed();
-    const routeTips = tipsDatabase.filter(t => t.route === location.pathname && !dismissedIds.includes(t.id));
-    if (routeTips.length === 0) { setDismissed(true); return; }
-    const tip = routeTips[Math.floor(Math.random() * routeTips.length)];
+  const placeBubble = useCallback((tip: Tip) => {
+    const element = document.querySelector(tip.targetSelector);
+    if (!element) return false;
+
+    const rect = element.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    if (rect.width === 0 && rect.height === 0) return false;
+
+    const width = Math.min(340, viewportWidth - 24);
+    const gap = 14;
+    const spaceAbove = rect.top;
+    const placement: 'above' | 'below' = spaceAbove > BUBBLE_HEIGHT + gap ? 'above' : 'below';
+
+    const top =
+      placement === 'above'
+        ? Math.max(10, rect.top - BUBBLE_HEIGHT - gap)
+        : Math.min(viewportHeight - BUBBLE_HEIGHT - 10, rect.bottom + gap);
+
+    const left = Math.max(
+      12,
+      Math.min(rect.left + rect.width / 2 - width / 2, viewportWidth - width - 12)
+    );
+    const arrowLeft = Math.max(
+      18,
+      Math.min(rect.left + rect.width / 2 - left - 8, width - 34)
+    );
+
+    setPosition({ top, left, width, placement, arrowLeft });
+    return true;
+  }, []);
+
+  const showTip = useCallback(() => {
+    if (!tutorialMode || !user || !ALLOWED_ROUTES.has(location.pathname)) return;
+
+    const seen = readSeen();
+    const tip = tipsDatabase.find((item) => item.route === location.pathname && !seen.includes(item.id));
+    if (!tip) return;
+
+    tipRef.current = tip;
     setCurrentTip(tip);
 
-    if (tip.targetSelector) {
-      const el = document.querySelector(tip.targetSelector);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        const bubbleWidth = Math.min(384, window.innerWidth - 24);
-        const bubbleHeight = 150;
-        setPosition({
-          top: Math.max(12, Math.min(rect.bottom + 12, window.innerHeight - bubbleHeight - 16)),
-          left: Math.max(12, Math.min(rect.left, window.innerWidth - bubbleWidth - 12)),
-        });
-      } else setPosition(null);
-    } else setPosition(null);
+    let attempts = 0;
+    const attempt = () => {
+      const placed = placeBubble(tip);
+      if (placed) return;
+      attempts += 1;
+      if (attempts < 8 && tipRef.current?.id === tip.id) {
+        retryRef.current = setTimeout(attempt, 220);
+      } else {
+        setCurrentTip(null);
+      }
+    };
+    attempt();
 
     timerRef.current = setTimeout(() => {
       setCurrentTip(null);
       setPosition(null);
-    }, AUTO_PULSE_DURATION);
-  }, [tutorialMode, location.pathname]);
+      tipRef.current = null;
+    }, AUTO_HIDE_MS);
+  }, [tutorialMode, user, location.pathname, placeBubble]);
 
   useEffect(() => {
-    setDismissed(false);
+    clearTimers();
     setCurrentTip(null);
-    const delay = setTimeout(showRandomTip, 3000);
-    return () => { clearTimeout(delay); if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [location.pathname, showRandomTip]);
+    setPosition(null);
+    const delay = setTimeout(showTip, 1300);
+    return () => {
+      clearTimers();
+      clearTimeout(delay);
+    };
+  }, [showTip]);
 
-  const handleDismiss = () => {
+  // Keep the bubble glued to its target while the page moves.
+  useEffect(() => {
+    if (!currentTip) return;
+    const reposition = () => {
+      if (currentTip) placeBubble(currentTip);
+    };
+    window.addEventListener('scroll', reposition, true);
+    window.addEventListener('resize', reposition);
+    return () => {
+      window.removeEventListener('scroll', reposition, true);
+      window.removeEventListener('resize', reposition);
+    };
+  }, [currentTip, placeBubble]);
+
+  const dismiss = (forever: boolean) => {
     if (currentTip) {
-      const d = getDismissed();
-      d.push(currentTip.id);
-      localStorage.setItem('civicpulse_dismissed_tips', JSON.stringify(d));
+      const seen = readSeen();
+      if (forever && !seen.includes(currentTip.id)) {
+        localStorage.setItem(READ_KEY, JSON.stringify([...seen, currentTip.id]));
+      }
+      if (!forever) {
+        // Snooze rather than permanently hide if they simply close it.
+        const snoozed = JSON.parse(localStorage.getItem('civicpulse_snoozed_tips') || '{}');
+        snoozed[currentTip.id] = Date.now();
+        localStorage.setItem('civicpulse_snoozed_tips', JSON.stringify(snoozed));
+      }
     }
+    clearTimers();
     setCurrentTip(null);
-    if (timerRef.current) clearTimeout(timerRef.current);
+    setPosition(null);
+    tipRef.current = null;
   };
 
-  const handleDontShowAgain = () => {
-    handleDismiss();
-    localStorage.setItem('civicpulse_tutorial_mode', 'false');
-  };
-
-  if (!tutorialMode || dismissed) return null;
-
-  const isNarrow = typeof window !== 'undefined' && window.innerWidth < 640;
-  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 384;
-  const bubbleWidth = Math.min(384, viewportWidth - 24);
-  const centeredLeft = Math.max(12, (viewportWidth - bubbleWidth) / 2);
-  const style = position && !isNarrow
-    ? { position: 'fixed' as const, top: position.top, left: position.left }
-    : { position: 'fixed' as const, top: position ? Math.max(72, Math.min(position.top, 120)) : 80, left: centeredLeft };
+  if (!tutorialMode || !user || !ALLOWED_ROUTES.has(location.pathname)) return null;
 
   return (
     <AnimatePresence>
-      {currentTip && (
+      {currentTip && position && (
         <motion.div
-          initial={{ opacity: 0, y: -20, scale: 0.9 }}
+          initial={{ opacity: 0, y: position.placement === 'above' ? 8 : -8, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9, y: -20 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="z-[2000] w-[calc(100vw-24px)] max-w-sm"
-          style={style}
+          exit={{ opacity: 0, scale: 0.96 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+          className="fixed z-[2000]"
+          style={{ top: position.top, left: position.left, width: position.width }}
+          role="status"
         >
-          <div className="liquid-glass flex max-h-[60vh] items-start gap-3 overflow-y-auto rounded-3xl p-3.5 shadow-glass liquid-chrome-border">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-[hsl(var(--civic-gold))]/20">
+          <div className="liquid-glass liquid-chrome-border flex items-start gap-3 rounded-2xl p-3.5 shadow-glass">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--civic-gold))]/20">
               <Lightbulb className="h-4 w-4 text-[hsl(var(--civic-gold))]" />
             </div>
             <div className="min-w-0 flex-1">
@@ -151,19 +223,38 @@ const GhostGuide = () => {
                 {t(`tip.${currentTip.id}`)}
               </p>
               <div className="mt-2 flex items-center gap-3">
-                <button onClick={handleDontShowAgain} className="text-[9px] text-muted-foreground transition-colors hover:text-foreground">
+                <button
+                  onClick={() => dismiss(false)}
+                  className="text-[9px] text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('tip.dismiss')}
+                </button>
+                <button
+                  onClick={() => dismiss(true)}
+                  className="text-[9px] text-muted-foreground transition-colors hover:text-foreground"
+                >
                   {t('tip.dontShow')}
                 </button>
               </div>
             </div>
-            <button onClick={handleDismiss} className="shrink-0 text-muted-foreground hover:text-foreground" aria-label={t('tip.dismiss')}>
+            <button
+              onClick={() => dismiss(false)}
+              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+              aria-label={t('tip.dismiss')}
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
-          {/* Pointer arrow */}
-          {position && !isNarrow && (
-            <div className="absolute -top-2 left-8 h-4 w-4 rotate-45 liquid-glass" />
-          )}
+
+          {/* The arrow always points at the element the tip is explaining */}
+          <div
+            className={`absolute h-3.5 w-3.5 rotate-45 border bg-card ${
+              position.placement === 'above'
+                ? '-bottom-[7px] border-b border-r'
+                : '-top-[7px] border-l border-t'
+            }`}
+            style={{ left: position.arrowLeft }}
+          />
         </motion.div>
       )}
     </AnimatePresence>

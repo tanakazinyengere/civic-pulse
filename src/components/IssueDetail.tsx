@@ -7,7 +7,11 @@ import { type Issue, statusColors } from '@/lib/mockData';
 import CategoryIcon from '@/components/CategoryIcon';
 import VoteButtons from '@/components/VoteButtons';
 import ReportComments from '@/components/ReportComments';
+import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { awardXp } from '@/lib/xp';
+import { recordEngagement } from '@/lib/recommendations';
+import { toast } from 'sonner';
 
 interface IssueDetailProps {
   issue: Issue;
@@ -21,6 +25,7 @@ const hasValidCoordinates = (issue: Issue) =>
 
 const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
   const { t } = useLanguage();
+  const { user, profile, isDemo, updateDemoProfile } = useAuth();
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState(issue.comments);
   const commentsRef = useRef<HTMLDivElement>(null);
@@ -44,6 +49,19 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
       },
     ]);
     setComment('');
+    if (user) {
+      const award = awardXp(user.id, 'comment', { textLength: comment.trim().length });
+      if (isDemo) {
+        updateDemoProfile({ points: (Number(profile?.points) || 0) + award.points });
+      }
+      recordEngagement({
+        userId: user.id,
+        type: 'comment',
+        category: issue.category,
+        issueId: issue.id,
+      });
+      toast.success(`+${award.points} XP`, { duration: 1200 });
+    }
   };
 
   const scrollToComments = () => {

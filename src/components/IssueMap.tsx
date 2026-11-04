@@ -1,19 +1,29 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Layers, X } from 'lucide-react';
 import { type Issue, statusColors } from '@/lib/mockData';
 import { useLanguage } from '@/contexts/LanguageContext';
 
-const createMarkerIcon = (color: string) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="40" viewBox="0 0 28 40">
-    <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.268 21.732 0 14 0z" fill="${color}" stroke="white" stroke-width="2"/>
+export type MapViewStyle = 'streets' | 'satellite' | '3d';
+
+const TILE_SOURCES: Record<'streets' | 'satellite', string> = {
+  streets: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  satellite:
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+};
+
+const createMarkerIcon = (color: string, satellite = false) => {
+  const ring = satellite ? '#ffffff' : 'white';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 28 40">
+    <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.268 21.732 0 14 0z" fill="${color}" stroke="${ring}" stroke-width="2"/>
     <circle cx="14" cy="14" r="6" fill="white"/>
   </svg>`;
   return L.divIcon({
     html: svg,
-    iconSize: [28, 40],
-    iconAnchor: [14, 40],
-    popupAnchor: [0, -40],
+    iconSize: [30, 42],
+    iconAnchor: [15, 42],
+    popupAnchor: [0, -42],
     className: 'custom-marker',
   });
 };
@@ -38,13 +48,27 @@ interface IssueMapProps {
   onIssueClick: (id: string) => void;
   center?: [number, number];
   zoom?: number;
+  viewStyle?: MapViewStyle;
+  interactive?: boolean;
+  showLegend?: boolean;
 }
 
-const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }: IssueMapProps) => {
+const IssueMap = ({
+  issues,
+  onIssueClick,
+  center = [-17.83, 31.05],
+  zoom = 12,
+  viewStyle = 'streets',
+  interactive = true,
+  showLegend = true,
+}: IssueMapProps) => {
   const { t } = useLanguage();
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
+  const tileRef = useRef<L.TileLayer | null>(null);
+  const [legendOpen, setLegendOpen] = useState(false);
+  const isSatellite = viewStyle === 'satellite' || viewStyle === '3d';
 
   // Initialize map
   useEffect(() => {
@@ -53,22 +77,43 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
     const map = L.map(containerRef.current, {
       center: center as L.LatLngExpression,
       zoom,
-      zoomControl: true,
+      zoomControl: false,
       attributionControl: false,
+      dragging: interactive,
+      scrollWheelZoom: interactive,
+      doubleClickZoom: interactive,
+      touchZoom: interactive,
+      boxZoom: false,
+      keyboard: false,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    tileRef.current = L.tileLayer(TILE_SOURCES.streets, {
       maxZoom: 19,
+      crossOrigin: true,
     }).addTo(map);
 
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    if (containerRef.current) ro.observe(containerRef.current);
+
     return () => {
+      ro.disconnect();
       map.remove();
       mapRef.current = null;
+      tileRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Swap tile providers when the view style changes
+  useEffect(() => {
+    if (!mapRef.current || !tileRef.current) return;
+    const source = isSatellite ? TILE_SOURCES.satellite : TILE_SOURCES.streets;
+    tileRef.current.setUrl(source);
+    mapRef.current.invalidateSize({ animate: false });
+  }, [isSatellite, viewStyle]);
 
   // Update center/zoom when props change
   useEffect(() => {
@@ -90,7 +135,7 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
         const categoryLabel = t(`category.${issue.category}`);
 
         const mk = L.marker([issue.lat, issue.lng], {
-          icon: createMarkerIcon(statusColors[issue.status]),
+          icon: createMarkerIcon(statusColors[issue.status], isSatellite),
           title: issue.title,
         });
 
@@ -116,14 +161,14 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
       if (validIssues.length > 0) {
         const bounds = L.latLngBounds(validIssues.map((issue) => L.latLng(issue.lat, issue.lng)));
         if (bounds.isValid()) {
-          mapRef.current!.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+          mapRef.current!.fitBounds(bounds, { padding: [46, 46], maxZoom: 14 });
         }
       }
     };
 
     const timer = setTimeout(addMarkers, 100);
     return () => clearTimeout(timer);
-  }, [issues, t]);
+  }, [issues, t, isSatellite]);
 
   // Wire up popup buttons via the map container (avoids global window handlers)
   useEffect(() => {
@@ -141,29 +186,70 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
   }, [onIssueClick]);
 
   return (
-    <div className="w-full h-full rounded-xl overflow-hidden border shadow-sm relative">
-      <div ref={containerRef} className="w-full h-full" />
+    <div className="relative isolate z-0 h-full w-full overflow-hidden bg-muted">
+      <div
+        className="h-full w-full transition-transform duration-500 ease-out"
+        style={
+          viewStyle === '3d'
+            ? {
+                transform: 'perspective(1100px) rotateX(34deg) scale(1.38) translateY(4%)',
+                transformOrigin: '50% 70%',
+              }
+            : undefined
+        }
+      >
+        <div ref={containerRef} className="h-full w-full" />
+      </div>
+
+      {/* Soft horizon for the 3D view */}
+      {viewStyle === '3d' && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-sky-200/50 to-transparent" />
+      )}
 
       {/* Legend */}
-      <div className="absolute bottom-4 left-4 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg border p-3 shadow-lg">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('map.status')}</p>
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-destructive" />
-            <span className="text-xs text-card-foreground">{t('status.open')} ({issues.filter(i => i.status === 'open').length})</span>
+      {showLegend && (
+      <div className="pointer-events-auto absolute bottom-4 left-4 z-[1000]">
+        {legendOpen ? (
+          <div className="w-40 rounded-2xl border bg-card/95 p-3 shadow-xl backdrop-blur">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('map.status')}
+              </p>
+              <button
+                onClick={() => setLegendOpen(false)}
+                aria-label={t('common.close')}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+            <div className="space-y-1.5">
+              <LegendRow color={statusColors.open} label={t('status.open')} count={issues.filter((i) => i.status === 'open').length} />
+              <LegendRow color={statusColors['in-progress']} label={t('status.inProgress')} count={issues.filter((i) => i.status === 'in-progress').length} />
+              <LegendRow color={statusColors.resolved} label={t('status.resolved')} count={issues.filter((i) => i.status === 'resolved').length} />
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-warning" />
-            <span className="text-xs text-card-foreground">{t('status.inProgress')} ({issues.filter(i => i.status === 'in-progress').length})</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-success" />
-            <span className="text-xs text-card-foreground">{t('status.resolved')} ({issues.filter(i => i.status === 'resolved').length})</span>
-          </div>
-        </div>
+        ) : (
+          <button
+            onClick={() => setLegendOpen(true)}
+            className="flex h-10 items-center gap-2 rounded-full border bg-card/95 px-3 text-[11px] font-semibold text-foreground shadow-lg backdrop-blur transition-colors hover:bg-card"
+          >
+            <Layers className="h-4 w-4 text-muted-foreground" />
+            {t('map.status')}
+          </button>
+        )}
       </div>
+      )}
     </div>
   );
 };
+
+const LegendRow = ({ color, label, count }: { color: string; label: string; count: number }) => (
+  <div className="flex items-center gap-2">
+    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
+    <span className="min-w-0 flex-1 truncate text-[11px] text-card-foreground">{label}</span>
+    <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{count}</span>
+  </div>
+);
 
 export default IssueMap;

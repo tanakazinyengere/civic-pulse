@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { getLocalReportsByUser } from '@/lib/localReports';
+import { getXpForUser } from '@/lib/xp';
 import CivicLevel, { getLevelForPoints, levelData } from '@/components/CivicLevel';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -22,7 +23,7 @@ const CivicDashboard = () => {
   const navigate = useNavigate();
   const { user, profile, isDemo } = useAuth();
   const { t } = useLanguage();
-  const points = Number(profile?.points) || 0;
+  const points = Math.max(Number(profile?.points) || 0, getXpForUser(user?.id));
   const level = getLevelForPoints(points).level;
   const [linkedInOpen, setLinkedInOpen] = useState(false);
   const [reportCount, setReportCount] = useState(0);
@@ -79,7 +80,11 @@ const CivicDashboard = () => {
         </Card>
 
         {/* LinkedIn Share */}
-        <Button onClick={() => setLinkedInOpen(true)} className="w-full gap-2 bg-[#0077B5] hover:bg-[#006097] text-white">
+        <Button
+          data-tip="share-card"
+          onClick={() => setLinkedInOpen(true)}
+          className="w-full gap-2 bg-[#0077B5] text-white hover:bg-[#006097]"
+        >
           <Linkedin className="w-4 h-4" /> {t('civic.share')}
         </Button>
 
@@ -95,7 +100,7 @@ const CivicDashboard = () => {
           ))}
         </div>
 
-        <Card>
+        <Card data-tip="level-roadmap">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">{t('civic.roadmap')}</CardTitle>
           </CardHeader>

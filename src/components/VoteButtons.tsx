@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { ArrowBigDown, ArrowBigUp, MessageCircle, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
+import { awardXp } from '@/lib/xp';
+import { recordEngagement } from '@/lib/recommendations';
 
 type Vote = 'up' | 'down' | null;
 
@@ -36,11 +39,17 @@ const VoteButtons = ({
   onVote,
   onCommentClick,
 }: VoteButtonsProps) => {
+  const { user, profile, isDemo, updateDemoProfile } = useAuth();
   const [voted, setVoted] = useState<Vote>(() => readStoredVote(issueId));
   const [shared, setShared] = useState(false);
 
   const upvotes = initialUpvotes + (voted === 'up' ? 1 : 0);
   const downvotes = initialDownvotes + (voted === 'down' ? 1 : 0);
+
+  const giveXp = (points: number) => {
+    if (!isDemo) return;
+    updateDemoProfile({ points: (Number(profile?.points) || 0) + points });
+  };
 
   const handleVote = (type: 'up' | 'down') => {
     const next: Vote = voted === type ? null : type;
@@ -55,6 +64,13 @@ const VoteButtons = ({
     const newCount =
       next === 'up' ? initialUpvotes + 1 : next === 'down' ? initialDownvotes + 1 : type === 'up' ? initialUpvotes : initialDownvotes;
     onVote?.(type, newCount);
+
+    if (next && user) {
+      const award = awardXp(user.id, next === 'up' ? 'upvote' : 'downvote');
+      giveXp(award.points);
+      recordEngagement({ userId: user.id, type: next === 'up' ? 'upvote' : 'downvote', issueId });
+      toast.success(`+${award.points} XP`, { duration: 1200 });
+    }
   };
 
   const handleShare = async () => {
@@ -67,6 +83,13 @@ const VoteButtons = ({
       } else {
         await navigator.clipboard.writeText(url);
         toast.success('Report link copied');
+      }
+
+      if (!shared && user) {
+        const award = awardXp(user.id, 'share');
+        giveXp(award.points);
+        recordEngagement({ userId: user.id, type: 'share', issueId });
+        toast.success(`+${award.points} XP`, { duration: 1200 });
       }
       setShared(true);
     } catch (error) {
@@ -81,7 +104,7 @@ const VoteButtons = ({
   const iconSize = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2" data-tip="vote-actions">
       {/* Upvote */}
       <button
         onClick={(e) => { e.stopPropagation(); handleVote('up'); }}

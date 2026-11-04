@@ -1,5 +1,17 @@
-import { useState, useRef } from 'react';
-import { X, Camera, MapPin, Loader2, ImagePlus, LogIn, Navigation, ClipboardList, Zap } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  X,
+  Camera,
+  MapPin,
+  Loader2,
+  Images,
+  LogIn,
+  Navigation,
+  ClipboardList,
+  Zap,
+  Crosshair,
+  CheckCircle2,
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +24,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { getStoredLocation } from '@/lib/userLocation';
+import { formatCityCountry, getStoredLocation } from '@/lib/userLocation';
 import { addLocalReport, blobToDataUrl } from '@/lib/localReports';
 import {
   compressImage,
@@ -20,6 +32,8 @@ import {
   getDevicePosition,
   readExifGps,
 } from '@/lib/photoMeta';
+import { awardXp } from '@/lib/xp';
+import { recordEngagement } from '@/lib/recommendations';
 
 interface ReportFormProps {
   open: boolean;
@@ -30,6 +44,7 @@ interface ReportFormProps {
 const categories: IssueCategory[] = ['sewage', 'pothole', 'streetlight', 'water', 'waste', 'other'];
 const MAX_PHOTOS = 4;
 const MAX_DEMO_PHOTOS = 2;
+const FIRST_REPORT_KEY = 'civicpulse_first_report_at';
 
 interface PhotoWithGeo {
   id: string;
@@ -38,7 +53,14 @@ interface PhotoWithGeo {
   lat: number | null;
   lng: number | null;
   timestamp: string;
-  source: 'exif' | 'device' | 'report' | 'city';
+  source: 'exif' | 'device' | 'city';
+}
+
+interface ReportLocation {
+  lat: number;
+  lng: number;
+  label: string;
+  source: 'device' | 'city';
 }
 
 const readFileAsDataUrl = (file: File) =>
@@ -57,15 +79,64 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<IssueCategory>('sewage');
-  const [location, setLocation] = useState('');
-  const [geoLat, setGeoLat] = useState<number | null>(null);
-  const [geoLng, setGeoLng] = useState<number | null>(null);
+  const [reportLocation, setReportLocation] = useState<ReportLocation | null>(null);
   const [photos, setPhotos] = useState<PhotoWithGeo[]>([]);
-  const [gettingLocation, setGettingLocation] = useState(false);
+  const [detectingLocation, setDetectingLocation] = useState(false);
   const [processingPhotos, setProcessingPhotos] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
+  const detectingRef = useRef(false);
+
+  const detectReportLocation = useCallback(async () => {
+    if (detectingRef.current) return;
+    detectingRef.current = true;
+    setDetectingLocation(true);
+
+    const device = await getDevicePosition();
+    const stored = getStoredLocation();
+    const coords = device ?? (stored ? { lat: stored.lat, lng: stored.lng } : null);
+
+    if (!coords) {
+      toast.info(t('report.locationUnavailable'));
+      setDetectingLocation(false);
+      detectingRef.current = false;
+      return;
+    }
+
+    const fallbackLabel = stored
+      ? formatCityCountry(stored)
+      : `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
+
+    let label = fallbackLabel;
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${coords.lat}&lon=${coords.lng}&format=json&addressdetails=1`,
+        { headers: { Accept: 'application/json' } }
+      );
+      if (response.ok) {
+        const data = await response.json();
+        label = data.display_name || fallbackLabel;
+      }
+    } catch {
+      // Fall back to the city label; the coordinates still pin the report.
+    }
+
+    setReportLocation({
+      lat: coords.lat,
+      lng: coords.lng,
+      label,
+      source: device ? 'device' : 'city',
+    });
+    setDetectingLocation(false);
+    detectingRef.current = false;
+  }, [t]);
+
+  useEffect(() => {
+    if (!open) return;
+    detectReportLocation();
+  }, [open, detectReportLocation]);
 
   if (open && !user) {
     return (
@@ -122,22 +193,19 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     if (files.length === 0) return;
 
     setProcessingPhotos(true);
+    let discovered: { lat: number; lng: number } | null = null;
 
     for (const file of files) {
       try {
         const dataUrl = await readFileAsDataUrl(file);
 
+        // Photo GPS wins, then the location we already detected for the report.
         let coords = await readExifGps(file);
         let source: PhotoWithGeo['source'] = 'exif';
 
-        if (!coords) {
-          coords = await getDevicePosition();
-          source = 'device';
-        }
-
-        if (!coords && geoLat !== null && geoLng !== null) {
-          coords = { lat: geoLat, lng: geoLng };
-          source = 'report';
+        if (!coords && reportLocation) {
+          coords = { lat: reportLocation.lat, lng: reportLocation.lng };
+          source = reportLocation.source;
         }
 
         if (!coords) {
@@ -147,6 +215,8 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
             source = 'city';
           }
         }
+
+        if (coords && !discovered) discovered = coords;
 
         setPhotos((prev) => [
           ...prev,
@@ -164,11 +234,11 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
         if (coords) {
           toast.success(
             source === 'exif'
-              ? 'Photo geotagged from its EXIF location'
-              : 'Photo geotagged with your current location'
+              ? 'Photo location read from its GPS data'
+              : 'Photo pinned with your detected location'
           );
         } else {
-          toast.info('Photo added without a geotag — location is unavailable');
+          toast.info(t('report.locationUnavailable'));
         }
       } catch (error) {
         console.error('Photo processing error:', error);
@@ -176,45 +246,23 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
       }
     }
 
+    // If the device had no fix yet, adopt the first photo's coordinates so the
+    // report itself is still pinned to a real place.
+    if (!reportLocation && discovered) {
+      setReportLocation({
+        lat: discovered.lat,
+        lng: discovered.lng,
+        label: t('report.locationReady'),
+        source: 'device',
+      });
+    }
+
     setProcessingPhotos(false);
   };
 
-  const handleGetLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser');
-      return;
-    }
-    setGettingLocation(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        setGeoLat(lat);
-        setGeoLng(lng);
-        try {
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`,
-            { headers: { Accept: 'application/json' } }
-          );
-          const data = await response.json();
-          setLocation(data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
-        } catch {
-          setLocation(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
-        }
-        setGettingLocation(false);
-        toast.success('Location added to your report');
-      },
-      () => {
-        toast.error('Unable to get your location');
-        setGettingLocation(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  };
-
   const uploadPhotos = async (
-    fallbackLat: number | null,
-    fallbackLng: number | null
+    fallbackLat: number,
+    fallbackLng: number
   ): Promise<{ uploaded: GeoPhoto[]; failed: number }> => {
     if (!user || photos.length === 0) return { uploaded: [], failed: 0 };
 
@@ -236,8 +284,8 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
         const { data } = supabase.storage.from('avatars').getPublicUrl(path);
         uploaded.push({
           url: data.publicUrl,
-          lat: photo.lat ?? fallbackLat ?? 0,
-          lng: photo.lng ?? fallbackLng ?? 0,
+          lat: photo.lat ?? fallbackLat,
+          lng: photo.lng ?? fallbackLng,
           timestamp: photo.timestamp,
         });
       } catch (error) {
@@ -253,9 +301,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     setTitle('');
     setDescription('');
     setCategory('sewage');
-    setLocation('');
-    setGeoLat(null);
-    setGeoLng(null);
+    setReportLocation(null);
     setPhotos([]);
   };
 
@@ -266,15 +312,31 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
       toast.error(t('report.required'));
       return;
     }
+    if (photos.length === 0) {
+      toast.error(t('report.photoRequired'));
+      return;
+    }
     if (!user) return;
+
+    const firstGeo = photos.find((photo) => photo.lat !== null && photo.lng !== null);
+    const stored = getStoredLocation();
+    const lat = firstGeo?.lat ?? reportLocation?.lat ?? stored?.lat ?? null;
+    const lng = firstGeo?.lng ?? reportLocation?.lng ?? stored?.lng ?? null;
+
+    if (lat === null || lng === null) {
+      toast.error(t('report.locationUnavailable'));
+      return;
+    }
+
+    const locationLabel =
+      reportLocation?.label ||
+      (stored ? formatCityCountry(stored) : `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
 
     submittingRef.current = true;
     setSubmitting(true);
-    const userLocation = getStoredLocation();
 
-    // Use GPS coordinates from the report, or fall back to the city center.
-    const lat = geoLat ?? (userLocation ? userLocation.lat + (Math.random() - 0.5) * 0.008 : null);
-    const lng = geoLng ?? (userLocation ? userLocation.lng + (Math.random() - 0.5) * 0.008 : null);
+    const author =
+      profile?.display_name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'Resident';
 
     if (isDemo) {
       try {
@@ -284,8 +346,8 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
           const dataUrl = await blobToDataUrl(blob);
           storedPhotos.push({
             url: dataUrl,
-            lat: photo.lat ?? lat ?? 0,
-            lng: photo.lng ?? lng ?? 0,
+            lat: photo.lat ?? lat,
+            lng: photo.lng ?? lng,
             timestamp: photo.timestamp,
           });
         }
@@ -295,24 +357,35 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
           description: description.trim(),
           category,
           photos: storedPhotos,
-          location: location.trim() || (userLocation ? `${userLocation.city}, ${userLocation.country}` : 'Your area'),
-          lat: lat ?? userLocation?.lat ?? 0,
-          lng: lng ?? userLocation?.lng ?? 0,
-          author: profile?.display_name || user.user_metadata?.display_name || 'Civic Hero',
-          authorAvatar: (profile?.display_name || user.user_metadata?.display_name || 'Civic Hero')
+          location: locationLabel,
+          lat,
+          lng,
+          author,
+          authorAvatar: author
             .split(/\s+/)
             .filter(Boolean)
             .slice(0, 2)
-            .map((part: string) => part[0]?.toUpperCase())
+            .map((part) => part[0]?.toUpperCase())
             .join(''),
-          city: userLocation?.city || profile?.city || '',
-          country: userLocation?.country || profile?.country || '',
+          city: stored?.city || profile?.city || '',
+          country: stored?.country || profile?.country || '',
           userId: user.id,
         });
 
-        updateDemoProfile({ points: (Number(profile?.points) || 0) + 50 });
+        const xpAward = awardXp(user.id, 'report', {
+          textLength: title.trim().length + description.trim().length,
+          photoCount: photos.length,
+        });
+        try {
+          localStorage.setItem(FIRST_REPORT_KEY, new Date().toISOString());
+        } catch {
+          // ignore storage failures
+        }
+        recordEngagement({ userId: user.id, type: 'report', category });
 
-        toast.success(t('report.savedLocally'));
+        updateDemoProfile({ points: (Number(profile?.points) || 0) + xpAward.points });
+
+        toast.success(`${t('report.savedLocally')} ${t('report.xpEarned', { points: String(xpAward.points) })}`);
         resetForm();
         onReportCreated?.();
         onClose();
@@ -335,11 +408,11 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
         title: title.trim(),
         description: storedDescription,
         category,
-        location: location.trim() || null,
+        location: locationLabel,
         lat,
         lng,
-        city: userLocation?.city || null,
-        country: userLocation?.country || null,
+        city: stored?.city || null,
+        country: stored?.country || null,
       });
 
       if (error) {
@@ -348,12 +421,23 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
         return;
       }
 
+      const xpAward = awardXp(user.id, 'report', {
+        textLength: title.trim().length + description.trim().length,
+        photoCount: photos.length,
+      });
+      try {
+        localStorage.setItem(FIRST_REPORT_KEY, new Date().toISOString());
+      } catch {
+        // ignore storage failures
+      }
+      recordEngagement({ userId: user.id, type: 'report', category });
+
       if (photos.length > 0 && uploaded.length === 0) {
         toast.warning('Report submitted, but the photos could not be uploaded.');
       } else if (failed > 0) {
         toast.warning(`Report submitted. ${failed} photo${failed === 1 ? '' : 's'} could not be uploaded.`);
       } else {
-        toast.success(t('report.success'));
+        toast.success(`${t('report.success')} ${t('report.xpEarned', { points: String(xpAward.points) })}`);
       }
 
       resetForm();
@@ -368,10 +452,9 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     }
   };
 
-  const locationSourceLabel: Record<PhotoWithGeo['source'], string> = {
+  const sourceLabel: Record<PhotoWithGeo['source'], string> = {
     exif: 'EXIF',
     device: 'GPS',
-    report: 'Report pin',
     city: 'City',
   };
 
@@ -456,43 +539,55 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                 />
               </div>
 
-              {/* Location */}
+              {/* Detected location: automatic, not typed */}
               <div className="space-y-2">
                 <label className="flex items-center gap-1.5 text-sm font-medium text-card-foreground">
-                  <MapPin className="h-4 w-4" /> {t('report.location')}
+                  <Crosshair className="h-4 w-4" /> {t('report.autoLocation')}
                 </label>
-                <div className="flex gap-2">
-                  <Input
-                    value={location}
-                    onChange={(event) => setLocation(event.target.value)}
-                    placeholder={t('report.locationPlaceholder')}
-                    className="min-w-0 bg-secondary/50"
-                    maxLength={500}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleGetLocation}
-                    disabled={gettingLocation}
-                    className="shrink-0 gap-1.5 px-3"
-                    aria-label={t('report.useLocation')}
-                  >
-                    {gettingLocation ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Navigation className="h-4 w-4" />
-                    )}
-                    <span className="hidden text-xs sm:inline">{t('report.useLocation')}</span>
-                  </Button>
+                <div className="rounded-2xl border bg-secondary/40 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-1.5 text-xs font-semibold text-card-foreground">
+                        {detectingLocation ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                        ) : (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                        )}
+                        <span className="truncate">
+                          {detectingLocation
+                            ? t('report.detecting')
+                            : reportLocation?.label || t('profile.locating')}
+                        </span>
+                      </p>
+                      {reportLocation && !detectingLocation && (
+                        <p className="mt-1 text-[10px] text-muted-foreground">
+                          {reportLocation.lat.toFixed(4)}, {reportLocation.lng.toFixed(4)} ·{' '}
+                          {t('report.locationReady')}
+                        </p>
+                      )}
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={detectReportLocation}
+                      disabled={detectingLocation}
+                      className="h-8 shrink-0 gap-1 rounded-full px-2.5 text-[10px]"
+                    >
+                      <Navigation className="h-3 w-3" />
+                      {t('profile.refreshLocation')}
+                    </Button>
+                  </div>
                 </div>
+                <p className="text-[10px] text-muted-foreground">{t('report.geotagNote')}</p>
               </div>
 
-              {/* Geotagged Photos */}
+              {/* Geotagged photos */}
               <div className="space-y-2">
                 <label className="flex items-center gap-2 text-sm font-medium text-card-foreground">
-                  <Camera className="h-4 w-4" /> {t('report.photos')}
+                  <Camera className="h-4 w-4" /> {t('report.photos')} *
                 </label>
                 <p className="text-xs text-muted-foreground">{t('report.photosHint')}</p>
+
                 <div className="flex flex-wrap gap-3">
                   {photos.map((photo) => (
                     <div key={photo.id} className="group relative h-20 w-20 overflow-hidden rounded-lg border">
@@ -500,7 +595,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                       {photo.lat !== null && photo.lng !== null && (
                         <div className="absolute bottom-0 left-0 right-0 flex items-center gap-0.5 bg-foreground/60 px-1 py-0.5 text-[8px] text-background">
                           <MapPin className="h-2 w-2" />
-                          {locationSourceLabel[photo.source]}
+                          {sourceLabel[photo.source]}
                         </div>
                       )}
                       <button
@@ -513,29 +608,56 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                       </button>
                     </div>
                   ))}
-                  {photos.length < maxPhotos && (
+                </div>
+
+                {photos.length < maxPhotos && (
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => fileInputRef.current?.click()}
+                      onClick={() => cameraInputRef.current?.click()}
                       disabled={processingPhotos}
-                      className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                      className="flex h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
                     >
-                      {processingPhotos ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
-                      <span className="text-[10px] font-medium">
-                        {processingPhotos ? t('report.adding') : t('report.addPhoto')}
-                      </span>
+                      {processingPhotos ? (
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                      ) : (
+                        <Camera className="h-5 w-5" />
+                      )}
+                      <span className="text-[10px] font-medium">{t('report.takePhoto')}</span>
                     </button>
-                  )}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => galleryInputRef.current?.click()}
+                      disabled={processingPhotos}
+                      className="flex h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                    >
+                      {processingPhotos ? (
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                      ) : (
+                        <Images className="h-5 w-5" />
+                      )}
+                      <span className="text-[10px] font-medium">{t('report.choosePhotos')}</span>
+                    </button>
+                  </div>
+                )}
+
                 <input
-                  ref={fileInputRef}
+                  ref={cameraInputRef}
                   type="file"
                   accept="image/*"
-                  multiple
                   capture="environment"
                   className="hidden"
                   onChange={handleImageUpload}
                 />
+                <input
+                  ref={galleryInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handleImageUpload}
+                />
+
                 {photos.length > 0 && (
                   <p className="text-[10px] text-muted-foreground">
                     {t('report.photoCount', { count: String(photos.length), max: String(maxPhotos) })} ·{' '}
@@ -550,7 +672,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                 type="submit"
                 className="w-full gap-2 rounded-xl bg-foreground text-background hover:bg-foreground/90"
                 size="lg"
-                disabled={submitting || processingPhotos}
+                disabled={submitting || processingPhotos || detectingLocation}
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardList className="h-4 w-4" />}
                 {submitting ? t('report.submitting') : t('report.submit')}
