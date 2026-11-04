@@ -8,7 +8,6 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
-  DEFAULT_LOCATION,
   getStoredLocation,
   storeLocation,
   type UserLocation,
@@ -47,12 +46,13 @@ const Auth = () => {
     try {
       const profile = signInDemo({
         email: email || `${provider ?? 'civic'}.hero@civicpulse.demo`,
-        displayName: displayName || (provider === 'google' ? 'Google Hero' : provider === 'apple' ? 'Apple Hero' : 'Civic Hero'),
+        displayName: displayName || (provider === 'google' ? 'Google User' : provider === 'apple' ? 'Apple User' : 'Resident'),
         userType,
       });
 
-      persistLocation(saved ?? DEFAULT_LOCATION);
-      sessionStorage.setItem('civicpulse_just_logged_in', 'true');
+      // Only keep a location the user already confirmed. A first-time visitor
+      // is detected on the dashboard instead of being dropped into Harare.
+      if (saved) persistLocation(saved);
 
       // The dashboard detects the device location and asks the advocate to
       // confirm any move, so nothing is overwritten silently here.
