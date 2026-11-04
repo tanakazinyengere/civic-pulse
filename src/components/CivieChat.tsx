@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MessageCircle, Send, X, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,14 @@ const CivieChat = () => {
     { id: 'welcome', role: 'assistant', content: t('civie.welcome') },
   ]);
   const [input, setInput] = useState('');
+
+  useEffect(() => {
+    setMessages((current) =>
+      current.length === 1 && current[0].id === 'welcome'
+        ? [{ ...current[0], content: t('civie.welcome') }]
+        : current
+    );
+  }, [t]);
 
   const sendMessage = (text: string, response?: string) => {
     if (!text.trim()) return;

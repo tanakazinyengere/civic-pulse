@@ -522,6 +522,18 @@ const detectByIp = async (): Promise<IpLocation | null> => {
             }
           : null,
     },
+    {
+      url: 'https://freeipapi.com/api/json',
+      map: (data: any) =>
+        data?.cityName
+          ? {
+              city: data.cityName,
+              country: data.countryName || '',
+              lat: Number(data.latitude),
+              lng: Number(data.longitude),
+            }
+          : null,
+    },
   ];
 
   for (const endpoint of endpoints) {
