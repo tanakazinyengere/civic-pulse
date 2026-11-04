@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { Heart } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -30,9 +29,6 @@ const Footer = () => {
               <span className="font-heading text-base font-bold tracking-tight text-foreground">{t('app.name')}</span>
             </button>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">{t('footer.tagline')}</p>
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Heart className="h-3 w-3 text-[hsl(var(--civic-crimson))]" /> {t('footer.made')}
-            </p>
 
             <div className="flex items-center gap-2 pt-1">
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">

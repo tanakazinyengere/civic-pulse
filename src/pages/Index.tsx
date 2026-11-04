@@ -5,10 +5,8 @@ import { Map, List, Plus, Search, Zap } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
-import StatsBar from '@/components/StatsBar';
 import CategoryFilter from '@/components/CategoryFilter';
 import IssueCard from '@/components/IssueCard';
-import Footer from '@/components/Footer';
 import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
@@ -43,26 +41,41 @@ const Index = () => {
   const [locationPromptOpen, setLocationPromptOpen] = useState(false);
 
   // A first-time visitor still gets a usable city instead of being bounced
-  // back to the landing page.
-  useEffect(() => {
-    if (!getStoredLocation()) storeLocation(DEFAULT_LOCATION);
-  }, []);
+  // back to the landing page. The default is only a placeholder until device
+  // or network location resolves — we do not persist it.
 
   useEffect(() => {
     let active = true;
     detectDeviceLocation({ timeout: 8000 }).then((detected) => {
       if (!active || !detected) return;
-      const current = getStoredLocation() ?? DEFAULT_LOCATION;
-      if (sameLocation(current, detected)) return;
+      const current = getStoredLocation();
       const declined = localStorage.getItem(DECLINED_LOCATION_KEY);
       if (declined === `${detected.city}|${detected.country}`) return;
+
+      // No saved city yet: treat the detection as the answer rather than
+      // dumping a Bulawayo visitor into Harare until they tap a prompt.
+      if (!current) {
+        const next: UserLocation = {
+          country: detected.country,
+          city: detected.city,
+          lat: detected.lat,
+          lng: detected.lng,
+          zoom: detected.zoom,
+        };
+        storeLocation(next);
+        setUserLocation(next);
+        updateDemoProfile({ city: next.city, country: next.country });
+        return;
+      }
+
+      if (sameLocation(current, detected)) return;
       setDetectedLocation(detected);
       setLocationPromptOpen(true);
     });
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.id, updateDemoProfile]);
 
   const applyDetectedLocation = () => {
     if (!detectedLocation) return;
@@ -183,8 +196,6 @@ const Index = () => {
             aria-label={t('search.placeholder')}
           />
         </div>
-
-        <StatsBar issues={allIssues} />
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex gap-1 rounded-2xl border bg-card p-1" data-tip="map-toggle">
@@ -327,7 +338,6 @@ const Index = () => {
         onStay={keepSavedLocation}
         onClose={() => setLocationPromptOpen(false)}
       />
-      <Footer />
     </div>
   );
 };

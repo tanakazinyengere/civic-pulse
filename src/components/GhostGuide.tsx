@@ -2,33 +2,33 @@ import { useState, useEffect, useCallback, useRef, createContext, useContext } f
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Lightbulb } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // ─── Tips Database ───
 interface Tip {
   id: string;
   route: string;
-  text: string;
   targetSelector?: string;
   component?: string;
 }
 
 const tipsDatabase: Tip[] = [
   // Dashboard
-  { id: 'dash-map', route: '/dashboard', text: 'Explore your city map — each pin is a community concern waiting for your voice!', targetSelector: '[data-tip="map-toggle"]' },
-  { id: 'dash-report', route: '/dashboard', text: 'Tap "Report" to flag a concern and rally your neighbors behind it.', targetSelector: '[data-tip="report-btn"]' },
-  { id: 'dash-vote', route: '/dashboard', text: 'Upvote concerns to push them higher on the priority list.' },
-  { id: 'dash-missions', route: '/dashboard', text: 'Check out Active Missions to team up with neighbors on city-wide goals!', targetSelector: '[data-tip="missions"]' },
-  { id: 'dash-level', route: '/dashboard', text: 'Every action earns points — level up from Newcomer to Civic Hero!' },
-  { id: 'dash-share', route: '/dashboard', text: 'Share your impact on LinkedIn with your Civic Leadership Card.' },
+  { id: 'dash-map', route: '/dashboard', targetSelector: '[data-tip="map-toggle"]' },
+  { id: 'dash-report', route: '/dashboard', targetSelector: '[data-tip="report-btn"]' },
+  { id: 'dash-vote', route: '/dashboard' },
+  { id: 'dash-missions', route: '/dashboard', targetSelector: '[data-tip="missions"]' },
+  { id: 'dash-level', route: '/dashboard' },
+  { id: 'dash-share', route: '/dashboard' },
   // Landing
-  { id: 'land-explore', route: '/', text: 'Choose your city to see what your neighbors are talking about!' },
-  { id: 'land-donate', route: '/', text: 'Support the mission — every donation fuels community change.' },
+  { id: 'land-explore', route: '/' },
+  { id: 'land-donate', route: '/' },
   // Pricing
-  { id: 'price-pro', route: '/pricing', text: 'Go Pro for unlimited reports and priority support!' },
+  { id: 'price-pro', route: '/pricing' },
   // Profile
-  { id: 'civic-badge', route: '/civic-level', text: 'Share your Civic Leadership Card on LinkedIn to inspire others!' },
+  { id: 'civic-badge', route: '/civic-level' },
   // Auth
-  { id: 'auth-privacy', route: '/auth', text: 'We value your privacy. Your data is encrypted and never sold.' },
+  { id: 'auth-privacy', route: '/auth' },
 ];
 
 // ─── Context ───
@@ -63,6 +63,7 @@ const AUTO_PULSE_DURATION = 5000;
 
 const GhostGuide = () => {
   const { tutorialMode } = useGhostGuide();
+  const { t } = useLanguage();
   const location = useLocation();
   const [currentTip, setCurrentTip] = useState<Tip | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -83,9 +84,10 @@ const GhostGuide = () => {
       const el = document.querySelector(tip.targetSelector);
       if (el) {
         const rect = el.getBoundingClientRect();
-        const bubbleWidth = Math.min(384, window.innerWidth * 0.9);
+        const bubbleWidth = Math.min(384, window.innerWidth - 24);
+        const bubbleHeight = 150;
         setPosition({
-          top: Math.min(rect.bottom + 12, window.innerHeight - 150),
+          top: Math.max(12, Math.min(rect.bottom + 12, window.innerHeight - bubbleHeight - 16)),
           left: Math.max(12, Math.min(rect.left, window.innerWidth - bubbleWidth - 12)),
         });
       } else setPosition(null);
@@ -121,10 +123,10 @@ const GhostGuide = () => {
 
   if (!tutorialMode || dismissed) return null;
 
-  const isNarrow = typeof window !== 'undefined' && window.innerWidth < 420;
+  const isNarrow = typeof window !== 'undefined' && window.innerWidth < 640;
   const style = position && !isNarrow
     ? { position: 'fixed' as const, top: position.top, left: position.left }
-    : { position: 'fixed' as const, top: position ? Math.max(72, Math.min(position.top, 140)) : 80, left: '50%', transform: 'translateX(-50%)' };
+    : { position: 'fixed' as const, top: position ? Math.max(72, Math.min(position.top, 120)) : 80, left: '50%', transform: 'translateX(-50%)' };
 
   return (
     <AnimatePresence>
@@ -134,28 +136,30 @@ const GhostGuide = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9, y: -20 }}
           transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className="z-[2000] w-[90vw] max-w-sm"
+          className="z-[2000] w-[calc(100vw-24px)] max-w-sm"
           style={style}
         >
-          <div className="liquid-glass rounded-3xl p-3.5 shadow-glass flex items-start gap-3 liquid-chrome-border">
-            <div className="w-8 h-8 rounded-2xl bg-[hsl(var(--civic-gold))]/20 flex items-center justify-center shrink-0">
-              <Lightbulb className="w-4 h-4 text-[hsl(var(--civic-gold))]" />
+          <div className="liquid-glass flex max-h-[60vh] items-start gap-3 overflow-y-auto rounded-3xl p-3.5 shadow-glass liquid-chrome-border">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-[hsl(var(--civic-gold))]/20">
+              <Lightbulb className="h-4 w-4 text-[hsl(var(--civic-gold))]" />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-card-foreground font-medium leading-relaxed">{currentTip.text}</p>
-              <div className="flex items-center gap-3 mt-2">
-                <button onClick={handleDontShowAgain} className="text-[9px] text-muted-foreground hover:text-foreground transition-colors">
-                  Don't show again
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium leading-relaxed text-card-foreground">
+                {t(`tip.${currentTip.id}`)}
+              </p>
+              <div className="mt-2 flex items-center gap-3">
+                <button onClick={handleDontShowAgain} className="text-[9px] text-muted-foreground transition-colors hover:text-foreground">
+                  {t('tip.dontShow')}
                 </button>
               </div>
             </div>
-            <button onClick={handleDismiss} className="text-muted-foreground hover:text-foreground shrink-0">
-              <X className="w-4 h-4" />
+            <button onClick={handleDismiss} className="shrink-0 text-muted-foreground hover:text-foreground" aria-label={t('tip.dismiss')}>
+              <X className="h-4 w-4" />
             </button>
           </div>
           {/* Pointer arrow */}
-          {position && (
-            <div className="absolute -top-2 left-8 w-4 h-4 rotate-45 liquid-glass" />
+          {position && !isNarrow && (
+            <div className="absolute -top-2 left-8 h-4 w-4 rotate-45 liquid-glass" />
           )}
         </motion.div>
       )}

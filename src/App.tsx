@@ -11,7 +11,6 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { GhostGuideProvider } from "@/components/GhostGuide";
 import CookieConsent from "@/components/CookieConsent";
 import CivieChat from "@/components/CivieChat";
-import ConfettiWelcome from "@/components/ConfettiWelcome";
 import GhostGuide from "@/components/GhostGuide";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SplashScreen from "@/components/SplashScreen";
@@ -87,7 +86,6 @@ const App = () => (
             <AuthProvider>
               <GhostGuideProvider>
                 <FirstLaunchGate>
-                  <ConfettiWelcome />
                   <GhostGuide />
                   <Routes>
                     <Route path="/" element={<Landing />} />

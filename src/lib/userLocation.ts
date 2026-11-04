@@ -410,6 +410,44 @@ export const nearestKnownCity = (
   return best && best.distanceKm <= 120 ? best : null;
 };
 
+// Colloquial names people actually use, so "Blues" resolves to Bulawayo
+// instead of falling through to a country centroid.
+const cityAliases: Record<string, string[]> = {
+  Bulawayo: ['blues', 'kwebulawayo', 'bulawayo city'],
+  Harare: ['hre', 'harare city'],
+  'Victoria Falls': ['vic falls'],
+};
+
+const normaliseCityName = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+/** Resolve a city name (including common aliases) to a catalogue entry. */
+export const findKnownCityByName = (
+  cityName: string,
+  countryName?: string
+): { country: string; city: string; lat: number; lng: number; zoom: number } | null => {
+  const needle = normaliseCityName(cityName);
+  if (!needle) return null;
+  const wantedCountry = countryName ? normaliseCityName(countryName) : '';
+  let fallback: { country: string; city: string; lat: number; lng: number; zoom: number } | null = null;
+
+  for (const [country, group] of Object.entries(popularCities)) {
+    for (const city of group.cities) {
+      const names = [city.name, ...(cityAliases[city.name] ?? [])].map(normaliseCityName);
+      if (!names.includes(needle)) continue;
+      const result = { country, city: city.name, lat: city.lat, lng: city.lng, zoom: city.zoom };
+      if (!wantedCountry || normaliseCityName(country) === wantedCountry) return result;
+      fallback ??= result;
+    }
+  }
+
+  return fallback;
+};
+
 export const reverseGeocode = async (lat: number, lng: number): Promise<{ city: string; country: string } | null> => {
   try {
     const controller = new AbortController();
@@ -439,12 +477,73 @@ export const reverseGeocode = async (lat: number, lng: number): Promise<{ city: 
 };
 
 export interface DetectedLocation extends UserLocation {
-  source: 'device' | 'fallback';
+  source: 'device' | 'ip' | 'fallback';
   accuracyMeters?: number;
 }
 
 const DETECTION_CACHE_KEY = 'civicpulse_last_detection';
-const DETECTION_CACHE_MS = 1000 * 60 * 10;
+const DETECTION_CACHE_MS = 1000 * 60 * 2;
+
+interface IpLocation {
+  city: string;
+  country: string;
+  lat: number;
+  lng: number;
+}
+
+/**
+ * When the browser blocks precise geolocation (common on desktop), fall back to
+ * the network's approximate location instead of silently pretending the user is
+ * in Harare. That keeps the map and the "you've moved" prompt honest.
+ */
+const detectByIp = async (): Promise<IpLocation | null> => {
+  const endpoints = [
+    {
+      url: 'https://ipwho.is/',
+      map: (data: any) =>
+        data?.success && data?.city
+          ? {
+              city: data.city,
+              country: data.country || '',
+              lat: Number(data.latitude),
+              lng: Number(data.longitude),
+            }
+          : null,
+    },
+    {
+      url: 'https://ipapi.co/json/',
+      map: (data: any) =>
+        data?.city && !data?.error
+          ? {
+              city: data.city,
+              country: data.country_name || '',
+              lat: Number(data.latitude),
+              lng: Number(data.longitude),
+            }
+          : null,
+    },
+  ];
+
+  for (const endpoint of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const response = await fetch(endpoint.url, {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!response.ok) continue;
+      const parsed = endpoint.map(await response.json());
+      if (parsed && Number.isFinite(parsed.lat) && Number.isFinite(parsed.lng)) {
+        return parsed;
+      }
+    } catch {
+      // try the next provider
+    }
+  }
+  return null;
+};
 
 /**
  * Ask the device for its position and turn it into a city/country pair.
@@ -466,7 +565,38 @@ export const detectDeviceLocation = (options?: { force?: boolean; timeout?: numb
     }
   }
 
-  if (!navigator.geolocation) return Promise.resolve(null);
+  const fromIp = async (): Promise<DetectedLocation | null> => {
+    const ip = await detectByIp();
+    if (!ip) return null;
+
+    // Prefer the provider's city name over raw coordinates: IP coordinates are
+    // often the country or region centroid, which can land closer to a bigger
+    // city (e.g. Harare) than the user's actual town.
+    const named = findKnownCityByName(ip.city, ip.country);
+    const known = named ?? nearestKnownCity(ip.lat, ip.lng);
+    if (known) {
+      const farFromKnown = haversineKm(ip.lat, ip.lng, known.lat, known.lng) > 80;
+      return {
+        country: known.country,
+        city: known.city,
+        lat: farFromKnown ? known.lat : ip.lat,
+        lng: farFromKnown ? known.lng : ip.lng,
+        zoom: known.zoom,
+        source: 'ip',
+      };
+    }
+    const geocoded = await reverseGeocode(ip.lat, ip.lng);
+    return {
+      country: geocoded?.country || ip.country,
+      city: geocoded?.city || ip.city || 'Your area',
+      lat: ip.lat,
+      lng: ip.lng,
+      zoom: 12,
+      source: 'ip',
+    };
+  };
+
+  if (!navigator.geolocation) return fromIp();
 
   return new Promise((resolve) => {
     let settled = false;
@@ -485,10 +615,18 @@ export const detectDeviceLocation = (options?: { force?: boolean; timeout?: numb
       resolve(value);
     };
 
-    const timer = setTimeout(() => finish(null), timeoutMs + 1000);
+    const finishWithIp = () => {
+      if (settled) return;
+      fromIp()
+        .then(finish)
+        .catch(() => finish(null));
+    };
+
+    const timer = setTimeout(() => finishWithIp(), timeoutMs + 1000);
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
+        if (settled) return;
         clearTimeout(timer);
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
@@ -521,7 +659,7 @@ export const detectDeviceLocation = (options?: { force?: boolean; timeout?: numb
       },
       () => {
         clearTimeout(timer);
-        finish(null);
+        finishWithIp();
       },
       { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 300000 }
     );

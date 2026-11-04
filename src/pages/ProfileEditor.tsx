@@ -18,10 +18,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import StatsBar from '@/components/StatsBar';
 import { supabase } from '@/integrations/supabase/client';
 import { compressImage } from '@/lib/photoMeta';
-import { blobToDataUrl, getLocalReportsByUser } from '@/lib/localReports';
-import { popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
+import { blobToDataUrl, getLocalReports, getLocalReportsByUser } from '@/lib/localReports';
+import { getDemoIssuesForCity } from '@/lib/mockData';
+import { getStoredLocation, popularCities, storeLocation, type UserLocation } from '@/lib/userLocation';
 import { getLevelForPoints } from '@/components/CivicLevel';
 import { toast } from 'sonner';
 
@@ -86,6 +88,22 @@ const ProfileEditor = () => {
   );
   const points = Number(profile?.points) || 0;
   const levelInfo = getLevelForPoints(points);
+
+  // City status mirrors the reports shown on Home, but lives on the profile
+  // so the dashboard stays focused on the map and feed.
+  const cityIssues = useMemo(() => {
+    const stored = getStoredLocation();
+    const cityName = stored?.city || profile?.city || '';
+    const countryName = stored?.country || profile?.country || '';
+    if (!cityName) return [];
+    const demo = getDemoIssuesForCity(
+      cityName,
+      countryName,
+      stored?.lat ?? -17.83,
+      stored?.lng ?? 31.05
+    );
+    return [...demo, ...getLocalReports(cityName)];
+  }, [profile?.city, profile?.country]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -258,6 +276,17 @@ const ProfileEditor = () => {
               ))}
             </div>
           </div>
+        </section>
+
+        {/* City status */}
+        <section className="mt-5 space-y-3" data-tip="stats">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-heading text-sm font-bold text-foreground">{t('stats.title')}</h2>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {profile?.city || city}
+            </p>
+          </div>
+          <StatsBar issues={cityIssues} />
         </section>
 
         {/* Details */}

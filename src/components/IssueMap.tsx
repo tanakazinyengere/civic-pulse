@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { type Issue, statusColors, categoryLabels } from '@/lib/mockData';
+import { type Issue, statusColors } from '@/lib/mockData';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const createMarkerIcon = (color: string) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="40" viewBox="0 0 28 40">
@@ -40,6 +41,7 @@ interface IssueMapProps {
 }
 
 const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }: IssueMapProps) => {
+  const { t } = useLanguage();
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
@@ -52,11 +54,10 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
       center: center as L.LatLngExpression,
       zoom,
       zoomControl: true,
-      attributionControl: true,
+      attributionControl: false,
     });
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
     }).addTo(map);
 
@@ -85,8 +86,8 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
       const validIssues = issues.filter(hasValidCoordinates);
 
       validIssues.forEach((issue) => {
-        const statusLabel =
-          issue.status === 'open' ? 'Open' : issue.status === 'in-progress' ? 'In Progress' : 'Resolved';
+        const statusLabel = t(`status.${issue.status === 'in-progress' ? 'inProgress' : issue.status}`);
+        const categoryLabel = t(`category.${issue.category}`);
 
         const mk = L.marker([issue.lat, issue.lng], {
           icon: createMarkerIcon(statusColors[issue.status]),
@@ -98,13 +99,13 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
           <div style="font-family: Inter, sans-serif; min-width: 210px;">
             ${photo ? `<img src="${escapeHtml(photo.url)}" alt="" style="width:100%;height:90px;object-fit:cover;border-radius:6px;margin-bottom:6px;" />` : ''}
             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              <span style="font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280;">${escapeHtml(categoryLabels[issue.category])}</span>
+              <span style="font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280;">${escapeHtml(categoryLabel)}</span>
               <span style="font-size: 11px; font-weight: 600; color: ${statusColors[issue.status]};">${statusLabel}</span>
             </div>
             <p style="font-weight: 600; font-size: 13px; line-height: 1.4; margin: 0 0 4px 0;">${escapeHtml(issue.title)}</p>
             <p style="font-size: 11px; color: #6b7280; margin: 0 0 8px 0;">${escapeHtml(issue.location)}</p>
             <button data-issue-id="${escapeHtml(issue.id)}" class="civic-popup-btn" style="font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; background: ${statusColors[issue.status]}18; color: ${statusColors[issue.status]};">
-              View Details
+              ${escapeHtml(t('map.viewDetails'))}
             </button>
           </div>
         `);
@@ -122,7 +123,7 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
 
     const timer = setTimeout(addMarkers, 100);
     return () => clearTimeout(timer);
-  }, [issues]);
+  }, [issues, t]);
 
   // Wire up popup buttons via the map container (avoids global window handlers)
   useEffect(() => {
@@ -145,22 +146,21 @@ const IssueMap = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 12 }:
 
       {/* Legend */}
       <div className="absolute bottom-4 left-4 z-[1000] bg-card/90 backdrop-blur-sm rounded-lg border p-3 shadow-lg">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Status</p>
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('map.status')}</p>
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-destructive" />
-            <span className="text-xs text-card-foreground">Open ({issues.filter(i => i.status === 'open').length})</span>
+            <span className="text-xs text-card-foreground">{t('status.open')} ({issues.filter(i => i.status === 'open').length})</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-warning" />
-            <span className="text-xs text-card-foreground">In Progress ({issues.filter(i => i.status === 'in-progress').length})</span>
+            <span className="text-xs text-card-foreground">{t('status.inProgress')} ({issues.filter(i => i.status === 'in-progress').length})</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-success" />
-            <span className="text-xs text-card-foreground">Resolved ({issues.filter(i => i.status === 'resolved').length})</span>
+            <span className="text-xs text-card-foreground">{t('status.resolved')} ({issues.filter(i => i.status === 'resolved').length})</span>
           </div>
         </div>
-        <p className="text-[9px] text-muted-foreground mt-2">Map data © OpenStreetMap</p>
       </div>
     </div>
   );
