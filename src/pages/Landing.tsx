@@ -162,8 +162,10 @@ const Landing = () => {
                 ))}
               </div>
               <p className="text-[11px] leading-snug text-muted-foreground">
-                <span className="font-semibold text-foreground">2,400+ neighbours</span> already speaking up across{' '}
-                <span className="font-semibold text-foreground">85 cities</span>.
+                <span className="font-semibold text-foreground">
+                  {t('landing.social.a', { neighbours: '2,400+' })}
+                </span>{' '}
+                {t('landing.social.b', { cities: '85' })}
               </p>
             </div>
           </motion.div>

@@ -1,4 +1,5 @@
 import { Award, Eye, Megaphone, Shield, Sprout, Star, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface CivicLevelProps {
   points: number;
@@ -14,7 +15,7 @@ interface LevelInfo {
   color: string;
 }
 
-const levelData: LevelInfo[] = [
+export const levelData: LevelInfo[] = [
   { level: 1, title: 'Newcomer', minPoints: 0, icon: Sprout, color: 'text-green-600' },
   { level: 2, title: 'Observer', minPoints: 50, icon: Eye, color: 'text-blue-500' },
   { level: 3, title: 'Reporter', minPoints: 150, icon: Megaphone, color: 'text-yellow-600' },
@@ -38,15 +39,17 @@ export const getLevelForPoints = (points: number) => {
 };
 
 const CivicLevel = ({ points, level, compact = false }: CivicLevelProps) => {
+  const { t } = useLanguage();
   const info = getLevelInfo(level);
   const next = getNextLevel(level);
   const Icon = info.icon;
   const NextIcon = next?.icon;
+  const levelTitle = (value: LevelInfo) => t(`level.${value.level}`) || value.title;
   const progress = next ? ((points - info.minPoints) / (next.minPoints - info.minPoints)) * 100 : 100;
 
   if (compact) {
     return (
-      <div className="flex items-center gap-1" title={`${info.title} · ${points} points`}>
+      <div className="flex items-center gap-1" title={`${levelTitle(info)} · ${points} points`}>
         <Icon className={`w-3 h-3 ${info.color}`} />
         <span className={`text-[10px] font-semibold ${info.color}`}>Lv.{level}</span>
       </div>
@@ -55,19 +58,23 @@ const CivicLevel = ({ points, level, compact = false }: CivicLevelProps) => {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Icon className={`w-5 h-5 ${info.color}`} />
           <div>
-            <p className={`text-sm font-bold ${info.color}`}>{info.title}</p>
-            <p className="text-[10px] text-muted-foreground">Level {level} · {points} points</p>
+            <p className={`text-sm font-bold ${info.color}`}>{levelTitle(info)}</p>
+            <p className="text-[10px] text-muted-foreground">
+              {t('level.summary', { level: String(level), points: points.toLocaleString() })}
+            </p>
           </div>
         </div>
         {next && NextIcon && (
-          <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-            {next.minPoints - points} pts to
+          <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
             <NextIcon className={`w-3 h-3 ${next.color}`} />
-            {next.title}
+            {t('level.toNext', {
+              points: (next.minPoints - points).toLocaleString(),
+              title: levelTitle(next),
+            })}
           </p>
         )}
       </div>

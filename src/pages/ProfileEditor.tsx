@@ -254,7 +254,7 @@ const ProfileEditor = () => {
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('profile.level')}
                 </p>
-                <p className="font-heading text-sm font-bold text-foreground">{levelInfo.title}</p>
+                <p className="font-heading text-sm font-bold text-foreground">{t(`level.${levelInfo.level}`)}</p>
               </div>
             </div>
 
