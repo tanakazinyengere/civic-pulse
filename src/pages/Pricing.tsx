@@ -13,78 +13,76 @@ import Footer from '@/components/Footer';
 
 const tiers = [
   {
-    name: 'Free',
+    id: 'free',
+    name: 'pricing.free.name',
     price: '$0',
-    period: 'forever',
-    description: 'Start making a difference today',
+    period: 'pricing.free.period',
+    description: 'pricing.free.desc',
     icon: Sprout as LucideIcon,
-    features: [
-      'Report up to 10 concerns/month',
-      'Vote & comment on concerns',
-      'Basic civic level progression',
-      'Map view of local concerns',
-      'Community feed access',
-    ],
-    cta: 'Get Started Free',
+    features: ['pricing.free.f1', 'pricing.free.f2', 'pricing.free.f3', 'pricing.free.f4', 'pricing.free.f5'],
+    cta: 'pricing.free.cta',
     variant: 'outline' as const,
     highlight: false,
     action: 'free' as const,
   },
   {
-    name: 'Premium',
+    id: 'premium',
+    name: 'pricing.premium.name',
     price: '$4.99',
-    period: '/month',
-    description: 'For active civic heroes',
+    period: 'pricing.premium.period',
+    description: 'pricing.premium.desc',
     icon: Zap as LucideIcon,
     features: [
-      'Unlimited concern reports',
-      'Priority visibility',
-      'Advanced impact dashboard',
-      'Create fundraising campaigns',
-      '2x civic points earned',
-      'Badge: Premium Hero',
-      'Direct municipality messaging',
+      'pricing.premium.f1',
+      'pricing.premium.f2',
+      'pricing.premium.f3',
+      'pricing.premium.f4',
+      'pricing.premium.f5',
+      'pricing.premium.f6',
+      'pricing.premium.f7',
     ],
-    cta: 'Power Up',
+    cta: 'pricing.premium.cta',
     variant: 'default' as const,
     highlight: true,
     action: 'pro' as const,
   },
   {
-    name: 'Gold Premium',
+    id: 'gold',
+    name: 'pricing.gold.name',
     price: '$14.99',
-    period: '/month',
-    description: 'Lead civic change like a legend',
+    period: 'pricing.gold.period',
+    description: 'pricing.gold.desc',
     icon: Crown as LucideIcon,
     features: [
-      'Everything in Premium',
-      'Verified Civic Leader badge',
-      'Create & manage community groups',
-      '5x civic points earned',
-      'Featured on leaderboard',
-      'Monthly impact report',
-      'Priority support',
+      'pricing.gold.f1',
+      'pricing.gold.f2',
+      'pricing.gold.f3',
+      'pricing.gold.f4',
+      'pricing.gold.f5',
+      'pricing.gold.f6',
+      'pricing.gold.f7',
     ],
-    cta: 'Go Gold',
+    cta: 'pricing.gold.cta',
     variant: 'default' as const,
     highlight: false,
     action: 'pro' as const,
   },
   {
-    name: 'Embed',
+    id: 'embed',
+    name: 'pricing.embed.name',
     price: '$8',
-    period: '/month',
-    description: 'For municipalities & websites',
+    period: 'pricing.embed.period',
+    description: 'pricing.embed.desc',
     icon: Code as LucideIcon,
     features: [
-      'Embed Civic Pulse on any website',
-      'Custom branding options',
-      'API access',
-      'Analytics dashboard',
-      'Priority support',
-      'Cheaper with annual billing',
+      'pricing.embed.f1',
+      'pricing.embed.f2',
+      'pricing.embed.f3',
+      'pricing.embed.f4',
+      'pricing.embed.f5',
+      'pricing.embed.f6',
     ],
-    cta: 'Get Embed Code',
+    cta: 'pricing.embed.cta',
     variant: 'outline' as const,
     highlight: false,
     action: 'embed' as const,
@@ -121,12 +119,12 @@ const Pricing = () => {
       return;
     }
 
-    setLoadingTier(tier.name);
+    setLoadingTier(tier.id);
     try {
       const url = await createCheckout('pro');
       window.open(url, '_blank');
     } catch (err: any) {
-      toast.error(err.message || 'Could not start checkout');
+      toast.error(err.message || t('pricing.checkoutError'));
     } finally {
       setLoadingTier(null);
     }
@@ -169,26 +167,26 @@ const Pricing = () => {
             >
               {tier.highlight && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full btn-action-amber text-xs font-semibold flex items-center gap-1">
-                  <Star className="w-3 h-3" /> Most Popular
+                  <Star className="w-3 h-3" /> {t('pricing.popular')}
                 </div>
               )}
               <CardHeader className="text-center pb-2">
                 <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 mb-2">
                   <tier.icon className="w-5 h-5 text-primary" aria-hidden="true" />
                 </span>
-                <CardTitle className="text-xl">{tier.name}</CardTitle>
-                <CardDescription>{tier.description}</CardDescription>
+                <CardTitle className="text-xl">{t(tier.name)}</CardTitle>
+                <CardDescription>{t(tier.description)}</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 space-y-4">
                 <div className="text-center">
                   <span className="text-3xl font-bold text-foreground">{tier.price}</span>
-                  <span className="text-sm text-muted-foreground">{tier.period}</span>
+                  <span className="text-sm text-muted-foreground">{t(tier.period)}</span>
                 </div>
                 <ul className="space-y-2.5">
                   {tier.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2 text-sm">
                       <Check className="w-4 h-4 text-[hsl(var(--success))] mt-0.5 shrink-0" />
-                      <span className="text-foreground">{feature}</span>
+                      <span className="text-foreground">{t(feature)}</span>
                     </li>
                   ))}
                 </ul>
@@ -196,18 +194,22 @@ const Pricing = () => {
               <CardFooter>
                 <Button
                   variant={tier.variant}
-                  disabled={loadingTier === tier.name || !PURCHASES_AVAILABLE}
+                  disabled={loadingTier === tier.id || !PURCHASES_AVAILABLE}
                   className={`w-full min-h-[44px] ${tier.highlight ? 'btn-action-amber' : ''}`}
                   onClick={() => handleTierClick(tier)}
                 >
-                  {loadingTier === tier.name ? (
+                  {loadingTier === tier.id ? (
                     <Loader2 className="w-4 h-4 animate-spin mr-1" />
-                  ) : tier.name === 'Gold Premium' ? (
+                  ) : tier.id === 'gold' ? (
                     <Crown className="w-4 h-4 mr-1" />
-                  ) : tier.name === 'Embed' ? (
+                  ) : tier.id === 'embed' ? (
                     <Code className="w-4 h-4 mr-1" />
                   ) : null}
-                  {loadingTier === tier.name ? 'Opening…' : PURCHASES_AVAILABLE ? tier.cta : 'Not available in the app'}
+                  {loadingTier === tier.id
+                    ? t('pricing.opening')
+                    : PURCHASES_AVAILABLE
+                      ? t(tier.cta)
+                      : t('pricing.unavailable')}
                 </Button>
               </CardFooter>
             </Card>
