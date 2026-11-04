@@ -1,87 +1,123 @@
-import { Zap, Heart, ExternalLink, Mail, Phone, Shield, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Footer = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user } = useAuth();
+
+  const home = () => navigate(user ? '/dashboard' : '/');
 
   return (
-    <footer className="liquid-glass border-t">
-      <div className="container mx-auto px-4 sm:px-10 py-8 max-w-5xl">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-2xl bg-primary/10 flex items-center justify-center">
-                <Zap className="w-4 h-4 text-[hsl(var(--civic-cyan))]" />
-              </div>
-              <span className="font-heading font-bold text-foreground">{t('app.name')}</span>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Powering communities across Africa to report, rally, and make real change happen — one neighborhood at a time.
+    <footer className="border-t bg-background">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div className="space-y-4">
+            <button onClick={home} className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-background">
+                <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <span className="font-heading text-base font-bold tracking-tight text-foreground">{t('app.name')}</span>
+            </button>
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">{t('footer.tagline')}</p>
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Heart className="h-3 w-3 text-[hsl(var(--civic-crimson))]" /> {t('footer.made')}
             </p>
-            <p className="text-xs text-muted-foreground">
-              Created by <span className="font-semibold text-foreground">Tanaka Zinyengere</span>
+
+            <div className="flex items-center gap-2 pt-1">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                {t('footer.partner')}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#0a2a66] text-[10px] font-black text-white">
+                  A
+                </span>
+                <span className="font-heading text-sm font-bold tracking-tight text-foreground">
+                  Afri<span className="text-[#0a2a66] dark:text-sky-400">PRIME</span>
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              {t('footer.product')}
             </p>
-            <a href="https://linkfly.to/tanksnash" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline">
-              Meet the Founder <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-
-          <div className="space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Navigate</p>
-            <div className="space-y-2">
-              <button onClick={() => navigate('/')} className="block text-sm text-foreground hover:text-primary transition-colors">Home</button>
-              <button onClick={() => navigate('/pricing')} className="block text-sm text-foreground hover:text-primary transition-colors">{t('nav.pricing')}</button>
-              <button onClick={() => navigate('/faq')} className="block text-sm text-foreground hover:text-primary transition-colors">FAQ</button>
-              <button onClick={() => navigate('/sponsors')} className="block text-sm text-foreground hover:text-primary transition-colors">Sponsors</button>
-              <button onClick={() => navigate('/contact')} className="block text-sm text-foreground hover:text-primary transition-colors">Contact</button>
-              <button onClick={() => navigate('/auth')} className="block text-sm text-foreground hover:text-primary transition-colors">{t('nav.login')} / {t('nav.signup')}</button>
+            <div className="flex flex-col items-start gap-2">
+              <button onClick={home} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('footer.home')}
+              </button>
+              <button
+                onClick={() => navigate(user ? '/dashboard' : '/#how')}
+                className="text-sm text-foreground transition-colors hover:text-primary"
+              >
+                {t('footer.about')}
+              </button>
+              <button onClick={() => navigate('/pricing')} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('nav.pricing')}
+              </button>
+              {user && (
+                <button
+                  onClick={() => navigate('/dashboard')}
+                  className="text-sm text-foreground transition-colors hover:text-primary"
+                >
+                  {t('nav.leaderboard')}
+                </button>
+              )}
             </div>
           </div>
 
           <div className="space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact</p>
-            <div className="space-y-2">
-              <a href="mailto:tanakazinyengere2@gmail.com" className="flex items-center gap-1.5 text-sm text-foreground hover:text-primary transition-colors">
-                <Mail className="w-3.5 h-3.5 text-muted-foreground" /> tanakazinyengere2@gmail.com
-              </a>
-              <a href="https://linkfly.to/tanksnash" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-foreground hover:text-primary transition-colors">
-                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" /> linkfly.to/tanksnash
-              </a>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              {t('footer.company')}
+            </p>
+            <div className="flex flex-col items-start gap-2">
+              <button onClick={() => navigate('/sponsors')} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('nav.sponsors')}
+              </button>
+              <button onClick={() => navigate('/faq')} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('footer.faq')}
+              </button>
+              {user && (
+                <button onClick={() => navigate('/profile')} className="text-sm text-foreground transition-colors hover:text-primary">
+                  {t('profile.title')}
+                </button>
+              )}
             </div>
           </div>
 
           <div className="space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Legal</p>
-            <div className="space-y-2">
-              <button onClick={() => navigate('/privacy')} className="block text-sm text-foreground hover:text-primary transition-colors">Privacy Policy</button>
-              <button onClick={() => navigate('/terms')} className="block text-sm text-foreground hover:text-primary transition-colors">Terms of Service</button>
-              <a href="https://linkfly.to/tanksnash" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-foreground hover:text-primary transition-colors">
-                Our Founder <ExternalLink className="w-3 h-3" />
-              </a>
-              <p className="text-xs text-muted-foreground">
-                Built with <Heart className="w-3 h-3 inline text-[hsl(var(--civic-crimson))]" /> by Tanaka Zinyengere
-              </p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              {t('footer.legal')}
+            </p>
+            <div className="flex flex-col items-start gap-2">
+              <button onClick={() => navigate('/privacy')} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('footer.privacy')}
+              </button>
+              <button onClick={() => navigate('/terms')} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('footer.terms')}
+              </button>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t pt-5 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-muted-foreground">
-            {t('footer.copyright', { year: new Date().getFullYear().toString() })}
+            {t('footer.rights', { year: new Date().getFullYear().toString() })}
           </p>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
-            <button onClick={() => navigate('/contact')} className="hover:text-foreground transition-colors">Contact Support</button>
-            <span>•</span>
-            <button onClick={() => navigate('/terms')} className="hover:text-foreground transition-colors">Terms</button>
-            <span>•</span>
-            <button onClick={() => navigate('/privacy')} className="hover:text-foreground transition-colors">Privacy</button>
-            <span>•</span>
-            <span className="flex items-center gap-1"><Lock className="w-3 h-3" /> SSL Encrypted</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><Shield className="w-3 h-3" /> RLS Protected</span>
-          </div>
+          <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            {t('footer.partner')} AfriPRIME
+          </p>
         </div>
       </div>
     </footer>

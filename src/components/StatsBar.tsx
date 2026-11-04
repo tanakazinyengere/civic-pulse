@@ -1,44 +1,41 @@
-import { AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { type Issue } from '@/lib/mockData';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface StatsBarProps {
   issues: Issue[];
 }
 
 const StatsBar = ({ issues }: StatsBarProps) => {
-  const open = issues.filter((i) => i.status === 'open').length;
-  const inProgress = issues.filter((i) => i.status === 'in-progress').length;
-  const resolved = issues.filter((i) => i.status === 'resolved').length;
+  const { t } = useLanguage();
+  const open = issues.filter((issue) => issue.status === 'open').length;
+  const inProgress = issues.filter((issue) => issue.status === 'in-progress').length;
+  const resolved = issues.filter((issue) => issue.status === 'resolved').length;
+
+  const stats = [
+    { icon: AlertTriangle, label: t('stats.open'), value: open, tone: 'bg-destructive/10 text-destructive' },
+    { icon: Clock, label: t('stats.inProgress'), value: inProgress, tone: 'bg-warning/10 text-warning' },
+    { icon: CheckCircle2, label: t('stats.resolved'), value: resolved, tone: 'bg-success/10 text-success' },
+  ];
 
   return (
-    <div className="grid grid-cols-3 gap-3">
-      <div className="civic-card p-4 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center">
-          <AlertTriangle className="w-5 h-5 text-destructive" />
+    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {stats.map((stat) => (
+        <div
+          key={stat.label}
+          className="flex flex-col items-center gap-1 rounded-2xl border bg-card p-3 text-center sm:flex-row sm:gap-3 sm:text-left"
+        >
+          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10 ${stat.tone}`}>
+            <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-heading text-lg font-bold leading-none text-card-foreground sm:text-2xl">
+              {stat.value}
+            </p>
+            <p className="mt-1 truncate text-[10px] text-muted-foreground sm:text-xs">{stat.label}</p>
+          </div>
         </div>
-        <div>
-          <p className="text-2xl font-bold font-heading text-card-foreground">{open}</p>
-          <p className="text-xs text-muted-foreground">Open</p>
-        </div>
-      </div>
-      <div className="civic-card p-4 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
-          <Clock className="w-5 h-5 text-warning" />
-        </div>
-        <div>
-          <p className="text-2xl font-bold font-heading text-card-foreground">{inProgress}</p>
-          <p className="text-xs text-muted-foreground">In Progress</p>
-        </div>
-      </div>
-      <div className="civic-card p-4 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center">
-          <CheckCircle2 className="w-5 h-5 text-success" />
-        </div>
-        <div>
-          <p className="text-2xl font-bold font-heading text-card-foreground">{resolved}</p>
-          <p className="text-xs text-muted-foreground">Resolved</p>
-        </div>
-      </div>
+      ))}
     </div>
   );
 };

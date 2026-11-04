@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,6 +14,8 @@ import CivieChat from "@/components/CivieChat";
 import ConfettiWelcome from "@/components/ConfettiWelcome";
 import GhostGuide from "@/components/GhostGuide";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import SplashScreen from "@/components/SplashScreen";
+import OnboardingSlides from "@/components/OnboardingSlides";
 import Landing from "./pages/Landing.tsx";
 import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
@@ -29,6 +33,49 @@ import ProfileEditor from "./pages/ProfileEditor.tsx";
 
 const queryClient = new QueryClient();
 
+const ONBOARDING_KEY = "civicpulse_onboarding_done";
+const SPLASH_KEY = "civicpulse_splash_seen";
+
+type BootPhase = "splash" | "onboarding" | "ready";
+
+const getInitialPhase = (): BootPhase => {
+  if (typeof window === "undefined") return "ready";
+  const onboardingDone = localStorage.getItem(ONBOARDING_KEY) === "true";
+  const splashSeen = sessionStorage.getItem(SPLASH_KEY) === "true";
+  if (!onboardingDone) return "splash";
+  return splashSeen ? "ready" : "splash";
+};
+
+const FirstLaunchGate = ({ children }: { children: React.ReactNode }) => {
+  const [phase, setPhase] = useState<BootPhase>(getInitialPhase);
+
+  useEffect(() => {
+    if (phase !== "splash") return;
+    const timer = setTimeout(() => {
+      sessionStorage.setItem(SPLASH_KEY, "true");
+      const onboardingDone = localStorage.getItem(ONBOARDING_KEY) === "true";
+      setPhase(onboardingDone ? "ready" : "onboarding");
+    }, 1750);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const finishOnboarding = () => {
+    localStorage.setItem(ONBOARDING_KEY, "true");
+    sessionStorage.setItem(SPLASH_KEY, "true");
+    setPhase("ready");
+  };
+
+  return (
+    <>
+      <AnimatePresence>
+        {phase === "splash" && <SplashScreen key="splash" />}
+        {phase === "onboarding" && <OnboardingSlides key="onboarding" onDone={finishOnboarding} />}
+      </AnimatePresence>
+      {phase === "ready" && children}
+    </>
+  );
+};
+
 const App = () => (
   <ThemeProvider>
     <LanguageProvider>
@@ -39,26 +86,28 @@ const App = () => (
           <BrowserRouter>
             <AuthProvider>
               <GhostGuideProvider>
-                <ConfettiWelcome />
-                <GhostGuide />
-                <Routes>
-                  <Route path="/" element={<Landing />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/dashboard" element={<Index />} />
-                  <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
-                  <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/civic-level" element={<CivicDashboard />} />
-                  <Route path="/faq" element={<FAQ />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/privacy" element={<Privacy />} />
-                  <Route path="/terms" element={<Terms />} />
-                  <Route path="/sponsors" element={<Sponsors />} />
-                  <Route path="/sponsor-form" element={<ProtectedRoute><SponsorForm /></ProtectedRoute>} />
-                  <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-                <CivieChat />
-                <CookieConsent />
+                <FirstLaunchGate>
+                  <ConfettiWelcome />
+                  <GhostGuide />
+                  <Routes>
+                    <Route path="/" element={<Landing />} />
+                    <Route path="/auth" element={<Auth />} />
+                    <Route path="/dashboard" element={<Index />} />
+                    <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
+                    <Route path="/pricing" element={<Pricing />} />
+                    <Route path="/civic-level" element={<CivicDashboard />} />
+                    <Route path="/faq" element={<FAQ />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path="/privacy" element={<Privacy />} />
+                    <Route path="/terms" element={<Terms />} />
+                    <Route path="/sponsors" element={<Sponsors />} />
+                    <Route path="/sponsor-form" element={<ProtectedRoute><SponsorForm /></ProtectedRoute>} />
+                    <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                  <CivieChat />
+                  <CookieConsent />
+                </FirstLaunchGate>
               </GhostGuideProvider>
             </AuthProvider>
           </BrowserRouter>

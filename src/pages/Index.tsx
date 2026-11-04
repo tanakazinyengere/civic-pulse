@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Map, List, Plus, Heart, Search, Lock, Zap } from 'lucide-react';
+import { Map, List, Plus, Search, Zap } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -12,30 +12,99 @@ import Footer from '@/components/Footer';
 import IssueDetail from '@/components/IssueDetail';
 import IssueMap from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
-import DonateModal from '@/components/DonateModal';
 import ActiveMissions from '@/components/ActiveMissions';
 import TopVoices from '@/components/TopVoices';
+import LocationChangePrompt from '@/components/LocationChangePrompt';
 import { IssueListSkeleton, MapSkeleton } from '@/components/SkeletonLoaders';
 import { getDemoIssuesForCity, type IssueCategory } from '@/lib/mockData';
-import { getStoredLocation, clearLocation } from '@/lib/userLocation';
+import {
+  DEFAULT_LOCATION,
+  detectDeviceLocation,
+  formatCityCountry,
+  getStoredLocation,
+  sameLocation,
+  storeLocation,
+  type DetectedLocation,
+  type UserLocation,
+} from '@/lib/userLocation';
 import { useRealReports } from '@/hooks/useRealReports';
+
+const DECLINED_LOCATION_KEY = 'civicpulse_location_declined';
 
 const Index = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, updateDemoProfile } = useAuth();
   const { t } = useLanguage();
-  const userLocation = getStoredLocation();
 
+  const [userLocation, setUserLocation] = useState<UserLocation>(
+    () => getStoredLocation() ?? DEFAULT_LOCATION
+  );
+  const [detectedLocation, setDetectedLocation] = useState<DetectedLocation | null>(null);
+  const [locationPromptOpen, setLocationPromptOpen] = useState(false);
+
+  // A first-time visitor still gets a usable city instead of being bounced
+  // back to the landing page.
   useEffect(() => {
-    if (!userLocation) navigate('/');
+    if (!getStoredLocation()) storeLocation(DEFAULT_LOCATION);
   }, []);
 
-  const cityIssues = useMemo(() => {
-    if (!userLocation) return [];
-    return getDemoIssuesForCity(userLocation.city, userLocation.country, userLocation.lat, userLocation.lng);
-  }, [userLocation?.city, userLocation?.country, userLocation?.lat, userLocation?.lng]);
+  useEffect(() => {
+    let active = true;
+    detectDeviceLocation({ timeout: 8000 }).then((detected) => {
+      if (!active || !detected) return;
+      const current = getStoredLocation() ?? DEFAULT_LOCATION;
+      if (sameLocation(current, detected)) return;
+      const declined = localStorage.getItem(DECLINED_LOCATION_KEY);
+      if (declined === `${detected.city}|${detected.country}`) return;
+      setDetectedLocation(detected);
+      setLocationPromptOpen(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
-  const { reports: realReports, loading: reportsLoading, error: reportsError, refetch: refetchReports } = useRealReports(userLocation?.city);
+  const applyDetectedLocation = () => {
+    if (!detectedLocation) return;
+    const next: UserLocation = {
+      country: detectedLocation.country,
+      city: detectedLocation.city,
+      lat: detectedLocation.lat,
+      lng: detectedLocation.lng,
+      zoom: detectedLocation.zoom,
+    };
+    storeLocation(next);
+    setUserLocation(next);
+    updateDemoProfile({ city: next.city, country: next.country });
+    localStorage.removeItem(DECLINED_LOCATION_KEY);
+    setLocationPromptOpen(false);
+    setDetectedLocation(null);
+  };
+
+  const keepSavedLocation = () => {
+    if (detectedLocation) {
+      localStorage.setItem(DECLINED_LOCATION_KEY, `${detectedLocation.city}|${detectedLocation.country}`);
+    }
+    setLocationPromptOpen(false);
+  };
+
+  const cityIssues = useMemo(
+    () =>
+      getDemoIssuesForCity(
+        userLocation.city,
+        userLocation.country,
+        userLocation.lat,
+        userLocation.lng
+      ),
+    [userLocation.city, userLocation.country, userLocation.lat, userLocation.lng]
+  );
+
+  const {
+    reports: realReports,
+    loading: reportsLoading,
+    error: reportsError,
+    refetch: refetchReports,
+  } = useRealReports(userLocation.city);
 
   const allIssues = useMemo(() => [...cityIssues, ...realReports], [cityIssues, realReports]);
 
@@ -43,7 +112,6 @@ const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
-  const [donateOpen, setDonateOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mapReady, setMapReady] = useState(false);
 
@@ -53,128 +121,180 @@ const Index = () => {
   }, []);
 
   const filteredIssues = useMemo(() => {
-    let issues = selectedCategory === 'all' ? allIssues : allIssues.filter((i) => i.category === selectedCategory);
+    let issues =
+      selectedCategory === 'all'
+        ? allIssues
+        : allIssues.filter((issue) => issue.category === selectedCategory);
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       issues = issues.filter(
-        (i) => i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.location.toLowerCase().includes(q)
+        (issue) =>
+          issue.title.toLowerCase().includes(q) ||
+          issue.description.toLowerCase().includes(q) ||
+          issue.location.toLowerCase().includes(q)
       );
     }
     return issues;
   }, [selectedCategory, allIssues, searchQuery]);
 
-  const selectedIssue = allIssues.find((i) => i.id === selectedIssueId);
-  const canViewList = !!user;
+  const selectedIssue = allIssues.find((issue) => issue.id === selectedIssueId);
 
   const handleReportCreated = useCallback(() => {
     refetchReports();
   }, [refetchReports]);
 
+  const openLeaderboard = useCallback(() => {
+    if (!user) return;
+    setSelectedIssueId(null);
+    setView('map');
+    window.setTimeout(() => {
+      document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }, [user]);
+
   return (
-    <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
       <Header
         onReportClick={() => setReportOpen(true)}
-        cityName={userLocation?.city}
-        countryName={userLocation?.country}
-        onChangeCity={() => { clearLocation(); navigate('/'); }}
+        cityName={userLocation.city}
+        countryName={userLocation.country}
+        onOpenLeaderboard={openLeaderboard}
       />
 
       {/* Demo banner */}
-      <div className="bg-accent/10 border-b border-accent/20 px-4 py-2">
-        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-accent-foreground/70">
-          <Zap className="w-3 h-3" /> {t('demo.banner', { city: userLocation?.city || '' })}
+      <div className="border-b border-accent/20 bg-accent/10 px-4 py-2">
+        <p className="mx-auto flex max-w-5xl items-center justify-center gap-1.5 text-center text-[11px] text-accent-foreground/80">
+          <Zap className="h-3 w-3 shrink-0" />
+          <span className="line-clamp-2 sm:line-clamp-none">
+            {t('demo.banner', { city: userLocation.city })}
+          </span>
         </p>
       </div>
 
       {/* Search + View Toggle + Filters */}
-      <div className="container mx-auto px-4 pt-4 pb-2 max-w-5xl space-y-3">
+      <div className="container mx-auto max-w-5xl space-y-3 px-4 pb-2 pt-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(event) => setSearchQuery(event.target.value)}
             placeholder={t('search.placeholder')}
-            className="w-full h-10 pl-10 pr-4 rounded-2xl border border-input liquid-glass text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+            className="h-11 w-full rounded-2xl border border-input bg-card pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+            aria-label={t('search.placeholder')}
           />
         </div>
-        <div className="flex items-center justify-between">
-          <StatsBar issues={allIssues} />
-        </div>
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex liquid-glass rounded-2xl border p-1 gap-1" data-tip="map-toggle">
+
+        <StatsBar issues={allIssues} />
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex gap-1 rounded-2xl border bg-card p-1" data-tip="map-toggle">
             <button
               onClick={() => setView('map')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
-                view === 'map' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-all ${
+                view === 'map'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
+              aria-pressed={view === 'map'}
             >
-              <Map className="w-4 h-4" /> {t('map')}
+              <Map className="h-4 w-4" /> {t('map')}
             </button>
             <button
-              onClick={() => {
-                if (!canViewList) { navigate('/auth?mode=login'); return; }
-                setView('list');
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
-                view === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              onClick={() => setView('list')}
+              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-all ${
+                view === 'list'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
+              aria-pressed={view === 'list'}
             >
-              {!canViewList && <Lock className="w-3 h-3" />}
-              <List className="w-4 h-4" /> {t('list')}
+              <List className="h-4 w-4" /> {t('list')}
             </button>
           </div>
-          <div className="flex-1 overflow-hidden">
+          <div className="min-w-0 flex-1 overflow-hidden">
             <CategoryFilter selected={selectedCategory} onSelect={setSelectedCategory} />
           </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 container mx-auto px-4 pb-6 max-w-5xl">
+      <div className="container mx-auto max-w-5xl flex-1 px-4 pb-24">
         <AnimatePresence mode="wait">
           {selectedIssue ? (
-            <motion.div key="detail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto py-2">
+            <motion.div
+              key="detail"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="mx-auto max-w-2xl py-2"
+            >
               <IssueDetail issue={selectedIssue} onBack={() => setSelectedIssueId(null)} />
             </motion.div>
           ) : view === 'map' ? (
-            <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-              <div className="relative h-[calc(100vh-380px)] min-h-[350px]">
+            <motion.div
+              key="map"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="space-y-4"
+            >
+              <div className="relative h-[clamp(320px,calc(100dvh-360px),620px)] overflow-hidden rounded-2xl">
                 {!mapReady ? (
                   <MapSkeleton />
                 ) : (
-                  <IssueMap issues={filteredIssues} onIssueClick={setSelectedIssueId} center={userLocation ? [userLocation.lat, userLocation.lng] : undefined} zoom={userLocation?.zoom} />
+                  <IssueMap
+                    issues={filteredIssues}
+                    onIssueClick={setSelectedIssueId}
+                    center={[userLocation.lat, userLocation.lng]}
+                    zoom={userLocation.zoom}
+                  />
                 )}
                 {!user && (
-                  <div className="absolute top-4 right-4 z-[1000] liquid-glass rounded-2xl border p-3 shadow-glass max-w-[200px]">
-                    <p className="text-xs text-muted-foreground mb-2">{t('guest.mapOnly')}</p>
-                    <button onClick={() => navigate('/auth?mode=login')} className="text-xs font-semibold text-primary hover:underline">{t('nav.login')} →</button>
+                  <div className="absolute right-3 top-3 z-[1000] max-w-[210px] rounded-2xl border bg-card/95 p-3 shadow-glass backdrop-blur">
+                    <p className="mb-2 text-[11px] leading-snug text-muted-foreground">
+                      {t('guest.mapOnly')}
+                    </p>
+                    <button
+                      onClick={() => navigate('/auth')}
+                      className="text-[11px] font-semibold text-primary hover:underline"
+                    >
+                      {t('nav.login')} →
+                    </button>
                   </div>
                 )}
               </div>
+
               <div data-tip="missions">
                 <ActiveMissions />
               </div>
-              <TopVoices issues={allIssues} />
+
+              {user && <TopVoices issues={allIssues} />}
             </motion.div>
           ) : (
-            <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-2xl mx-auto space-y-4 py-2">
+            <motion.div
+              key="list"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="mx-auto max-w-2xl space-y-4 py-2"
+            >
               {reportsError && realReports.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg font-heading font-semibold">Something went wrong</p>
-                  <p className="text-sm mt-1">{reportsError}</p>
+                <div className="py-12 text-center text-muted-foreground">
+                  <p className="font-heading text-lg font-semibold">{t('common.error')}</p>
+                  <p className="mt-1 text-sm">{reportsError}</p>
                   <button
                     onClick={() => refetchReports()}
                     className="mt-4 text-sm font-semibold text-primary hover:underline"
                   >
-                    Try again
+                    {t('common.retry')}
                   </button>
                 </div>
               ) : reportsLoading && allIssues.length === 0 ? (
                 <IssueListSkeleton count={3} />
               ) : filteredIssues.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg font-heading font-semibold">{t('noResults')}</p>
-                  <p className="text-sm mt-1">{t('noResultsHint')}</p>
+                <div className="py-12 text-center text-muted-foreground">
+                  <p className="font-heading text-lg font-semibold">{t('noResults')}</p>
+                  <p className="mt-1 text-sm">{t('noResultsHint')}</p>
                 </div>
               ) : (
                 filteredIssues.map((issue) => (
@@ -186,30 +306,27 @@ const Index = () => {
         </AnimatePresence>
       </div>
 
-      {/* Donate bar */}
-      <div className="border-t liquid-glass px-4 py-3">
-        <button
-          onClick={() => setDonateOpen(true)}
-          className="flex items-center justify-center gap-2 w-full text-sm text-[hsl(var(--civic-crimson))] hover:underline font-medium"
-        >
-          <Heart className="w-4 h-4" />
-          {t('donate')}
-        </button>
-      </div>
-
       {/* Mobile FAB */}
       {user && (
         <button
           onClick={() => setReportOpen(true)}
           data-tip="report-btn"
-          className="fixed bottom-6 right-6 z-[1000] sm:hidden w-14 h-14 rounded-full btn-action-amber shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
+          aria-label={t('header.report')}
+          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-5 z-[900] flex h-14 w-14 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-transform hover:scale-105 sm:hidden"
         >
-          <Plus className="w-6 h-6" />
+          <Plus className="h-6 w-6" />
         </button>
       )}
 
       <ReportForm open={reportOpen} onClose={() => setReportOpen(false)} onReportCreated={handleReportCreated} />
-      <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
+      <LocationChangePrompt
+        open={locationPromptOpen}
+        saved={userLocation}
+        detected={detectedLocation ?? userLocation}
+        onUseDetected={applyDetectedLocation}
+        onStay={keepSavedLocation}
+        onClose={() => setLocationPromptOpen(false)}
+      />
       <Footer />
     </div>
   );

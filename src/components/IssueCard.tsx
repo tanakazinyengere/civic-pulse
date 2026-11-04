@@ -1,23 +1,24 @@
 import { MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { type Issue, categoryLabels, statusColors } from '@/lib/mockData';
+import { type Issue, statusColors } from '@/lib/mockData';
 import CategoryIcon from '@/components/CategoryIcon';
 import VoteButtons from '@/components/VoteButtons';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface IssueCardProps {
   issue: Issue;
   onClick: (id: string) => void;
 }
 
-const statusLabel: Record<string, string> = {
-  open: 'Open',
-  'in-progress': 'In Progress',
-  resolved: 'Resolved',
-};
-
 const IssueCard = ({ issue, onClick }: IssueCardProps) => {
+  const { t } = useLanguage();
   const photos = issue.photos ?? [];
   const comments = issue.comments ?? [];
+  const statusLabel: Record<string, string> = {
+    open: t('status.open'),
+    'in-progress': t('status.inProgress'),
+    resolved: t('status.resolved'),
+  };
 
   return (
     <motion.div
@@ -33,12 +34,12 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
           {photos[0].lat !== null && photos[0].lng !== null && (
             <div className="absolute bottom-2 left-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5 backdrop-blur-sm">
               <MapPin className="w-2 h-2" />
-              Geotagged
+              {t('issue.geotagged')}
             </div>
           )}
           {photos.length > 1 && (
             <div className="absolute bottom-2 right-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded backdrop-blur-sm">
-              +{photos.length - 1} more
+              {t('issue.more', { count: String(photos.length - 1) })}
             </div>
           )}
         </div>
@@ -48,7 +49,7 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
           <div className="flex items-center gap-2">
             <CategoryIcon category={issue.category} className="w-4 h-4 text-primary" />
             <span className="text-xs font-medium text-muted-foreground">
-              {categoryLabels[issue.category]}
+              {t(`category.${issue.category}`)}
             </span>
           </div>
           <span

@@ -83,9 +83,10 @@ const GhostGuide = () => {
       const el = document.querySelector(tip.targetSelector);
       if (el) {
         const rect = el.getBoundingClientRect();
+        const bubbleWidth = Math.min(384, window.innerWidth * 0.9);
         setPosition({
-          top: Math.min(rect.bottom + 12, window.innerHeight - 140),
-          left: Math.max(12, Math.min(rect.left, window.innerWidth - 360)),
+          top: Math.min(rect.bottom + 12, window.innerHeight - 150),
+          left: Math.max(12, Math.min(rect.left, window.innerWidth - bubbleWidth - 12)),
         });
       } else setPosition(null);
     } else setPosition(null);
@@ -120,9 +121,10 @@ const GhostGuide = () => {
 
   if (!tutorialMode || dismissed) return null;
 
-  const style = position
+  const isNarrow = typeof window !== 'undefined' && window.innerWidth < 420;
+  const style = position && !isNarrow
     ? { position: 'fixed' as const, top: position.top, left: position.left }
-    : { position: 'fixed' as const, top: 80, left: '50%', transform: 'translateX(-50%)' };
+    : { position: 'fixed' as const, top: position ? Math.max(72, Math.min(position.top, 140)) : 80, left: '50%', transform: 'translateX(-50%)' };
 
   return (
     <AnimatePresence>

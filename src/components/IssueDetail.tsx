@@ -3,21 +3,16 @@ import { ArrowLeft, MapPin, Send, ExternalLink, MessageCircle } from 'lucide-rea
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { type Issue, categoryLabels, statusColors } from '@/lib/mockData';
+import { type Issue, statusColors } from '@/lib/mockData';
 import CategoryIcon from '@/components/CategoryIcon';
 import VoteButtons from '@/components/VoteButtons';
 import ReportComments from '@/components/ReportComments';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface IssueDetailProps {
   issue: Issue;
   onBack: () => void;
 }
-
-const statusLabel: Record<string, string> = {
-  open: 'Open',
-  'in-progress': 'In Progress',
-  resolved: 'Resolved',
-};
 
 const hasValidCoordinates = (issue: Issue) =>
   Number.isFinite(issue.lat) &&
@@ -25,15 +20,28 @@ const hasValidCoordinates = (issue: Issue) =>
   !(issue.lat === 0 && issue.lng === 0);
 
 const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
+  const { t } = useLanguage();
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState(issue.comments);
   const commentsRef = useRef<HTMLDivElement>(null);
+
+  const statusLabel: Record<string, string> = {
+    open: t('status.open'),
+    'in-progress': t('status.inProgress'),
+    resolved: t('status.resolved'),
+  };
 
   const handleComment = () => {
     if (!comment.trim()) return;
     setComments([
       ...comments,
-      { id: `new-${Date.now()}`, author: 'You', avatar: 'YO', text: comment.trim(), createdAt: 'Just now' },
+      {
+        id: `new-${Date.now()}`,
+        author: t('issue.you'),
+        avatar: 'YO',
+        text: comment.trim(),
+        createdAt: t('issue.justNow'),
+      },
     ]);
     setComment('');
   };
@@ -58,7 +66,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
         className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back to issues
+        {t('issue.back')}
       </button>
 
       <div className="civic-card overflow-hidden">
@@ -82,7 +90,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
           <div className="flex items-center gap-3 flex-wrap">
             <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
               <CategoryIcon category={issue.category} className="w-4 h-4" />
-              {categoryLabels[issue.category]}
+              {t(`category.${issue.category}`)}
             </span>
             <span
               className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
@@ -118,7 +126,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
               className="flex items-center gap-1 text-xs text-primary hover:underline shrink-0"
             >
               <ExternalLink className="w-3 h-3" />
-              Open in OpenStreetMap
+              {t('issue.openMap')}
             </a>
           </div>
 
@@ -141,7 +149,7 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
           <>
             <h3 className="font-heading font-semibold text-card-foreground flex items-center gap-2">
               <MessageCircle className="w-4 h-4" />
-              Comments ({comments.length})
+              {t('issue.comments', { count: String(comments.length) })}
             </h3>
 
             <AnimatePresence>
@@ -167,14 +175,14 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
             </AnimatePresence>
 
             {comments.length === 0 && (
-              <p className="text-sm text-muted-foreground py-4 text-center">No comments yet. Be the first!</p>
+              <p className="text-sm text-muted-foreground py-4 text-center">{t('issue.noComments')}</p>
             )}
 
             <div className="flex gap-2 pt-2">
               <Textarea
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Add a comment..."
+                placeholder={t('issue.addComment')}
                 className="min-h-[60px] resize-none bg-secondary/50"
                 maxLength={1000}
                 onKeyDown={(e) => {

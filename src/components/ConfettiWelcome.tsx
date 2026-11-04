@@ -11,18 +11,20 @@ const ConfettiWelcome = () => {
 
   useEffect(() => {
     if (!user || hasFired.current) return;
-    
-    // Only fire on fresh login (user transitions from null to logged in)
-    const wasLoggedOut = prevUser.current === null;
+
+    // Only celebrate an actual sign-in on this tab, not every reload of a
+    // restored preview session.
+    const justLoggedIn = sessionStorage.getItem('civicpulse_just_logged_in') === 'true';
     prevUser.current = user.id;
-    if (!wasLoggedOut) return;
+    hasFired.current = true;
+    if (!justLoggedIn) return;
+    sessionStorage.removeItem('civicpulse_just_logged_in');
 
     const lastLogin = localStorage.getItem('civicpulse_last_login');
     const isReturning = !!lastLogin;
     localStorage.setItem('civicpulse_last_login', new Date().toISOString());
     localStorage.setItem('civicpulse_returning', isReturning ? 'true' : 'false');
 
-    hasFired.current = true;
     setShowWelcome(true);
 
     // Fire confetti

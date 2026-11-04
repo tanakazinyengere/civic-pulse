@@ -1,8 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Issue, IssueCategory, IssueStatus } from '@/lib/mockData';
 import { withTimeout } from '@/lib/fetchWithTimeout';
 import { decodePhotosFromDescription } from '@/lib/photoMeta';
+import { getLocalReports, LOCAL_REPORTS_EVENT } from '@/lib/localReports';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface AuthorInfo {
   display_name: string | null;
@@ -19,14 +21,30 @@ const initials = (name: string) =>
     .join('') || 'CM';
 
 export const useRealReports = (city?: string | null) => {
-  const [reports, setReports] = useState<Issue[]>([]);
+  const { isDemo } = useAuth();
+  const [remoteReports, setRemoteReports] = useState<Issue[]>([]);
+  const [localReports, setLocalReports] = useState<Issue[]>(() => getLocalReports(city));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const refreshLocal = useCallback(() => {
+    setLocalReports(getLocalReports(city));
+  }, [city]);
+
   const fetchReports = useCallback(async () => {
     if (!city) return;
-    setLoading(true);
+
+    const local = getLocalReports(city);
+    setLocalReports(local);
     setError(null);
+
+    if (isDemo) {
+      setRemoteReports([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
 
     const query = supabase
       .from('reports')
@@ -47,14 +65,14 @@ export const useRealReports = (city?: string | null) => {
       queryError = result.error;
     } catch (timeoutErr: any) {
       console.error('Error fetching reports:', timeoutErr);
-      setError(timeoutErr.message || 'Failed to load reports.');
+      setError(local.length > 0 ? null : timeoutErr.message || 'Failed to load reports.');
       setLoading(false);
       return;
     }
 
     if (queryError) {
       console.error('Error fetching reports:', queryError);
-      setError('Failed to load reports. Please try again.');
+      setError(local.length > 0 ? null : 'Failed to load reports. Please try again.');
       setLoading(false);
       return;
     }
@@ -105,17 +123,24 @@ export const useRealReports = (city?: string | null) => {
       };
     });
 
-    setReports(mapped);
+    setRemoteReports(mapped);
     setLoading(false);
-  }, [city]);
+  }, [city, isDemo]);
 
   useEffect(() => {
     fetchReports();
   }, [fetchReports]);
 
+  // Local demo reports update instantly without a network round trip.
+  useEffect(() => {
+    refreshLocal();
+    window.addEventListener(LOCAL_REPORTS_EVENT, refreshLocal);
+    return () => window.removeEventListener(LOCAL_REPORTS_EVENT, refreshLocal);
+  }, [refreshLocal]);
+
   // Subscribe to realtime changes
   useEffect(() => {
-    if (!city) return;
+    if (!city || isDemo) return;
     const channel = supabase
       .channel(`reports-${city}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, () => {
@@ -123,7 +148,16 @@ export const useRealReports = (city?: string | null) => {
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [city, fetchReports]);
+  }, [city, fetchReports, isDemo]);
 
-  return { reports, loading, error, refetch: fetchReports };
+  const reports = useMemo(() => {
+    const seen = new Set<string>();
+    return [...localReports, ...remoteReports].filter((report) => {
+      if (seen.has(report.id)) return false;
+      seen.add(report.id);
+      return true;
+    });
+  }, [localReports, remoteReports]);
+
+  return { reports, loading, error, refetch: fetchReports, refreshLocal };
 };

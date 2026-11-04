@@ -351,11 +351,21 @@ export const popularCities: Record<string, { cities: { name: string; lat: number
   },
 };
 
+export const DEFAULT_LOCATION: UserLocation = {
+  country: 'Zimbabwe',
+  city: 'Harare',
+  lat: -17.83,
+  lng: 31.05,
+  zoom: 12,
+};
+
 export const getStoredLocation = (): UserLocation | null => {
   const stored = localStorage.getItem('civicpulse_location');
   if (!stored) return null;
   try {
-    return JSON.parse(stored);
+    const parsed = JSON.parse(stored) as UserLocation;
+    if (!parsed || typeof parsed.lat !== 'number' || typeof parsed.lng !== 'number') return null;
+    return parsed;
   } catch {
     return null;
   }
@@ -368,3 +378,166 @@ export const storeLocation = (location: UserLocation) => {
 export const clearLocation = () => {
   localStorage.removeItem('civicpulse_location');
 };
+
+const haversineKm = (aLat: number, aLng: number, bLat: number, bLng: number) => {
+  const toRad = (value: number) => (value * Math.PI) / 180;
+  const earth = 6371;
+  const dLat = toRad(bLat - aLat);
+  const dLng = toRad(bLng - aLng);
+  const lat1 = toRad(aLat);
+  const lat2 = toRad(bLat);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * earth * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+
+/** Find the nearest city in our catalogue (within 120 km) to raw coordinates. */
+export const nearestKnownCity = (
+  lat: number,
+  lng: number
+): { country: string; city: string; lat: number; lng: number; zoom: number; distanceKm: number } | null => {
+  let best: { country: string; city: string; lat: number; lng: number; zoom: number; distanceKm: number } | null = null;
+
+  Object.entries(popularCities).forEach(([country, group]) => {
+    group.cities.forEach((city) => {
+      const distanceKm = haversineKm(lat, lng, city.lat, city.lng);
+      if (!best || distanceKm < best.distanceKm) {
+        best = { country, city: city.name, lat: city.lat, lng: city.lng, zoom: city.zoom, distanceKm };
+      }
+    });
+  });
+
+  return best && best.distanceKm <= 120 ? best : null;
+};
+
+export const reverseGeocode = async (lat: number, lng: number): Promise<{ city: string; country: string } | null> => {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&zoom=10&accept-language=en`,
+      { headers: { Accept: 'application/json' }, signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (!response.ok) return null;
+    const data = await response.json();
+    const address = data.address ?? {};
+    const city =
+      address.city ||
+      address.town ||
+      address.village ||
+      address.municipality ||
+      address.county ||
+      address.state ||
+      '';
+    const country = address.country || '';
+    if (!city && !country) return null;
+    return { city: city || 'Your area', country: country || '' };
+  } catch {
+    return null;
+  }
+};
+
+export interface DetectedLocation extends UserLocation {
+  source: 'device' | 'fallback';
+  accuracyMeters?: number;
+}
+
+const DETECTION_CACHE_KEY = 'civicpulse_last_detection';
+const DETECTION_CACHE_MS = 1000 * 60 * 10;
+
+/**
+ * Ask the device for its position and turn it into a city/country pair.
+ * Resolves with the nearest known city, or the reverse-geocoded city, or null.
+ */
+export const detectDeviceLocation = (options?: { force?: boolean; timeout?: number }): Promise<DetectedLocation | null> => {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+
+  if (!options?.force) {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(DETECTION_CACHE_KEY) || 'null') as
+        | { at: number; location: DetectedLocation }
+        | null;
+      if (cached && Date.now() - cached.at < DETECTION_CACHE_MS) {
+        return Promise.resolve(cached.location);
+      }
+    } catch {
+      // ignore malformed cache
+    }
+  }
+
+  if (!navigator.geolocation) return Promise.resolve(null);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const timeoutMs = options?.timeout ?? 9000;
+
+    const finish = (value: DetectedLocation | null) => {
+      if (settled) return;
+      settled = true;
+      if (value) {
+        try {
+          sessionStorage.setItem(DETECTION_CACHE_KEY, JSON.stringify({ at: Date.now(), location: value }));
+        } catch {
+          // ignore storage failures
+        }
+      }
+      resolve(value);
+    };
+
+    const timer = setTimeout(() => finish(null), timeoutMs + 1000);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        clearTimeout(timer);
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracyMeters = position.coords.accuracy;
+
+        const known = nearestKnownCity(lat, lng);
+        if (known) {
+          finish({
+            country: known.country,
+            city: known.city,
+            lat,
+            lng,
+            zoom: known.zoom,
+            source: 'device',
+            accuracyMeters,
+          });
+          return;
+        }
+
+        const geocoded = await reverseGeocode(lat, lng);
+        finish({
+          country: geocoded?.country || '',
+          city: geocoded?.city || 'Your area',
+          lat,
+          lng,
+          zoom: 12,
+          source: 'device',
+          accuracyMeters,
+        });
+      },
+      () => {
+        clearTimeout(timer);
+        finish(null);
+      },
+      { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 300000 }
+    );
+  });
+};
+
+export const sameLocation = (a?: UserLocation | null, b?: UserLocation | null) => {
+  if (!a || !b) return false;
+  return (
+    a.city.trim().toLowerCase() === b.city.trim().toLowerCase() &&
+    a.country.trim().toLowerCase() === b.country.trim().toLowerCase()
+  );
+};
+
+export const formatCityCountry = (location?: UserLocation | null) => {
+  if (!location) return '';
+  return location.country ? `${location.city}, ${location.country}` : location.city;
+};
+
