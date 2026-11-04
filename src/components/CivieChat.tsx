@@ -16,21 +16,12 @@ const quickReplies = [
   { key: 'civie.q3', responseKey: 'civie.a3' },
 ];
 
-const botResponses: Record<string, string> = {
-  'how do i speak up?':
-    "Hit the **Report** button at the top — snap a pic, drop a pin, and your community will see it instantly. The more people rally behind it, the faster things get fixed.",
-  'what is civic pulse?':
-    "**Civic Pulse** is where everyday heroes like you power real change. Spot something? Say something. Rally your crew. Watch it get fixed. That's the vibe — real people, real impact.",
-  'how does advocacy work?':
-    'Use the upvote button to amplify concerns you back, and the downvote button to cool things down. The hotter the issue, the louder the signal to decision-makers.',
-};
-
-const getResponse = (text: string) => {
+const getResponse = (text: string, t: (key: string) => string) => {
   const normalized = text.toLowerCase().trim();
-  for (const [key, value] of Object.entries(botResponses)) {
-    if (normalized.includes(key.replace('?', '').trim())) return value;
-  }
-  return "Great question! Civic Pulse helps you report concerns, rally neighbours, and track fixes. Start by tapping **Report** and adding a photo of the issue.";
+  if (/(report|speak|signaler|rapport|ripoti|xela|bika|إبلاغ)/i.test(normalized)) return t('civie.a1');
+  if (/(civic pulse|what is|qu'est|nini|yintoni|ما هو)/i.test(normalized)) return t('civie.a2');
+  if (/(vote|upvote|advocacy|soutien|kura|vowuta|تصويت)/i.test(normalized)) return t('civie.a3');
+  return t('civie.fallback');
 };
 
 const CivieChat = () => {
@@ -47,7 +38,7 @@ const CivieChat = () => {
     const botMsg: Message = {
       id: `b-${Date.now()}`,
       role: 'assistant',
-      content: response || getResponse(text),
+      content: response || getResponse(text, t),
     };
     setMessages((current) => [...current, userMsg, botMsg]);
     setInput('');
@@ -140,7 +131,7 @@ const CivieChat = () => {
       <button
         onClick={() => setOpen(!open)}
         className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[9998] flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
-        aria-label={open ? t('common.close') : 'Open Civie chat'}
+        aria-label={open ? t('common.close') : t('civie.open')}
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
       </button>

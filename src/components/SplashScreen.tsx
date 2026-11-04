@@ -57,7 +57,7 @@ const SplashScreen = () => (
         transition={{ delay: 0.32 }}
         className="mt-1 text-xs font-medium uppercase tracking-[0.22em] text-white/50"
       >
-        Speak up. Step up. Power up.
+        Report it. Track it. Get it fixed.
       </motion.p>
 
       <motion.div
