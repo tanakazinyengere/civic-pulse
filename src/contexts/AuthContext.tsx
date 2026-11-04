@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { User, Session } from '@supabase/supabase-js';
 
@@ -180,7 +180,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const persistDemo = (next: StoredDemoSession) => {
+  const persistDemo = useCallback((next: StoredDemoSession) => {
     demoRef.current = next;
     try {
       localStorage.setItem(DEMO_KEY, JSON.stringify(next));
@@ -193,9 +193,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setProfile(next.profile);
     setRoles(next.profile.user_type === 'municipality' ? ['municipality'] : []);
     setLoading(false);
-  };
+  }, []);
 
-  const signInDemo = (input?: DemoSignInInput): DemoProfile => {
+  const signInDemo = useCallback((input?: DemoSignInInput): DemoProfile => {
     const existing = demoRef.current ?? readDemoSession() ?? readDemoIdentity();
     const email = input?.email?.trim() || existing?.user.email || 'hero@civicpulse.demo';
     const fallbackName = email.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Civic Hero';
@@ -212,9 +212,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     persistDemo({ user: nextUser, profile: nextProfile });
     return nextProfile;
-  };
+  }, [persistDemo]);
 
-  const updateDemoProfile = (patch: Partial<DemoProfile>) => {
+  // Stable identity matters: the location effect in Home depends on it, and a
+  // new function each render would restart location detection on every render.
+  const updateDemoProfile = useCallback((patch: Partial<DemoProfile>) => {
     const current = demoRef.current;
     if (!current) return;
     const nextProfile = { ...current.profile, ...patch };
@@ -227,9 +229,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       },
     } as User;
     persistDemo({ user: nextUser, profile: nextProfile });
-  };
+  }, [persistDemo]);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     demoRef.current = null;
     try {
       localStorage.removeItem(DEMO_KEY);
@@ -246,7 +248,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setRoles([]);
     setProfile(null);
     setLoading(false);
-  };
+  }, []);
 
   return (
     <AuthContext.Provider
