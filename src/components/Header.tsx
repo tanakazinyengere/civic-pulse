@@ -151,7 +151,7 @@ const Header = ({
 
   const searchField = (
     <div className="relative w-full">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <input
         value={searchValue}
         onChange={(event) => onSearchChange?.(event.target.value)}
@@ -160,7 +160,7 @@ const Header = ({
         }}
         placeholder={t('search.placeholder')}
         aria-label={t('search.placeholder')}
-        className="h-11 w-full rounded-full border border-border/70 bg-muted/60 pl-10 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40 focus:bg-card focus:ring-2 focus:ring-primary/15"
+        className="h-11 w-full rounded-full border border-border/70 bg-muted/60 ps-10 pe-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40 focus:bg-card focus:ring-2 focus:ring-primary/15"
       />
     </div>
   );
@@ -185,7 +185,7 @@ const Header = ({
                 />
               </svg>
             </span>
-            <span className="hidden min-w-0 flex-col text-left sm:flex">
+            <span className="hidden min-w-0 flex-col text-start sm:flex">
               <span className="font-heading text-sm font-bold leading-none tracking-tight text-foreground">
                 {t('app.name')}
               </span>
@@ -261,7 +261,7 @@ const Header = ({
                   >
                     <Bell className="h-5 w-5" />
                     {unread > 0 && (
-                      <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground">
+                      <span className="absolute end-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground">
                         {unread > 9 ? '9+' : unread}
                       </span>
                     )}
@@ -356,7 +356,7 @@ const Header = ({
                       setMenuOpen((value) => !value);
                       setNotificationsOpen(false);
                     }}
-                    className="flex h-10 items-center gap-1.5 rounded-full border bg-card pl-1 pr-1.5 transition-colors hover:bg-muted sm:pr-2"
+                    className="flex h-10 items-center gap-1.5 rounded-full border bg-card ps-1 pe-1.5 transition-colors hover:bg-muted sm:pe-2"
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
                   >
@@ -448,7 +448,7 @@ const Header = ({
                               await signOut();
                               navigate('/');
                             }}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                             role="menuitem"
                           >
                             <LogOut className="h-4 w-4" /> {t('nav.signout')}
@@ -482,7 +482,7 @@ const Header = ({
             >
               <div className="px-3 py-2.5">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     ref={mobileSearchRef}
                     value={searchValue}
@@ -492,12 +492,12 @@ const Header = ({
                     }}
                     placeholder={t('search.placeholder')}
                     aria-label={t('search.placeholder')}
-                    className="h-11 w-full rounded-full border border-border/70 bg-muted/60 pl-10 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary/40 focus:bg-card focus:ring-2 focus:ring-primary/15"
+                    className="h-11 w-full rounded-full border border-border/70 bg-muted/60 ps-10 pe-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary/40 focus:bg-card focus:ring-2 focus:ring-primary/15"
                   />
                   {searchValue && (
                     <button
                       onClick={() => onSearchChange?.('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                       aria-label={t('common.close')}
                     >
                       <X className="h-4 w-4" />
@@ -528,7 +528,7 @@ const MenuItem = ({
 }) => (
   <button
     onClick={onClick}
-    className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-muted"
+    className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm text-foreground transition-colors hover:bg-muted"
     role="menuitem"
   >
     <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />

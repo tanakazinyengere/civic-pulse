@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, MapPin, Send, ExternalLink, MessageCircle } from 'lucide-react';
+import { ArrowLeft, MapPin, Send, ArrowUpRight, MessageCircle, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 interface IssueDetailProps {
   issue: Issue;
   onBack: () => void;
+  showBack?: boolean;
 }
 
 const hasValidCoordinates = (issue: Issue) =>
@@ -23,12 +24,13 @@ const hasValidCoordinates = (issue: Issue) =>
   Number.isFinite(issue.lng) &&
   !(issue.lat === 0 && issue.lng === 0);
 
-const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
+const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
   const { t } = useLanguage();
   const { user, profile, isDemo, updateDemoProfile } = useAuth();
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState(issue.comments);
-  const commentsRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<'report' | 'comments'>('report');
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const statusLabel: Record<string, string> = {
     open: t('status.open'),
@@ -64,159 +66,199 @@ const IssueDetail = ({ issue, onBack }: IssueDetailProps) => {
     }
   };
 
-  const scrollToComments = () => {
-    commentsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openComments = () => {
+    setTab('comments');
+    rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // The location is the report's own pin, so it opens the exact spot rather
+  // than a search result. No separate "Open map" control is needed.
   const mapUrl = hasValidCoordinates(issue)
-    ? `https://www.openstreetmap.org/?mlat=${issue.lat}&mlon=${issue.lng}#map=17/${issue.lat}/${issue.lng}`
-    : `https://www.openstreetmap.org/search?query=${encodeURIComponent(issue.location)}`;
+    ? `https://www.google.com/maps/search/?api=1&query=${issue.lat},${issue.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(issue.location)}`;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="space-y-4"
-    >
-      <button
-        onClick={onBack}
-        className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        {t('issue.back')}
-      </button>
+    <div ref={rootRef} className="space-y-4">
+      {showBack && (
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          {t('issue.back')}
+        </button>
+      )}
 
-      <div className="civic-card overflow-hidden">
-        {issue.photos.length > 0 && (
-          <div className="flex overflow-x-auto gap-0.5">
-            {issue.photos.map((photo, i) => (
-              <div key={`${photo.url}-${i}`} className="relative h-48 min-w-[200px] flex-1">
-                <img src={photo.url} alt={`Report evidence ${i + 1}`} className="w-full h-full object-cover" />
-                {photo.lat !== null && photo.lng !== null && (
-                  <div className="absolute bottom-2 left-2 bg-foreground/70 text-background text-[10px] px-2 py-1 rounded-md flex items-center gap-1 backdrop-blur-sm">
-                    <MapPin className="w-2.5 h-2.5" />
-                    {photo.lat.toFixed(4)}, {photo.lng.toFixed(4)}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="p-5 space-y-4">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-              <CategoryIcon category={issue.category} className="w-4 h-4" />
-              {t(`category.${issue.category}`)}
-            </span>
-            <span
-              className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-              style={{ backgroundColor: statusColors[issue.status] + '18', color: statusColors[issue.status] }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusColors[issue.status] }} />
-              {statusLabel[issue.status]}
-            </span>
-          </div>
-
-          <h2 className="text-xl font-bold font-heading text-card-foreground">{issue.title}</h2>
-
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
-              {issue.authorAvatar}
-            </div>
-            <span>{issue.author}</span>
-            <span>·</span>
-            <span>{issue.createdAt}</span>
-          </div>
-
-          <p className="text-card-foreground/80 leading-relaxed text-sm">{issue.description}</p>
-
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <MapPin className="w-4 h-4 shrink-0" />
-              <span>{issue.location}</span>
-            </div>
-            <a
-              href={mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-xs text-primary hover:underline shrink-0"
-            >
-              <ExternalLink className="w-3 h-3" />
-              {t('issue.openMap')}
-            </a>
-          </div>
-
-          <div className="pt-3 border-t">
-            <VoteButtons
-              issueId={issue.id}
-              issueTitle={issue.title}
-              initialUpvotes={issue.upvotes}
-              initialDownvotes={issue.downvotes}
-              commentsCount={issue.isDemo ? comments.length : 0}
-              onCommentClick={scrollToComments}
-            />
-          </div>
-        </div>
+      {/* Report / Comments tabs */}
+      <div className="flex gap-1 rounded-2xl border bg-muted/50 p-1">
+        <button
+          onClick={() => setTab('report')}
+          aria-pressed={tab === 'report'}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+            tab === 'report' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+          }`}
+        >
+          <FileText className="h-3.5 w-3.5" />
+          {t('issue.reportTab')}
+        </button>
+        <button
+          onClick={openComments}
+          aria-pressed={tab === 'comments'}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+            tab === 'comments' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+          }`}
+        >
+          <MessageCircle className="h-3.5 w-3.5" />
+          {t('issue.comments', { count: String(issue.isDemo ? comments.length : 0) })}
+        </button>
       </div>
 
-      {/* Comments */}
-      <div ref={commentsRef} className="civic-card p-5 space-y-4 scroll-mt-24">
-        {issue.isDemo ? (
-          <>
-            <h3 className="font-heading font-semibold text-card-foreground flex items-center gap-2">
-              <MessageCircle className="w-4 h-4" />
-              {t('issue.comments', { count: String(comments.length) })}
-            </h3>
-
-            <AnimatePresence>
-              {comments.map((c) => (
-                <motion.div
-                  key={c.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex gap-3 py-3 border-b last:border-0"
-                >
-                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-semibold text-secondary-foreground shrink-0">
-                    {c.avatar}
+      {tab === 'report' ? (
+        <>
+          <div className="civic-card overflow-hidden">
+            {issue.photos.length > 0 && (
+              <div className="flex gap-0.5 overflow-x-auto">
+                {issue.photos.map((photo, i) => (
+                  <div key={`${photo.url}-${i}`} className="relative h-56 min-w-[220px] flex-1">
+                    <img src={photo.url} alt={`Report evidence ${i + 1}`} className="h-full w-full object-cover" />
+                    {photo.lat !== null && photo.lng !== null && (
+                      <div className="absolute bottom-2 start-2 flex items-center gap-1 rounded-md bg-foreground/70 px-2 py-1 text-[10px] text-background backdrop-blur-sm">
+                        <MapPin className="h-2.5 w-2.5" />
+                        {photo.lat.toFixed(4)}, {photo.lng.toFixed(4)}
+                      </div>
+                    )}
                   </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-card-foreground">{c.author}</span>
-                      <span className="text-xs text-muted-foreground">{c.createdAt}</span>
-                    </div>
-                    <p className="text-sm text-card-foreground/80">{c.text}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-
-            {comments.length === 0 && (
-              <p className="text-sm text-muted-foreground py-4 text-center">{t('issue.noComments')}</p>
+                ))}
+              </div>
             )}
 
-            <div className="flex gap-2 pt-2">
-              <Textarea
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                placeholder={t('issue.addComment')}
-                className="min-h-[60px] resize-none bg-secondary/50"
-                maxLength={1000}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleComment(); }
-                }}
-              />
-              <Button onClick={handleComment} disabled={!comment.trim()} size="icon" className="shrink-0 self-end">
-                <Send className="w-4 h-4" />
-              </Button>
+            <div className="space-y-4 p-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                  <CategoryIcon category={issue.category} className="h-4 w-4" />
+                  {t(`category.${issue.category}`)}
+                </span>
+                <span
+                  className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+                  style={{ backgroundColor: statusColors[issue.status] + '18', color: statusColors[issue.status] }}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: statusColors[issue.status] }} />
+                  {statusLabel[issue.status]}
+                </span>
+              </div>
+
+              <h2 className="font-heading text-xl font-bold text-card-foreground">{issue.title}</h2>
+
+              {/* Location sits directly under the title and opens the pin */}
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex max-w-full items-start gap-1.5 text-sm text-primary hover:underline"
+              >
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                <span className="min-w-0 break-words">{issue.location}</span>
+                <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70 transition-transform group-hover:-translate-y-0.5" />
+              </a>
+
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                  {issue.authorAvatar}
+                </div>
+                <span>{issue.author}</span>
+                <span>·</span>
+                <span>{issue.createdAt}</span>
+              </div>
+
+              <p className="text-sm leading-relaxed text-card-foreground/80">{issue.description}</p>
+
+              <div className="border-t pt-3">
+                <VoteButtons
+                  issueId={issue.id}
+                  issueTitle={issue.title}
+                  initialUpvotes={issue.upvotes}
+                  initialDownvotes={issue.downvotes}
+                  commentsCount={issue.isDemo ? comments.length : 0}
+                  onCommentClick={openComments}
+                />
+              </div>
             </div>
-          </>
-        ) : (
-          <ReportComments reportId={issue.id} />
-        )}
-      </div>
-    </motion.div>
+          </div>
+
+          <div className="civic-card p-5">
+            <button
+              onClick={openComments}
+              className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground"
+            >
+              <span className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4" />
+                {t('issue.comments', { count: String(issue.isDemo ? comments.length : 0) })}
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+            </button>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t('issue.commentsHint')}</p>
+          </div>
+        </>
+      ) : (
+        <div className="civic-card space-y-4 p-5">
+          {issue.isDemo ? (
+            <>
+              <h3 className="flex items-center gap-2 font-heading font-semibold text-card-foreground">
+                <MessageCircle className="h-4 w-4" />
+                {t('issue.comments', { count: String(comments.length) })}
+              </h3>
+
+              <AnimatePresence>
+                {comments.map((c) => (
+                  <motion.div
+                    key={c.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex gap-3 border-b py-3 last:border-0"
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+                      {c.avatar}
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-card-foreground">{c.author}</span>
+                        <span className="text-xs text-muted-foreground">{c.createdAt}</span>
+                      </div>
+                      <p className="text-sm text-card-foreground/80">{c.text}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+
+              {comments.length === 0 && (
+                <p className="py-4 text-center text-sm text-muted-foreground">{t('issue.noComments')}</p>
+              )}
+
+              <div className="flex gap-2 pt-2">
+                <Textarea
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder={t('issue.addComment')}
+                  className="min-h-[60px] resize-none bg-secondary/50"
+                  maxLength={1000}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleComment();
+                    }
+                  }}
+                />
+                <Button onClick={handleComment} disabled={!comment.trim()} size="icon" className="shrink-0 self-end">
+                  <Send className="h-4 w-4 rtl:-scale-x-100" />
+                </Button>
+              </div>
+            </>
+          ) : (
+            <ReportComments reportId={issue.id} />
+          )}
+        </div>
+      )}
+    </div>
   );
 };
 

@@ -226,7 +226,7 @@ const ProfileEditor = () => {
             className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label={t('back')}
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
           </button>
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-heading text-base font-bold text-foreground">{t('profile.title')}</h1>
@@ -274,7 +274,7 @@ const ProfileEditor = () => {
                 onChange={handleFileChange}
                 className="hidden"
               />
-              <div className="mb-1 text-right">
+              <div className="mb-1 text-end">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('profile.level')}
                 </p>
@@ -404,7 +404,7 @@ const ProfileEditor = () => {
                 <button
                   key={report.id}
                   onClick={() => navigate(`/dashboard?issue=${encodeURIComponent(report.id)}`)}
-                  className="flex w-full items-center gap-3 rounded-2xl border bg-card p-2.5 text-left transition-shadow hover:shadow-md"
+                  className="flex w-full items-center gap-3 rounded-2xl border bg-card p-2.5 text-start transition-shadow hover:shadow-md"
                 >
                   {report.photos?.[0] ? (
                     <img
@@ -426,7 +426,7 @@ const ProfileEditor = () => {
                       {report.location}
                     </span>
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                 </button>
               ))}
             </div>
@@ -470,7 +470,7 @@ const ProfileEditor = () => {
               className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
             >
               {t('profile.openCity')}
-              <ChevronRight className="h-3 w-3" />
+              <ChevronRight className="h-3 w-3 rtl:rotate-180" />
             </button>
           </div>
           <StatsBar issues={cityIssues} />
@@ -520,7 +520,7 @@ const ProfileEditor = () => {
               className="min-h-[90px] rounded-xl"
               maxLength={280}
             />
-            <p className="text-right text-[10px] text-muted-foreground">{bio.length}/280</p>
+            <p className="text-end text-[10px] text-muted-foreground">{bio.length}/280</p>
           </div>
         </section>
 
@@ -540,13 +540,13 @@ const ProfileEditor = () => {
                 {field.label}
               </label>
               <div className="relative">
-                <field.icon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <field.icon className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id={`profile-${field.id}`}
                   value={field.value}
                   onChange={(event) => field.set(event.target.value)}
                   placeholder={field.placeholder}
-                  className="h-11 rounded-xl pl-9"
+                  className="h-11 rounded-xl ps-9"
                   inputMode="url"
                   maxLength={200}
                 />

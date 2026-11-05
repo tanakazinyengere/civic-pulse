@@ -84,6 +84,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [processingPhotos, setProcessingPhotos] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [anonymous, setAnonymous] = useState(false);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
@@ -335,8 +336,9 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     submittingRef.current = true;
     setSubmitting(true);
 
-    const author =
-      profile?.display_name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'Resident';
+    const author = anonymous
+      ? t('report.anonymous')
+      : profile?.display_name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'Resident';
 
     if (isDemo) {
       try {
@@ -593,7 +595,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                     <div key={photo.id} className="group relative h-20 w-20 overflow-hidden rounded-lg border">
                       <img src={photo.dataUrl} alt="Report evidence preview" className="h-full w-full object-cover" />
                       {photo.lat !== null && photo.lng !== null && (
-                        <div className="absolute bottom-0 left-0 right-0 flex items-center gap-0.5 bg-foreground/60 px-1 py-0.5 text-[8px] text-background">
+                        <div className="absolute inset-x-0 bottom-0 flex items-center gap-0.5 bg-foreground/60 px-1 py-0.5 text-[8px] text-background">
                           <MapPin className="h-2 w-2" />
                           {sourceLabel[photo.source]}
                         </div>
@@ -602,7 +604,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                         type="button"
                         aria-label={t('report.removePhoto')}
                         onClick={() => setPhotos(photos.filter((item) => item.id !== photo.id))}
-                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-foreground/70 text-background opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
+                        className="absolute end-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-foreground/70 text-background opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -667,6 +669,22 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                   </p>
                 )}
               </div>
+
+              {/* Anonymous posting */}
+              <label className="flex items-start gap-2.5 rounded-2xl border bg-secondary/30 p-3">
+                <input
+                  type="checkbox"
+                  checked={anonymous}
+                  onChange={(event) => setAnonymous(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-input"
+                />
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-card-foreground">{t('report.anonymous')}</span>
+                  <span className="mt-0.5 block text-[10px] leading-snug text-muted-foreground">
+                    {t('report.anonymousHint')}
+                  </span>
+                </span>
+              </label>
 
               <Button
                 type="submit"

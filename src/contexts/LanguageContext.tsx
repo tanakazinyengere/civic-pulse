@@ -391,6 +391,12 @@ const translations: Record<string, Record<string, string>> = {
     // Auth
     'auth.title': 'Welcome to Civic Pulse',
     'auth.subtitle': 'One tap and you are in. No passwords while we are in preview.',
+    'auth.signUpSubtitle': 'Create your account to report concerns and follow every fix.',
+    'auth.signInSubtitle': 'Sign back in to keep tracking your reports.',
+    'auth.createAccount': 'Create account',
+    'auth.signIn': 'Sign in',
+    'auth.emailRequired': 'Enter your email to continue.',
+    'auth.noAccount': 'No account found on this device for that email. Create one instead.',
     'auth.continue': 'Continue',
     'auth.continueGoogle': 'Continue with Google',
     'auth.continueApple': 'Continue with Apple',
@@ -450,6 +456,8 @@ const translations: Record<string, Record<string, string>> = {
     'report.locationReady': 'Pinned to this report',
     'report.geotagNote': 'Each photo is pinned with its own GPS location. No address typing needed.',
     'report.xpEarned': '+{points} XP',
+    'report.anonymous': 'Post anonymously',
+    'report.anonymousHint': 'Your name and profile stay private on this report. The location still appears.',
     'report.locationUnavailable': 'We could not detect a precise location yet. Your saved city will be used.',
 
     // Categories & status
@@ -468,6 +476,10 @@ const translations: Record<string, Record<string, string>> = {
     'issue.geotagged': 'Geotagged',
     'issue.more': '+{count} more',
     'issue.back': 'Back to issues',
+    'issue.reportTab': 'Report',
+    'issue.readMore': 'Read more',
+    'issue.showLess': 'Show less',
+    'issue.commentsHint': 'See what neighbours are saying and add your own context.',
     'issue.openMap': 'Open map',
     'issue.comments': 'Comments ({count})',
     'issue.noComments': 'No comments yet. Be the first!',

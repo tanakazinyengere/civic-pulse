@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeft,
   Box,
   ChevronDown,
   ChevronUp,
@@ -322,7 +323,7 @@ const Index = () => {
         leaderboardUnlocked={leaderboardUnlocked}
       />
 
-      <main className="relative min-h-0 flex-1 overflow-hidden">
+      <main className="relative isolate min-h-0 flex-1 overflow-hidden">
         {/* Full-bleed map */}
         <div className="absolute inset-0">
           <IssueMap
@@ -567,7 +568,7 @@ const Index = () => {
           )}
         </AnimatePresence>
 
-        {/* Report detail */}
+        {/* Report detail — its own tab, header replaced */}
         <AnimatePresence>
           {selectedIssue && (
             <motion.div
@@ -575,10 +576,26 @@ const Index = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 24 }}
               transition={{ duration: 0.22 }}
-              className="absolute inset-0 z-[600] overflow-y-auto bg-background"
+              className="fixed inset-0 z-[1400] flex flex-col overflow-y-auto bg-background"
             >
-              <div className="mx-auto max-w-2xl px-4 pb-24 pt-4">
-                <IssueDetail issue={selectedIssue} onBack={() => setSelectedIssueId(null)} />
+              <div className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-3 backdrop-blur-xl">
+                <button
+                  onClick={() => setSelectedIssueId(null)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  aria-label={t('issue.back')}
+                >
+                  <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-heading text-sm font-bold text-foreground">{t('header.report')}</p>
+                  <p className="truncate text-[10px] text-muted-foreground">{selectedIssue.location}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">
+                  {t(`category.${selectedIssue.category}`)}
+                </span>
+              </div>
+              <div className="mx-auto w-full max-w-2xl px-4 pb-24 pt-4">
+                <IssueDetail issue={selectedIssue} onBack={() => setSelectedIssueId(null)} showBack={false} />
               </div>
             </motion.div>
           )}

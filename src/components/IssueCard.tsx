@@ -1,4 +1,5 @@
-import { MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { type Issue, statusColors } from '@/lib/mockData';
 import CategoryIcon from '@/components/CategoryIcon';
@@ -12,6 +13,7 @@ interface IssueCardProps {
 
 const IssueCard = ({ issue, onClick }: IssueCardProps) => {
   const { t } = useLanguage();
+  const [expanded, setExpanded] = useState(false);
   const photos = issue.photos ?? [];
   const comments = issue.comments ?? [];
   const statusLabel: Record<string, string> = {
@@ -19,6 +21,7 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
     'in-progress': t('status.inProgress'),
     resolved: t('status.resolved'),
   };
+  const isLong = (issue.description?.length ?? 0) > 110;
 
   return (
     <motion.div
@@ -29,52 +32,75 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
       onClick={() => onClick(issue.id)}
     >
       {photos.length > 0 && (
-        <div className="h-36 overflow-hidden relative">
-          <img src={photos[0].url} alt={issue.title} className="w-full h-full object-cover" />
+        <div className="relative h-56 overflow-hidden sm:h-64">
+          <img src={photos[0].url} alt={issue.title} className="h-full w-full object-cover" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
           {photos[0].lat !== null && photos[0].lng !== null && (
-            <div className="absolute bottom-2 left-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5 backdrop-blur-sm">
-              <MapPin className="w-2 h-2" />
+            <div className="absolute bottom-2 start-2 flex items-center gap-0.5 rounded bg-foreground/60 px-1.5 py-0.5 text-[9px] text-background backdrop-blur-sm">
+              <MapPin className="h-2 w-2" />
               {t('issue.geotagged')}
             </div>
           )}
           {photos.length > 1 && (
-            <div className="absolute bottom-2 right-2 bg-foreground/60 text-background text-[9px] px-1.5 py-0.5 rounded backdrop-blur-sm">
+            <div className="absolute bottom-2 end-2 rounded bg-foreground/60 px-1.5 py-0.5 text-[9px] text-background backdrop-blur-sm">
               {t('issue.more', { count: String(photos.length - 1) })}
             </div>
           )}
-        </div>
-      )}
-      <div className="p-4 space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CategoryIcon category={issue.category} className="w-4 h-4 text-primary" />
-            <span className="text-xs font-medium text-muted-foreground">
-              {t(`category.${issue.category}`)}
-            </span>
-          </div>
           <span
-            className="text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"
+            className="absolute start-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm"
             style={{
-              backgroundColor: statusColors[issue.status] + '18',
-              color: statusColors[issue.status],
+              backgroundColor: `${statusColors[issue.status]}E6`,
+              color: '#fff',
             }}
           >
             {statusLabel[issue.status]}
           </span>
         </div>
-
-        <h3 className="font-heading font-semibold text-card-foreground leading-snug text-sm">
-          {issue.title}
-        </h3>
-
-        <p className="text-xs text-muted-foreground line-clamp-2">{issue.description}</p>
-
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MapPin className="w-3 h-3" />
-          <span>{issue.location}</span>
+      )}
+      <div className="space-y-3 p-4">
+        <div className="flex items-center gap-2">
+          <CategoryIcon category={issue.category} className="h-4 w-4 text-primary" />
+          <span className="text-xs font-medium text-muted-foreground">{t(`category.${issue.category}`)}</span>
+          {photos.length === 0 && (
+            <span
+              className="ml-auto rounded-full px-2.5 py-1 text-[11px] font-semibold"
+              style={{
+                backgroundColor: statusColors[issue.status] + '18',
+                color: statusColors[issue.status],
+              }}
+            >
+              {statusLabel[issue.status]}
+            </span>
+          )}
+          {photos.length > 0 && (
+            <span className="ml-auto text-[10px] text-muted-foreground">{issue.createdAt}</span>
+          )}
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t">
+        <h3 className="font-heading text-base font-semibold leading-snug text-card-foreground">{issue.title}</h3>
+
+        <p className={`text-xs leading-relaxed text-muted-foreground ${expanded ? '' : 'line-clamp-2'}`}>
+          {issue.description}
+        </p>
+        {isLong && (
+          <button
+            onClick={(event) => {
+              event.stopPropagation();
+              setExpanded((value) => !value);
+            }}
+            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+          >
+            {expanded ? t('issue.showLess') : t('issue.readMore')}
+            {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          </button>
+        )}
+
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <MapPin className="h-3 w-3 shrink-0" />
+          <span className="truncate">{issue.location}</span>
+        </div>
+
+        <div className="flex items-center justify-between border-t pt-2">
           <VoteButtons
             issueId={issue.id}
             issueTitle={issue.title}
@@ -84,7 +110,7 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
             compact
             onCommentClick={() => onClick(issue.id)}
           />
-          <span className="text-xs text-muted-foreground">{issue.createdAt}</span>
+          <span className="text-xs text-muted-foreground">{issue.author}</span>
         </div>
       </div>
     </motion.div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -75,6 +75,13 @@ const FirstLaunchGate = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+const ChatGate = () => {
+  const { pathname } = useLocation();
+  // Civie belongs on Home and the Help centre, not on every screen.
+  if (pathname !== '/dashboard' && pathname !== '/faq') return null;
+  return <CivieChat />;
+};
+
 const App = () => (
   <ThemeProvider>
     <LanguageProvider>
@@ -103,7 +110,7 @@ const App = () => (
                     <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
-                  <CivieChat />
+                  <ChatGate />
                   <CookieConsent />
                 </FirstLaunchGate>
               </GhostGuideProvider>
