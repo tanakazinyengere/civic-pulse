@@ -60,6 +60,13 @@ const keyFallbacks: Record<string, string[]> = {
   'landing.donate.cta': ['donate'],
   'landing.donate.title': ['app.tagline'],
   'landing.partners.cta': ['app.tagline'],
+  // Map and status chrome exists in every pack under these older names, so
+  // smaller language packs still feel translated on the dashboard.
+  'status.open': ['stats.open'],
+  'status.inProgress': ['stats.inProgress'],
+  'status.resolved': ['stats.resolved'],
+  'map.showMap': ['map'],
+  'map.showList': ['list'],
 };
 
 const translations: Record<string, Record<string, string>> = {
