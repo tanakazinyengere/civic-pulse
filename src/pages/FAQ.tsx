@@ -12,7 +12,7 @@ const faqs = [
   { q: 'How do I report a concern?', a: 'Once logged in, tap the Report button in the header. Pick a category, describe the issue, drop a pin or use your GPS location, snap a photo, and submit.' },
   { q: 'Do I need to create an account?', a: 'You can browse the map without an account. But to report issues, vote, comment, or earn civic points, you will need to sign up. It takes less than a minute!' },
   { q: 'How does voting work?', a: 'Every concern has upvote and downvote buttons. Upvoting signals that the issue matters to more people, pushing it higher on the priority list.' },
-  { q: 'What are Civic Points and Levels?', a: 'Every action you take - reporting, voting, commenting - earns you Civic Points. As you accumulate points, you level up from Newcomer all the way to Civic Hero.' },
+  { q: 'What are Civic Points and Levels?', a: 'Every action you take - reporting, voting, commenting - earns you Civic Points. As you accumulate points, you level up from Newcomer all the way to Civic Leader.' },
   { q: 'What are Active Missions?', a: 'Active Missions are community-wide goals like mapping all broken streetlights. When you contribute to a mission, you help the whole community reach its goal faster.' },
   { q: 'Can municipalities use Civic Pulse?', a: 'Absolutely! Municipalities can sign up with a dedicated account type to respond to community concerns and update issue statuses. We also offer an Embed plan for website integration.' },
   { q: 'How do I share my impact on LinkedIn?', a: 'Visit your Civic Dashboard and click Share Your Civic Leadership Card. This generates a professional card showing your level and impact stats.' },

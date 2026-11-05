@@ -198,7 +198,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signInDemo = useCallback((input?: DemoSignInInput): DemoProfile => {
     const existing = demoRef.current ?? readDemoSession() ?? readDemoIdentity();
     const email = input?.email?.trim() || existing?.user.email || 'hero@civicpulse.demo';
-    const fallbackName = email.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Civic Hero';
+    const fallbackName = email.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Resident';
     const name = (input?.displayName?.trim() || existing?.profile.display_name || fallbackName).replace(/\b\w/g, (c) => c.toUpperCase());
     const type = input?.userType || existing?.profile.user_type || 'general';
 

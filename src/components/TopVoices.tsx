@@ -33,7 +33,7 @@ const TopVoices = ({ issues }: TopVoicesProps) => {
   const { user, profile } = useAuth();
 
   const displayName =
-    profile?.display_name || user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'Civic Hero';
+    profile?.display_name || user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'Resident';
   const homeCity = profile?.city || issues.find((issue) => !issue.isDemo)?.city || issues[0]?.city || '';
 
   const leaderboard = useMemo<LeaderboardEntry[]>(() => {

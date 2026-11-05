@@ -16,7 +16,6 @@ import {
   Newspaper,
   Quote,
   Radio,
-  Share2,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -735,7 +734,7 @@ const Landing = () => {
               onClick={() => setDonateOpen(true)}
               className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 px-6 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 sm:w-auto"
             >
-              <Share2 className="h-4 w-4" />
+              <Heart className="h-4 w-4" />
               {t('landing.donate.cta')}
             </button>
           </div>

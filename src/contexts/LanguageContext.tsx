@@ -376,7 +376,7 @@ const translations: Record<string, Record<string, string>> = {
     'onboarding.s1.title': 'See something broken?',
     'onboarding.s1.desc':
       'Report potholes, water outages, sewage and more with a photo and an exact location.',
-    'onboarding.s2.title': 'Rally your neighbours',
+    'onboarding.s2.title': 'Bring your neighbours in',
     'onboarding.s2.desc': 'Upvotes turn quiet concerns into priorities. Every voice adds weight.',
     'onboarding.s3.title': 'Track it. Own it.',
     'onboarding.s3.desc':
@@ -623,9 +623,9 @@ const translations: Record<string, Record<string, string>> = {
     'auth.password': 'Mot de passe',
     'auth.yourName': 'Ton nom',
     'auth.namePlaceholder': 'Comment on t\'appelle ?',
-    'auth.civicHero': 'Héros civique',
+    'auth.civicHero': 'Résident',
     'auth.municipality': 'Municipalité',
-    'auth.speakUpRally': 'Signale & mobilise',
+    'auth.speakUpRally': 'Signale les problèmes',
     'auth.respondResolve': 'Réponds & résous',
     'auth.joiningAs': 'Je rejoins en tant que...',
     'auth.newHere': 'Nouveau ici ? Rejoins le mouvement',
@@ -1913,7 +1913,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'Signalement civique pour les quartiers africains',
     'landing.title': 'Signale. Suis. Fais réparer.',
     'landing.subtitle':
-      "Signale une infrastructure cassée avec une photo et la position exacte. Tes voisins peuvent confirmer, et chacun suit l’avancement jusqu’à la réparation.",
+      "Une photo. Une épingle. Suis-le jusqu'à la réparation.",
     'landing.cta': 'Commencer',
     'landing.secondary': 'Voir comment ça marche',
     'landing.trust': 'Gratuit · Sans inscription de la ville · Fonctionne sur tout téléphone',
@@ -2023,7 +2023,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'Reportagem cívica para bairros africanos',
     'landing.title': 'Relata. Acompanha. Resolve.',
     'landing.subtitle':
-      'Relata infraestruturas danificadas com foto e localização exata. Os vizinhos podem apoiar e todos acompanham até à resolução.',
+      'Uma foto. Um alfinete. Acompanha até estar resolvido.',
     'landing.cta': 'Começar',
     'landing.secondary': 'Ver como funciona',
     'landing.trust': 'Gratuito · Sem registo da cidade · Funciona em qualquer telefone',
@@ -2133,7 +2133,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'Uripoti wa kiraia kwa mitaa ya Afrika',
     'landing.title': 'Ripoti. Fuatilia. Irekebishwe.',
     'landing.subtitle':
-      'Ripoti miundombinu iliyoharibika kwa picha na mahali kamili. Majirani wanaweza kuunga mkono, na kila mtu anafuatilia hadi irekebishwe.',
+      'Picha moja. Pini moja. Fuatilia hadi kirekebishwe.',
     'landing.cta': 'Anza',
     'landing.secondary': 'Ona inavyofanya kazi',
     'landing.trust': 'Bure · Hakuna usajili wa jiji · Inafanya kazi kwa simu yoyote',
@@ -2243,7 +2243,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'إبلاغ مدني لأحياء أفريقيا',
     'landing.title': 'أبلِغ. تابع. ليُصلَح.',
     'landing.subtitle':
-      'أبلِغ عن بنية متضررة بصورة وموقع دقيق. يستطيع الجيران دعم البلاغ، ويمكن للجميع متابعة الحالة حتى الإصلاح.',
+      'صورة واحدة. دبوس واحد. تابع حتى الإصلاح.',
     'landing.cta': 'ابدأ',
     'landing.secondary': 'كيف يعمل',
     'landing.trust': 'مجاني · دون تسجيل المدينة · يعمل على أي هاتف',
@@ -2350,7 +2350,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'Ripoti yenharaunda dzemuAfrica',
     'landing.title': 'Ripoti. Tevedzera. Gadzirisa.',
     'landing.subtitle':
-      'Ripoti zvivakwa zvakaputsika nemufananidzo nenzvimbo chaiyo. Vavakidzani vanogona kutsigira, uye wese anotevedzera kusvika zvagadziriswa.',
+      'Mufananidzo mumwe. Pini imwe. Tevedzera kusvika zvagadziriswa.',
     'landing.cta': 'Tangisa',
     'landing.secondary': 'Ona mashandiro acho',
     'landing.trust': 'Yemahara · Hapana kunyoresa guta · Inoshanda pafoni ipi neipi',
@@ -2460,7 +2460,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'Ukubika komphakathi emazweni ase-Afrika',
     'landing.title': 'Bika. Landelela. Lungisa.',
     'landing.subtitle':
-      'Bika izakhiwo ezephukileyo ngesithombe nendawo eqondileyo. Omakhelwane bangasekela, futhi wonke umuntu ulandelela kuze kulungiswe.',
+      'Isithombe esisodwa. Iphini elilodwa. Landelela kuze kulungiswe.',
     'landing.cta': 'Qala',
     'landing.secondary': 'Bona ukuthi kusebenza njani',
     'landing.trust': 'Mahhala · Akukho ukubhalisa kwedolobha · Kusebenza kuyo yonke ifoni',
@@ -2570,7 +2570,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'Ukubika komphakathi emazweni ase-Afrika',
     'landing.title': 'Bika. Landela. Lungisa.',
     'landing.subtitle':
-      'Bika izakhiwo eziphukile ngesithombe nendawo eqondile. Omakhelwane bangasekela, futhi wonke umuntu ulandela kuze kulungiswe.',
+      'Isithombe esisodwa. Iphini elilodwa. Landela kuze kulungiswe.',
     'landing.cta': 'Qala',
     'landing.secondary': 'Bona ukuthi kusebenza kanjani',
     'landing.trust': 'Mahhala · Akukho ukubhalisa kwedolobha · Kusebenza kuyo yonke ifoni',
@@ -2680,7 +2680,7 @@ const landingPacks: Record<string, Record<string, string>> = {
     'landing.eyebrow': 'Ukuxela koluntu kwiindawo zaseAfrika',
     'landing.title': 'Xela. Landela. Lungisa.',
     'landing.subtitle':
-      'Xela izakhiwo eziphukileyo ngomfanekiso nendawo echanekileyo. Abamelwane bangaxhasa, kwaye wonke umntu alandele de kulungiswe.',
+      'Umfanekiso omnye. Isikhonkwane esinye. Landelela de kulungiswe.',
     'landing.cta': 'Qala',
     'landing.secondary': 'Bona ukuba kusebenza njani',
     'landing.trust': 'Mahala · Akukho ukubhalisa kwesixeko · Kusebenza kuyo yonke ifowuni',

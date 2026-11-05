@@ -10,6 +10,7 @@ import {
   Lightbulb,
   LogOut,
   Moon,
+  ScrollText,
   ShieldCheck,
   Sun,
   User,
@@ -75,7 +76,7 @@ const SettingsSheet = ({ open, onClose }: SettingsSheetProps) => {
     { icon: Handshake, label: t('nav.sponsors'), path: '/sponsors' },
     { icon: CircleHelp, label: t('nav.help'), path: '/faq' },
     { icon: ShieldCheck, label: t('footer.privacy'), path: '/privacy' },
-    { icon: ShieldCheck, label: t('footer.terms'), path: '/terms' },
+    { icon: ScrollText, label: t('footer.terms'), path: '/terms' },
   ];
 
   return (
@@ -229,8 +230,8 @@ const SettingsSheet = ({ open, onClose }: SettingsSheetProps) => {
                       aria-label={t('settings.tutorials')}
                     >
                       <span
-                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                          tutorialMode ? 'translate-x-[1.375rem]' : 'translate-x-0.5'
+                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[inset-inline-start] duration-200 ${
+                          tutorialMode ? 'start-[1.375rem]' : 'start-0.5'
                         }`}
                       />
                     </button>

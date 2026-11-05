@@ -72,7 +72,7 @@ const OnboardingSlides = ({ onDone }: OnboardingSlidesProps) => {
                 <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl" />
                 <div className="relative">
                   {index === 0 && <ReportVisual />}
-                  {index === 1 && <RallyVisual />}
+                  {index === 1 && <NeighboursVisual />}
                   {index === 2 && <RankVisual />}
                 </div>
               </div>
@@ -160,7 +160,7 @@ const ReportVisual = () => (
   </div>
 );
 
-const RallyVisual = () => (
+const NeighboursVisual = () => (
   <div className="space-y-4">
     <div className="flex items-center justify-between">
       <div className="flex -space-x-2">

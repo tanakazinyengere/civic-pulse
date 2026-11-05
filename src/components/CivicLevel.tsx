@@ -22,8 +22,8 @@ export const levelData: LevelInfo[] = [
   { level: 4, title: 'Advocate', minPoints: 500, icon: Users, color: 'text-orange-500' },
   { level: 5, title: 'Champion', minPoints: 1000, icon: Trophy, color: 'text-amber-500' },
   { level: 6, title: 'Guardian', minPoints: 2500, icon: Shield, color: 'text-purple-500' },
-  { level: 7, title: 'Legend', minPoints: 5000, icon: Star, color: 'text-pink-500' },
-  { level: 8, title: 'Civic Hero', minPoints: 10000, icon: Award, color: 'text-red-500' },
+  { level: 7, title: 'Trailblazer', minPoints: 5000, icon: Star, color: 'text-pink-500' },
+  { level: 8, title: 'Civic Leader', minPoints: 10000, icon: Award, color: 'text-red-500' },
 ];
 
 export const getLevelInfo = (level: number) => {

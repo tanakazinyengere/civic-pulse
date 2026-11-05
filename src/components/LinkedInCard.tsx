@@ -3,14 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Linkedin, X, Award, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
-
-const levelNames = ['Newcomer', 'Observer', 'Reporter', 'Advocate', 'Champion', 'Guardian', 'Legend', 'Civic Hero'];
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { profile } = useAuth();
+  const { t } = useLanguage();
   const points = profile?.points || 0;
   const level = profile?.level || 1;
-  const levelName = levelNames[Math.min(level - 1, levelNames.length - 1)];
+  const levelName = t(`level.${Math.min(Math.max(level, 1), 8)}`);
   const city = profile?.city || 'my city';
   const displayName = profile?.display_name || 'Civic Advocate';
 
