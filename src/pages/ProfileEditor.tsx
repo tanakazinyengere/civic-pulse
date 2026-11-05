@@ -454,7 +454,7 @@ const ProfileEditor = () => {
                   <span className="text-[10px] tabular-nums text-muted-foreground">
                     {new Date(entry.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                   </span>
-                  <span className="w-10 text-right text-xs font-bold text-primary">+{entry.points}</span>
+                  <span className="w-10 text-end text-xs font-bold text-primary">+{entry.points}</span>
                 </div>
               ))}
             </div>

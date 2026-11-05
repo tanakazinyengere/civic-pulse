@@ -478,7 +478,7 @@ const Index = () => {
                         <button
                           key={issue.id}
                           onClick={() => openIssue(issue.id)}
-                          className="w-[15rem] shrink-0 overflow-hidden rounded-2xl border bg-card text-left transition-shadow hover:shadow-md"
+                          className="w-[15rem] shrink-0 overflow-hidden rounded-2xl border bg-card text-start transition-shadow hover:shadow-md"
                         >
                           {issue.photos?.[0] ? (
                             <img
@@ -670,7 +670,7 @@ const NearbyRow = ({ issue, onClick }: { issue: Issue; onClick: () => void }) =>
     <motion.button
       whileTap={{ scale: 0.99 }}
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-2xl border bg-card p-2.5 text-left transition-shadow hover:shadow-md"
+      className="flex w-full items-center gap-3 rounded-2xl border bg-card p-2.5 text-start transition-shadow hover:shadow-md"
     >
       {issue.photos?.[0] ? (
         <img src={issue.photos[0].url} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />

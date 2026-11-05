@@ -54,9 +54,9 @@ const FAQ = () => {
             <div key={i} className="bg-card border rounded-xl overflow-hidden">
               <button
                 onClick={() => setOpenIdx(openIdx === i ? null : i)}
-                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-muted/50 transition-colors"
+                className="w-full flex items-center justify-between px-5 py-4 text-start hover:bg-muted/50 transition-colors"
               >
-                <span className="text-sm font-semibold text-card-foreground pr-4">{faq.q}</span>
+                <span className="text-sm font-semibold text-card-foreground pe-4">{faq.q}</span>
                 {openIdx === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
               </button>
               {openIdx === i && (

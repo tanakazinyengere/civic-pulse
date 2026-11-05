@@ -668,7 +668,7 @@ const Landing = () => {
               <div key={`${faq.q}-${index}`} className="overflow-hidden rounded-2xl border bg-background">
                 <button
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  className="flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  className="flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-4 text-start"
                   aria-expanded={openFaq === index}
                 >
                   <span className="text-sm font-semibold text-foreground">{faq.q}</span>

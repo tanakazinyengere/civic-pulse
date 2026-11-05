@@ -57,18 +57,18 @@ const LanguageSwitcher = ({ className = '', align = 'right' }: LanguageSwitcherP
       {open && (
         <div
           className={`absolute top-full z-[120] mt-2 flex max-h-[min(70vh,26rem)] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border bg-popover shadow-xl ${
-            align === 'right' ? 'right-0' : 'left-0'
+            align === 'right' ? 'end-0' : 'start-0'
           }`}
         >
           <div className="border-b p-2">
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search className="absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search language"
                 autoFocus
-                className="h-9 w-full rounded-xl bg-muted/60 pl-8 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+                className="h-9 w-full rounded-xl bg-muted/60 ps-8 pe-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
               />
             </div>
           </div>
@@ -94,7 +94,7 @@ const LanguageSwitcher = ({ className = '', align = 'right' }: LanguageSwitcherP
                         setOpen(false);
                         setQuery('');
                       }}
-                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-start text-sm transition-colors ${
                         language.code === lang.code
                           ? 'bg-primary/10 font-semibold text-primary'
                           : 'text-popover-foreground hover:bg-muted'

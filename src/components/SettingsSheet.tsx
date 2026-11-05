@@ -96,7 +96,7 @@ const SettingsSheet = ({ open, onClose }: SettingsSheetProps) => {
               exit={{ x: 40, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
               onClick={(event) => event.stopPropagation()}
-              className="flex h-full w-full max-w-sm flex-col border-l bg-background shadow-2xl"
+              className="flex h-full w-full max-w-sm flex-col border-s bg-background shadow-2xl"
               style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
               role="dialog"
               aria-modal="true"
@@ -142,7 +142,7 @@ const SettingsSheet = ({ open, onClose }: SettingsSheetProps) => {
                     <button
                       key={item.path}
                       onClick={() => go(item.path)}
-                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted/60 ${
+                      className={`flex w-full items-center gap-3 px-4 py-3 text-start text-sm text-foreground transition-colors hover:bg-muted/60 ${
                         index > 0 ? 'border-t' : ''
                       }`}
                     >
@@ -153,7 +153,7 @@ const SettingsSheet = ({ open, onClose }: SettingsSheetProps) => {
                   ))}
                   <button
                     onClick={() => setDonateOpen(true)}
-                    className="flex w-full items-center gap-3 border-t px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted/60"
+                    className="flex w-full items-center gap-3 border-t px-4 py-3 text-start text-sm text-foreground transition-colors hover:bg-muted/60"
                   >
                     <Heart className="h-4 w-4 text-rose-500" />
                     <span className="min-w-0 flex-1">
@@ -246,7 +246,7 @@ const SettingsSheet = ({ open, onClose }: SettingsSheetProps) => {
                     <button
                       key={item.path}
                       onClick={() => go(item.path)}
-                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted/60 ${
+                      className={`flex w-full items-center gap-3 px-4 py-3 text-start text-sm text-foreground transition-colors hover:bg-muted/60 ${
                         index > 0 ? 'border-t' : ''
                       }`}
                     >

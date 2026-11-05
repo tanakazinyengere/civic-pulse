@@ -405,7 +405,7 @@ const translations: Record<string, Record<string, string>> = {
     'auth.emailOptional': 'Email (optional)',
     'auth.demoNote': 'Preview mode: your account is stored on this device only.',
     'auth.general': 'Civic advocate',
-    'auth.generalDesc': 'Report, rally and track',
+    'auth.generalDesc': 'Report, support and track',
     'auth.municipalityDesc': 'Respond and resolve',
     'auth.detecting': 'Finding your city…',
     'auth.terms': 'By continuing you agree to our Terms and Privacy Policy.',
