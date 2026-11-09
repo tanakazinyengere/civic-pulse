@@ -474,7 +474,7 @@ const Index = () => {
                       {t('reco.title')}
                     </p>
                     <div className="scrollbar-hide -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
-                      {recommended.map(({ issue, reason }) => (
+                      {recommended.map(({ issue, reasonKey }) => (
                         <button
                           key={issue.id}
                           onClick={() => openIssue(issue.id)}
@@ -494,7 +494,9 @@ const Index = () => {
                           )}
                           <div className="p-2.5">
                             <p className="line-clamp-1 text-xs font-semibold text-foreground">{issue.title}</p>
-                            <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">{reason}</p>
+                            <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">
+                              {t(reasonKey, { category: t(`category.${issue.category}`) })}
+                            </p>
                           </div>
                         </button>
                       ))}

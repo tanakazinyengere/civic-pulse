@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Award,
   Bell,
   CheckCheck,
   ChevronDown,
@@ -172,7 +173,7 @@ const Header = ({
           <button
             onClick={() => navigate(user ? '/dashboard' : '/')}
             className="flex shrink-0 items-center gap-2.5"
-            aria-label="Go to home"
+            aria-label={t('nav.home')}
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-foreground text-background sm:h-11 sm:w-11">
               <svg viewBox="0 0 32 32" className="h-5 w-5 sm:h-6 sm:w-6" fill="none" aria-hidden="true">
@@ -406,7 +407,7 @@ const Header = ({
 
                         <div className="p-1.5">
                           <MenuItem icon={User} label={t('profile.title')} onClick={() => go('/profile')} />
-                          <MenuItem icon={Sparkles} label={t('menu.civicLevel')} onClick={() => go('/civic-level')} />
+                          <MenuItem icon={Award} label={t('menu.civicLevel')} onClick={() => go('/civic-level')} />
                           {leaderboardUnlocked && (
                             <MenuItem
                               icon={Trophy}

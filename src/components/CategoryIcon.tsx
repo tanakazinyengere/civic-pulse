@@ -1,18 +1,18 @@
 import {
   ClipboardList,
   Droplet,
-  Droplets,
+  LayoutGrid,
   Lightbulb,
-  MapPin,
   TrafficCone,
   Trash2,
+  Waves,
   type LucideIcon,
 } from 'lucide-react';
 import type { IssueCategory } from '@/lib/mockData';
 
 export const categoryIconMap: Record<IssueCategory | 'all', LucideIcon> = {
-  all: MapPin,
-  sewage: Droplets,
+  all: LayoutGrid,
+  sewage: Waves,
   pothole: TrafficCone,
   streetlight: Lightbulb,
   water: Droplet,

@@ -150,7 +150,8 @@ export const getCategoryProfile = (userId: string): Record<string, CategoryProfi
 export interface ScoredIssue {
   issue: Issue;
   score: number;
-  reason: string;
+  /** Translation key, resolved by the caller so recommendations stay language-neutral. */
+  reasonKey: string;
 }
 
 const hoursSince = (iso: string): number => {
@@ -213,12 +214,12 @@ export const getRecommendedIssues = (
         proximity * weights.proximity +
         affinity * weights.affinity;
 
-      let reason = 'Fresh in your area';
-      if (affinity > 0.5) reason = `You follow ${issue.category} reports`;
-      else if (momentum > 0.6) reason = 'Neighbours are backing this';
-      else if (proximity > 0.7) reason = 'Right around the corner';
+      let reasonKey = 'reco.fresh';
+      if (affinity > 0.5) reasonKey = 'reco.follow';
+      else if (momentum > 0.6) reasonKey = 'reco.momentum';
+      else if (proximity > 0.7) reasonKey = 'reco.nearby';
 
-      return { issue, score, reason };
+      return { issue, score, reasonKey };
     });
 
   return scored.sort((a, b) => b.score - a.score || b.issue.upvotes - a.issue.upvotes).slice(0, limit);

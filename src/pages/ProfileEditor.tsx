@@ -11,8 +11,8 @@ import {
   Linkedin,
   LocateFixed,
   MapPin,
-  Megaphone,
   MessageCircle,
+  RefreshCw,
   Save,
   Share2,
   Sparkles,
@@ -210,7 +210,7 @@ const ProfileEditor = () => {
     : '';
 
   const breakdownRows = [
-    { icon: Megaphone, label: t('profile.reports'), value: breakdown.reports, tone: 'bg-primary/10 text-primary' },
+    { icon: FileText, label: t('profile.reports'), value: breakdown.reports, tone: 'bg-primary/10 text-primary' },
     { icon: ThumbsUp, label: t('profile.votes'), value: breakdown.votes, tone: 'bg-emerald-500/10 text-emerald-600' },
     { icon: MessageCircle, label: t('comments'), value: breakdown.comments, tone: 'bg-sky-500/10 text-sky-600' },
     { icon: Share2, label: t('profile.shares'), value: breakdown.shares, tone: 'bg-amber-500/10 text-amber-600' },
@@ -287,7 +287,7 @@ const ProfileEditor = () => {
 
             <div className="mt-4 grid grid-cols-3 gap-2">
               {[
-                { icon: Megaphone, label: t('profile.reports'), value: myReports.length },
+                { icon: FileText, label: t('profile.reports'), value: myReports.length },
                 { icon: Zap, label: t('profile.xp'), value: points.toLocaleString() },
                 { icon: Award, label: t('profile.level'), value: levelInfo.level },
               ].map((stat) => (
@@ -335,7 +335,7 @@ const ProfileEditor = () => {
               disabled={locating}
               className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-[11px]"
             >
-              <LocateFixed className={`h-3.5 w-3.5 ${locating ? 'animate-pulse text-primary' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${locating ? 'animate-spin text-primary' : ''}`} />
               {locating ? t('profile.locating') : t('profile.refreshLocation')}
             </Button>
           </div>
@@ -389,7 +389,7 @@ const ProfileEditor = () => {
 
           {myReports.length === 0 ? (
             <div className="rounded-3xl border border-dashed bg-card p-6 text-center">
-              <Megaphone className="mx-auto h-6 w-6 text-muted-foreground" />
+              <FileText className="mx-auto h-6 w-6 text-muted-foreground" />
               <p className="mt-2 text-xs text-muted-foreground">{t('profile.yourReportsEmpty')}</p>
               <Button
                 onClick={() => navigate('/dashboard')}

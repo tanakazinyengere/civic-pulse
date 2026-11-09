@@ -11,6 +11,7 @@ import {
   Zap,
   Crosshair,
   CheckCircle2,
+  ArrowLeft,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -143,46 +144,58 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     return (
       <AnimatePresence>
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[2000] flex items-end justify-center bg-foreground/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={onClose}
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.22 }}
+          className="fixed inset-0 z-[2000] flex flex-col bg-background"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('report.title')}
         >
-          <motion.div
-            initial={{ y: 60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            className="max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl bg-card p-7 text-center shadow-2xl sm:max-w-md sm:rounded-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <Zap className="h-6 w-6 text-primary" />
+          <div className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-3 backdrop-blur-xl">
+            <button
+              onClick={onClose}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label={t('issue.back')}
+            >
+              <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
+            </button>
+            <p className="min-w-0 flex-1 truncate font-heading text-sm font-bold text-foreground">
+              {t('report.title')}
+            </p>
+          </div>
+
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-10">
+            <div className="w-full max-w-md text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <Zap className="h-6 w-6 text-primary" />
+              </div>
+              <h2 className="mb-2 font-heading text-xl font-bold text-card-foreground">{t('report.loginTitle')}</h2>
+              <p className="mb-6 text-sm text-muted-foreground">{t('report.loginDesc')}</p>
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => {
+                    onClose();
+                    navigate('/auth');
+                  }}
+                  className="flex-1 gap-2"
+                >
+                  <LogIn className="h-4 w-4" /> {t('report.login')}
+                </Button>
+                <Button
+                  onClick={() => {
+                    onClose();
+                    navigate('/auth');
+                  }}
+                  variant="secondary"
+                  className="flex-1"
+                >
+                  {t('report.signup')}
+                </Button>
+              </div>
             </div>
-            <h2 className="mb-2 font-heading text-xl font-bold text-card-foreground">{t('report.loginTitle')}</h2>
-            <p className="mb-6 text-sm text-muted-foreground">{t('report.loginDesc')}</p>
-            <div className="flex gap-3">
-              <Button
-                onClick={() => {
-                  onClose();
-                  navigate('/auth');
-                }}
-                className="flex-1 gap-2"
-              >
-                <LogIn className="h-4 w-4" /> {t('report.login')}
-              </Button>
-              <Button
-                onClick={() => {
-                  onClose();
-                  navigate('/auth');
-                }}
-                variant="secondary"
-                className="flex-1"
-              >
-                {t('report.signup')}
-              </Button>
-            </div>
-          </motion.div>
+          </div>
         </motion.div>
       </AnimatePresence>
     );
@@ -304,6 +317,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     setCategory('sewage');
     setReportLocation(null);
     setPhotos([]);
+    setAnonymous(false);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -464,39 +478,32 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[2000] flex items-end justify-center bg-foreground/40 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={onClose}
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.22 }}
+          className="fixed inset-0 z-[2000] flex flex-col bg-background"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('report.title')}
         >
-          <motion.div
-            initial={{ y: 60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-card shadow-2xl sm:max-w-lg sm:rounded-2xl"
-            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('report.title')}
-          >
-            <div className="flex shrink-0 items-center justify-between border-b p-4 sm:p-5">
-              <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-card-foreground">
-                <ClipboardList className="h-5 w-5 text-primary" />
-                {t('report.title')}
-              </h2>
+            <div className="flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-3 backdrop-blur-xl">
               <button
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                aria-label={t('common.close')}
+                className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label={t('issue.back')}
               >
-                <X className="h-4 w-4" />
+                <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
               </button>
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate font-heading text-sm font-bold text-foreground">{t('report.title')}</h2>
+                <p className="truncate text-[10px] text-muted-foreground">{t('report.tabHint')}</p>
+              </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-5">
+            <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pb-24 pt-5">
               {/* Category */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-card-foreground">{t('report.category')}</label>
@@ -695,8 +702,8 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardList className="h-4 w-4" />}
                 {submitting ? t('report.submitting') : t('report.submit')}
               </Button>
+              </div>
             </form>
-          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

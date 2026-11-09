@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, MapPin, Send, ArrowUpRight, MessageCircle, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,35 @@ const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState(issue.comments);
   const [tab, setTab] = useState<'report' | 'comments'>('report');
+  const [activeNeighbours, setActiveNeighbours] = useState(0);
+  const [typingName, setTypingName] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Demo reports have no live socket behind them, so seed a stable "active now"
+  // count from the report id and let a neighbour type after a short pause.
+  useEffect(() => {
+    if (!issue.isDemo || tab !== 'comments') {
+      setTypingName(null);
+      return;
+    }
+
+    const seed = [...issue.id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+    setActiveNeighbours(2 + (seed % 4));
+
+    const neighbours = comments.map((item) => item.author).filter(Boolean);
+    const name = neighbours[seed % Math.max(neighbours.length, 1)] || t('issue.you');
+
+    let hideTimer: number | undefined;
+    const showTimer = window.setTimeout(() => {
+      setTypingName(name);
+      hideTimer = window.setTimeout(() => setTypingName(null), 4200);
+    }, 2600);
+
+    return () => {
+      window.clearTimeout(showTimer);
+      if (hideTimer) window.clearTimeout(hideTimer);
+    };
+  }, [issue.id, issue.isDemo, tab, comments, t]);
 
   const statusLabel: Record<string, string> = {
     open: t('status.open'),
@@ -207,6 +235,33 @@ const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
                 <MessageCircle className="h-4 w-4" />
                 {t('issue.comments', { count: String(comments.length) })}
               </h3>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-70" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+                  </span>
+                  {t('issue.activeNow', { count: String(activeNeighbours) })}
+                </span>
+                <AnimatePresence>
+                  {typingName && (
+                    <motion.span
+                      initial={{ opacity: 0, y: 2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <span className="inline-flex items-end gap-0.5" aria-hidden="true">
+                        <span className="h-1 w-1 animate-bounce rounded-full bg-muted-foreground [animation-delay:0ms]" />
+                        <span className="h-1 w-1 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
+                        <span className="h-1 w-1 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
+                      </span>
+                      {t('issue.typing', { name: typingName })}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <AnimatePresence>
                 {comments.map((c) => (

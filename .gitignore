@@ -33,3 +33,7 @@ android/captures/
 android/app/release/
 *.keystore
 *.jks
+
+# Translation generator scratch files
+.packs-cache.json
+.packs-log.txt

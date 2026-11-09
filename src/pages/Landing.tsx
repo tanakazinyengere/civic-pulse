@@ -8,6 +8,7 @@ import {
   Camera,
   CheckCircle2,
   ChevronDown,
+  Flame,
   Heart,
   Landmark,
   MapPin,
@@ -16,9 +17,8 @@ import {
   Newspaper,
   Quote,
   Radio,
-  ShieldCheck,
-  Sparkles,
   TrendingUp,
+  ThumbsUp,
   Trophy,
   Users,
   Zap,
@@ -61,7 +61,7 @@ const Landing = () => {
   const steps = [
     { icon: Camera, title: t('landing.how.step1.title'), desc: t('landing.how.step1.desc') },
     { icon: Users, title: t('landing.how.step2.title'), desc: t('landing.how.step2.desc') },
-    { icon: ShieldCheck, title: t('landing.how.step3.title'), desc: t('landing.how.step3.desc') },
+    { icon: CheckCircle2, title: t('landing.how.step3.title'), desc: t('landing.how.step3.desc') },
   ];
 
   const features = [
@@ -90,9 +90,9 @@ const Landing = () => {
 
   const xpRows = [
     { icon: Megaphone, label: t('landing.xp.reports'), value: t('landing.xp.reportsValue') },
-    { icon: Users, label: t('landing.xp.votes'), value: t('landing.xp.votesValue') },
+    { icon: ThumbsUp, label: t('landing.xp.votes'), value: t('landing.xp.votesValue') },
     { icon: MessageCircle, label: t('landing.xp.comments'), value: t('landing.xp.commentsValue') },
-    { icon: Sparkles, label: t('landing.xp.streak'), value: t('landing.xp.streakValue') },
+    { icon: Flame, label: t('landing.xp.streak'), value: t('landing.xp.streakValue') },
   ];
 
   const voices = [

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { generatedPacks } from './generatedPacks';
 
 export type LanguageRegion = 'Zimbabwe' | 'Africa' | 'Global';
 
@@ -108,6 +109,10 @@ const translations: Record<string, Record<string, string>> = {
     'notifications.rank': 'You moved up the leaderboard',
     'reco.title': 'For you',
     'reco.why': 'Why this',
+    'reco.fresh': 'Fresh in your area',
+    'reco.follow': 'You follow {category} reports',
+    'reco.momentum': 'Neighbours are backing this',
+    'reco.nearby': 'Right around the corner',
     'leaderboard.locked': 'Your leaderboard unlocks after your first report.',
     'comments': 'Comments',
     'search.placeholder': "Search what's happening in your neighborhood...",
@@ -466,6 +471,7 @@ const translations: Record<string, Record<string, string>> = {
     'report.anonymous': 'Post anonymously',
     'report.anonymousHint': 'Your name and profile stay private on this report. The location still appears.',
     'report.locationUnavailable': 'We could not detect a precise location yet. Your saved city will be used.',
+    'report.tabHint': 'One photo. One pin. Your neighbours take it from there.',
 
     // Categories & status
     'category.all': 'All issues',
@@ -494,6 +500,9 @@ const translations: Record<string, Record<string, string>> = {
     'issue.you': 'You',
     'issue.justNow': 'Just now',
     'issue.beTheFirst': 'Be the first to speak up',
+    'issue.activeNow': '{count} neighbours active now',
+    'issue.typing': '{name} is typing…',
+    'issue.typingTwo': '{name} and {other} are typing…',
 
     // Leaderboard & missions
     'leaderboard.title': 'Leaderboard',
@@ -4395,6 +4404,12 @@ const uiPacks: Record<string, Record<string, string>> = {
     'tip.dismiss': 'Tëj',
   },
 };
+
+// Machine-generated copy fills the deep dashboard, report and settings strings
+// that the hand-written packs above do not cover yet.
+Object.entries(generatedPacks).forEach(([code, pack]) => {
+  translations[code] = { ...pack, ...(translations[code] || {}) };
+});
 
 Object.entries(uiPacks).forEach(([code, pack]) => {
   translations[code] = { ...pack, ...(translations[code] || {}) };
