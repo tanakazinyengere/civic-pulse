@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Shield, CheckCircle, XCircle, BarChart3, Activity, Zap, Star, Eye, Trash2 } from 'lucide-react';
+import { ArrowLeft, Users, Shield, CheckCircle, XCircle, BarChart3, Activity, Star, Eye, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import BrandMark from '@/components/BrandMark';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -103,7 +104,7 @@ const AdminDashboard = () => {
           <button onClick={() => navigate('/dashboard')} className="text-primary-foreground/70 hover:text-primary-foreground min-h-[44px]">
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <Zap className="w-5 h-5 text-[hsl(var(--civic-cyan))]" />
+          <BrandMark className="h-5 w-5 text-[hsl(var(--civic-cyan))]" />
           <h1 className="text-lg font-bold text-primary-foreground font-heading">{t('app.name')} Admin</h1>
         </div>
       </header>

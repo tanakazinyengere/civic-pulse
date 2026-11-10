@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Linkedin, X, Award, Zap } from 'lucide-react';
+import { Linkedin, X, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import BrandMark from '@/components/BrandMark';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -58,7 +59,7 @@ const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void })
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <Zap className="w-5 h-5 text-[#00F2FF]" />
+                    <BrandMark className="h-5 w-5 text-[#00F2FF]" />
                     <span className="text-sm font-bold tracking-tight">Civic Pulse</span>
                   </div>
                   <span className="text-[10px] uppercase tracking-widest text-white/60">Civic Leadership Card</span>
@@ -81,7 +82,7 @@ const LinkedInCard = ({ open, onClose }: { open: boolean; onClose: () => void })
                     <p className="font-bold text-sm">{levelName}</p>
                   </div>
                   <div className="bg-white/10 rounded-lg p-3 text-center">
-                    <Zap className="w-5 h-5 mx-auto mb-1 text-[#00F2FF]" />
+                    <BrandMark className="h-5 w-5 mx-auto mb-1 text-[#00F2FF]" />
                     <p className="text-xs text-white/60">Impact Points</p>
                     <p className="font-bold text-sm">{points.toLocaleString()}</p>
                   </div>

@@ -29,6 +29,9 @@ import Terms from "./pages/Terms.tsx";
 import Sponsors from "./pages/Sponsors.tsx";
 import SponsorForm from "./pages/SponsorForm.tsx";
 import ProfileEditor from "./pages/ProfileEditor.tsx";
+import PartnerApply from "./pages/PartnerApply.tsx";
+import AmbassadorApply from "./pages/AmbassadorApply.tsx";
+import DownloadPage from "./pages/DownloadPage.tsx";
 
 const queryClient = new QueryClient();
 
@@ -107,6 +110,9 @@ const App = () => (
                     <Route path="/terms" element={<Terms />} />
                     <Route path="/sponsors" element={<Sponsors />} />
                     <Route path="/sponsor-form" element={<ProtectedRoute><SponsorForm /></ProtectedRoute>} />
+                    <Route path="/partners/apply" element={<PartnerApply />} />
+                    <Route path="/ambassadors" element={<AmbassadorApply />} />
+                    <Route path="/download" element={<DownloadPage />} />
                     <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>

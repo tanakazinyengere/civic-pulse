@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import BrandMark from '@/components/BrandMark';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -16,15 +17,7 @@ const Footer = () => {
           <div className="space-y-4">
             <button onClick={home} className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-background">
-                <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <BrandMark className="h-5 w-5" />
               </span>
               <span className="font-heading text-base font-bold tracking-tight text-foreground">{t('app.name')}</span>
             </button>

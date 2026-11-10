@@ -1,5 +1,6 @@
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import BrandMark from '@/components/BrandMark';
 
 const Terms = () => {
   const navigate = useNavigate();
@@ -8,7 +9,7 @@ const Terms = () => {
       <header className="civic-gradient border-b border-primary/20">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="text-primary-foreground/70 hover:text-primary-foreground min-h-[44px]"><ArrowLeft className="w-5 h-5" /></button>
-          <Zap className="w-5 h-5 text-[hsl(var(--civic-cyan))]" />
+          <BrandMark className="h-5 w-5 text-[hsl(var(--civic-cyan))]" />
           <h1 className="text-lg font-bold text-primary-foreground font-heading">Terms of Service</h1>
         </div>
       </header>

@@ -8,7 +8,6 @@ import {
   LogIn,
   Navigation,
   ClipboardList,
-  Zap,
   Crosshair,
   CheckCircle2,
   ArrowLeft,
@@ -169,7 +168,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-10">
             <div className="w-full max-w-md text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                <Zap className="h-6 w-6 text-primary" />
+                <LogIn className="h-6 w-6 text-primary" />
               </div>
               <h2 className="mb-2 font-heading text-xl font-bold text-card-foreground">{t('report.loginTitle')}</h2>
               <p className="mb-6 text-sm text-muted-foreground">{t('report.loginDesc')}</p>

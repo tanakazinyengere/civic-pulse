@@ -4,10 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   Building2,
   Camera,
   CheckCircle2,
   ChevronDown,
+  Download,
   Flame,
   Heart,
   Landmark,
@@ -17,6 +19,7 @@ import {
   Newspaper,
   Quote,
   Radio,
+  ShieldCheck,
   TrendingUp,
   ThumbsUp,
   Trophy,
@@ -24,6 +27,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import BrandMark from '@/components/BrandMark';
 import Footer from '@/components/Footer';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DonateModal from '@/components/DonateModal';
@@ -110,20 +114,22 @@ const Landing = () => {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+      {/* Download strip — pinned above the nav */}
+      <button
+        onClick={() => navigate('/download')}
+        className="flex h-9 w-full items-center justify-center gap-2 border-b border-white/10 bg-[#07111f] text-[11px] font-semibold text-white/85 transition-colors hover:bg-[#0b1a2e] hover:text-white"
+      >
+        <Download className="h-3.5 w-3.5" />
+        {t('landing.download.bar')}
+        <ArrowRight className="h-3 w-3" />
+      </button>
+
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           <button onClick={() => navigate('/')} className="flex shrink-0 items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-background">
-              <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
-                <path
-                  d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <BrandMark className="h-5 w-5" />
             </span>
             <span className="font-heading text-base font-bold tracking-tight">Civic Pulse</span>
           </button>
@@ -138,6 +144,9 @@ const Landing = () => {
             <a href="#partners" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('nav.sponsors')}
             </a>
+            <a href="#ambassadors" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              {t('landing.amb.eyebrow')}
+            </a>
             <a href="#faq" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('nav.help')}
             </a>
@@ -146,13 +155,13 @@ const Landing = () => {
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <LanguageSwitcher />
             <Button
-              onClick={() => setDonateOpen(true)}
+              onClick={() => navigate('/download')}
               variant="ghost"
               size="sm"
               className="hidden h-9 gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground hover:text-foreground sm:flex"
             >
-              <Heart className="h-3.5 w-3.5 text-rose-500" />
-              {t('donate')}
+              <Download className="h-3.5 w-3.5" />
+              {t('landing.download.cta')}
             </Button>
             <Button
               onClick={start}
@@ -176,26 +185,35 @@ const Landing = () => {
 
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24">
           <motion.div variants={stagger} initial="hidden" animate="show">
+            <motion.p
+              variants={fadeUp}
+              transition={{ duration: 0.5, ease: easeOut }}
+              className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary"
+            >
+              <MapPin className="h-3 w-3" />
+              {t('landing.eyebrow')}
+            </motion.p>
+
             <motion.h1
               variants={fadeUp}
               transition={{ duration: 0.6, ease: easeOut }}
-              className="max-w-xl font-heading font-bold leading-[1.04] tracking-[-0.03em] text-foreground"
-              style={{ fontSize: 'clamp(2.35rem, 6vw, 4.15rem)' }}
+              className="max-w-[13ch] font-heading font-bold leading-[0.98] tracking-[-0.035em] text-foreground"
+              style={{ fontSize: 'clamp(2.9rem, 7.2vw, 5.5rem)' }}
             >
               {titleParts.length > 0
-                ? titleParts.map((part, index) => (
-                    <span key={`${part}-${index}`}>
-                      {index === titleParts.length - 1 ? (
-                        <span className="bg-gradient-to-r from-primary via-sky-500 to-cyan-400 bg-clip-text text-transparent">
-                          {part}
-                        </span>
-                      ) : (
-                        <>
-                          {part}.{' '}
-                        </>
-                      )}
-                    </span>
-                  ))
+                ? titleParts.map((part, index) => {
+                    const isLast = index === titleParts.length - 1;
+                    return isLast ? (
+                      <span
+                        key={`${part}-${index}`}
+                        className="bg-gradient-to-r from-primary via-sky-500 to-cyan-400 bg-clip-text text-transparent"
+                      >
+                        {part}
+                      </span>
+                    ) : (
+                      <span key={`${part}-${index}`}>{part}. </span>
+                    );
+                  })
                 : t('landing.title')}
             </motion.h1>
 
@@ -234,7 +252,7 @@ const Landing = () => {
               className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-muted-foreground"
             >
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
                 {t('landing.trust')}
               </span>
             </motion.p>
@@ -569,13 +587,13 @@ const Landing = () => {
                 </p>
               </div>
             </div>
-            <a
-              href="mailto:hello@civicpulse.app?subject=Partnership"
+            <button
+              onClick={() => navigate('/partners/apply')}
               className="inline-flex h-11 items-center gap-2 rounded-full border bg-background px-5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
             >
               {t('landing.partners.cta')}
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            </button>
           </motion.div>
 
           <div className="mt-8">
@@ -608,15 +626,82 @@ const Landing = () => {
 
             <p className="mt-5 text-center text-[11px] text-muted-foreground">
               {t('landing.partners.note')}{' '}
-              <a
-                href="mailto:hello@civicpulse.app?subject=Partnership"
+              <button
+                onClick={() => navigate('/partners/apply')}
                 className="font-semibold text-primary hover:underline"
               >
                 {t('landing.partners.cta')} →
-              </a>
+              </button>
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Ambassadors */}
+      <section id="ambassadors" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.55, ease: easeOut }}
+          className="relative overflow-hidden rounded-[2rem] border bg-[#07111f] text-white"
+        >
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-400/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
+
+          <div className="relative grid gap-10 p-7 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
+                <Megaphone className="h-3 w-3" />
+                {t('landing.amb.eyebrow')}
+              </span>
+              <h2
+                className="mt-4 font-heading font-bold leading-[1.05] tracking-[-0.02em]"
+                style={{ fontSize: 'clamp(1.8rem, 4vw, 2.7rem)' }}
+              >
+                {t('landing.amb.title')}
+              </h2>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/65 sm:text-base">
+                {t('landing.amb.body')}
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Button
+                  onClick={() => navigate('/ambassadors')}
+                  size="lg"
+                  className="h-11 gap-2 rounded-2xl bg-amber-300 px-5 text-sm font-bold text-slate-950 hover:bg-amber-200"
+                >
+                  {t('landing.amb.cta')}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+                <p className="flex items-center gap-1.5 text-[11px] text-white/45">
+                  <BadgeCheck className="h-3.5 w-3.5" />
+                  {t('landing.amb.note')}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {[
+                { icon: Users, title: t('landing.amb.point1.title'), body: t('landing.amb.point1.body') },
+                { icon: Megaphone, title: t('landing.amb.point2.title'), body: t('landing.amb.point2.body') },
+                { icon: BadgeCheck, title: t('landing.amb.point3.title'), body: t('landing.amb.point3.body') },
+              ].map((point) => (
+                <div
+                  key={point.title}
+                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-300/15 text-amber-200">
+                    <point.icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-white">{point.title}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-white/55">{point.body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
       </section>
 
       {/* Donate */}
@@ -652,6 +737,69 @@ const Landing = () => {
             </Button>
           </div>
         </motion.div>
+      </section>
+
+      {/* Download */}
+      <section id="download" className="border-t">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.85fr] lg:items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, ease: easeOut }}
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
+              <Download className="h-3 w-3" />
+              {t('landing.download.eyebrow')}
+            </span>
+            <h2
+              className="mt-4 max-w-lg font-heading font-bold tracking-[-0.02em] text-foreground"
+              style={{ fontSize: 'clamp(1.7rem, 4vw, 2.5rem)' }}
+            >
+              {t('landing.download.title')}
+            </h2>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {t('landing.download.body')}
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button
+                onClick={() => navigate('/download')}
+                size="lg"
+                className="h-11 gap-2 rounded-2xl bg-foreground px-5 text-sm font-semibold text-background hover:bg-foreground/90"
+              >
+                <Download className="h-4 w-4" />
+                {t('landing.download.button')}
+              </Button>
+              <p className="text-[11px] text-muted-foreground">{t('landing.download.note')}</p>
+            </div>
+          </motion.div>
+
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: '-80px' }}
+            className="grid gap-2.5"
+          >
+            {[
+              t('landing.download.point1'),
+              t('landing.download.point2'),
+              t('landing.download.point3'),
+            ].map((point) => (
+              <motion.div
+                key={point}
+                variants={fadeUp}
+                transition={{ duration: 0.45, ease: easeOut }}
+                className="flex items-center gap-3 rounded-2xl border bg-card p-4"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
+                <p className="text-xs font-medium leading-relaxed text-foreground">{point}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
       </section>
 
       {/* FAQ */}

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import BrandMark from '@/components/BrandMark';
 
 const SplashScreen = () => (
   <motion.div
@@ -25,21 +26,7 @@ const SplashScreen = () => (
           animate={{ scale: [1, 1.35, 1], opacity: [0.6, 0, 0.6] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
         />
-        <svg viewBox="0 0 32 32" className="h-10 w-10" fill="none" aria-hidden="true">
-          <path
-            d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
-            stroke="url(#splashGradient)"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <defs>
-            <linearGradient id="splashGradient" x1="4" y1="10" x2="28" y2="24" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#00F2FF" />
-              <stop offset="1" stopColor="#FFB020" />
-            </linearGradient>
-          </defs>
-        </svg>
+        <BrandMark className="h-10 w-10 text-cyan-300" />
       </motion.div>
 
       <motion.h1

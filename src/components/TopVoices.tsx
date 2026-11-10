@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Sparkles, Trophy, TrendingUp } from 'lucide-react';
+import { MapPin, Star, Trophy, TrendingUp } from 'lucide-react';
 import type { Issue } from '@/lib/mockData';
 import { getLevelForPoints } from '@/components/CivicLevel';
 import { useAuth } from '@/contexts/AuthContext';
@@ -131,7 +131,7 @@ const TopVoices = ({ issues }: TopVoicesProps) => {
               </span>
               {voice.isYou && (
                 <span className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-primary">
-                  <Sparkles className="h-2 w-2" /> {t('leaderboard.you')}
+                  <Star className="h-2 w-2" /> {t('leaderboard.you')}
                 </span>
               )}
               <div className="relative mb-2 inline-block">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle, Send, X, Zap } from 'lucide-react';
+import { MessageCircle, Send, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import BrandMark from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -66,7 +67,7 @@ const CivieChat = () => {
           >
             <div className="flex items-center justify-between bg-foreground px-4 py-3 text-background">
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-[hsl(var(--civic-cyan))]" />
+                <BrandMark className="h-4 w-4 text-[hsl(var(--civic-cyan))]" />
                 <div>
                   <p className="text-sm font-semibold">Civie</p>
                   <p className="text-[10px] text-background/60">{t('civie.sidekick', { app: t('app.name') })}</p>

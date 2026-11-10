@@ -4,15 +4,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   Box,
+  Check,
   ChevronDown,
   ChevronUp,
+  Compass,
+  Layers,
   List,
   LocateFixed,
   Map as MapIcon,
   MapPin,
   Plus,
   Satellite,
-  Sparkles,
   Trophy,
   X,
 } from 'lucide-react';
@@ -24,7 +26,6 @@ import IssueMap, { type MapViewStyle } from '@/components/IssueMap';
 import ReportForm from '@/components/ReportForm';
 import TopVoices from '@/components/TopVoices';
 import LocationChangePrompt from '@/components/LocationChangePrompt';
-import DonateModal from '@/components/DonateModal';
 import { IssueListSkeleton } from '@/components/SkeletonLoaders';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -144,11 +145,11 @@ const Index = () => {
 
   const [view, setView] = useState<'map' | 'list'>('map');
   const [mapStyle, setMapStyle] = useState<MapViewStyle>('streets');
+  const [mapMenuOpen, setMapMenuOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | 'all'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
-  const [donateOpen, setDonateOpen] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [reportTick, setReportTick] = useState(0);
@@ -315,7 +316,6 @@ const Index = () => {
         cityName={userLocation.city}
         countryName={userLocation.country}
         onOpenLeaderboard={() => setLeaderboardOpen(true)}
-        onDonate={() => setDonateOpen(true)}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={() => setSheetExpanded(true)}
@@ -336,49 +336,68 @@ const Index = () => {
           />
         </div>
 
-        {/* Filter chips float above the map */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[520] px-3 pt-3">
-          <div className="pointer-events-auto flex items-center gap-2">
-            <div
-              data-tip="filter-bar"
-              className="min-w-0 flex-1 overflow-hidden rounded-full border border-border/60 bg-background/90 px-1 shadow-sm backdrop-blur"
-            >
-              <CategoryFilter selected={selectedCategory} onSelect={setSelectedCategory} />
-            </div>
+        {/* Map controls — one compact menu keeps the map clear */}
+        <div className="absolute right-3 top-3 z-[520] flex flex-col items-end gap-2">
+          <div className="relative">
             <button
-              onClick={() => user && navigate('/profile#city-status')}
-              className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border/60 bg-background/90 px-3 py-2 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background sm:flex"
+              onClick={() => setMapMenuOpen((open) => !open)}
+              aria-label={t('map.style')}
+              aria-haspopup="menu"
+              aria-expanded={mapMenuOpen}
+              title={t('map.style')}
+              className="flex h-10 items-center gap-1.5 rounded-full border border-border/60 bg-background/95 px-3 text-[11px] font-semibold text-foreground shadow-lg backdrop-blur transition-colors hover:bg-muted"
             >
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              {t('profile.cityStatus')}
+              <Layers className="h-4 w-4" />
+              <span className="hidden sm:inline">
+                {t(styles.find((style) => style.id === mapStyle)?.labelKey || 'map.streets')}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${mapMenuOpen ? 'rotate-180' : ''}`}
+              />
             </button>
-          </div>
-        </div>
 
-        {/* Map controls */}
-        <div className="absolute right-3 top-16 z-[520] flex flex-col gap-2">
-          <div className="overflow-hidden rounded-2xl border border-border/60 bg-background/95 shadow-lg backdrop-blur">
-            {styles.map((style) => {
-              const Icon = style.icon;
-              const active = mapStyle === style.id;
-              return (
-                <button
-                  key={style.id}
-                  onClick={() => setMapStyle(style.id)}
-                  aria-label={t(style.labelKey)}
-                  aria-pressed={active}
-                  title={t(style.labelKey)}
-                  className={`flex h-10 w-10 items-center justify-center transition-colors ${
-                    active
-                      ? 'bg-foreground text-background'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                </button>
-              );
-            })}
+            <AnimatePresence>
+              {mapMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-[-1]" onClick={() => setMapMenuOpen(false)} aria-hidden />
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    role="menu"
+                    className="absolute right-0 top-12 w-40 overflow-hidden rounded-2xl border border-border/60 bg-background/98 p-1 shadow-xl backdrop-blur"
+                  >
+                    {styles.map((style) => {
+                      const Icon = style.icon;
+                      const active = mapStyle === style.id;
+                      return (
+                        <button
+                          key={style.id}
+                          role="menuitemradio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setMapStyle(style.id);
+                            setMapMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-xs font-medium transition-colors ${
+                            active
+                              ? 'bg-foreground text-background'
+                              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span className="flex-1">{t(style.labelKey)}</span>
+                          {active && <Check className="h-3.5 w-3.5" />}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
           </div>
+
           <button
             onClick={locateMe}
             aria-label={t('report.useLocation')}
@@ -387,27 +406,23 @@ const Index = () => {
           >
             <LocateFixed className={`h-4 w-4 ${locating ? 'animate-pulse text-primary' : ''}`} />
           </button>
-          <button
-            onClick={() => setView('list')}
-            aria-label={t('map.showList')}
-            title={t('map.showList')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/95 text-muted-foreground shadow-lg backdrop-blur transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <List className="h-4 w-4" />
-          </button>
         </div>
 
         {/* Report FAB, kept clear of the sheet */}
         {user && (
           <motion.button
             initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
+            animate={{ scale: sheetExpanded ? 0.85 : 1, opacity: sheetExpanded ? 0 : 1 }}
             transition={{ type: 'spring', stiffness: 380, damping: 24, delay: 0.15 }}
             onClick={() => setReportOpen(true)}
             data-tip="report-btn"
             aria-label={t('header.report')}
+            aria-hidden={sheetExpanded}
+            tabIndex={sheetExpanded ? -1 : 0}
             className={`absolute right-4 z-[540] flex h-14 w-14 items-center justify-center rounded-full bg-foreground text-background shadow-2xl transition-all hover:scale-105 ${
-              sheetExpanded ? 'bottom-[calc(68dvh+0.75rem)]' : 'bottom-[calc(34dvh+0.75rem)]'
+              sheetExpanded
+                ? 'pointer-events-none bottom-[calc(68dvh+0.75rem)]'
+                : 'bottom-[calc(34dvh+0.75rem)]'
             }`}
           >
             <Plus className="h-6 w-6" />
@@ -467,44 +482,54 @@ const Index = () => {
               </div>
             ) : (
               <>
-                {recommended.length > 0 && !searchQuery.trim() && (
-                  <div className="mb-3">
+                {!searchQuery.trim() && (
+                  <div className="mb-4">
                     <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      <Sparkles className="h-3 w-3 text-primary" />
+                      <Compass className="h-3 w-3 text-primary" />
                       {t('reco.title')}
                     </p>
-                    <div className="scrollbar-hide -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
-                      {recommended.map(({ issue, reasonKey }) => (
-                        <button
-                          key={issue.id}
-                          onClick={() => openIssue(issue.id)}
-                          className="w-[15rem] shrink-0 overflow-hidden rounded-2xl border bg-card text-start transition-shadow hover:shadow-md"
-                        >
-                          {issue.photos?.[0] ? (
-                            <img
-                              src={issue.photos[0].url}
-                              alt=""
-                              className="h-20 w-full object-cover"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="flex h-20 w-full items-center justify-center bg-muted">
-                              <MapPin className="h-5 w-5 text-muted-foreground" />
-                            </div>
-                          )}
-                          <div className="p-2.5">
-                            <p className="line-clamp-1 text-xs font-semibold text-foreground">{issue.title}</p>
-                            <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">
-                              {t(reasonKey, { category: t(`category.${issue.category}`) })}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
+
+                    {/* Category filter lives with the recommendations it shapes */}
+                    <div data-tip="filter-bar" className="mb-3">
+                      <CategoryFilter selected={selectedCategory} onSelect={setSelectedCategory} />
                     </div>
+
+                    {recommended.length > 0 && (
+                      <div className="scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                        {recommended.map(({ issue, reasonKey }) => (
+                          <button
+                            key={issue.id}
+                            onClick={() => openIssue(issue.id)}
+                            className="w-[17.5rem] shrink-0 overflow-hidden rounded-2xl border bg-card text-start shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                          >
+                            {issue.photos?.[0] ? (
+                              <img
+                                src={issue.photos[0].url}
+                                alt=""
+                                className="h-28 w-full object-cover"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="flex h-28 w-full items-center justify-center bg-muted">
+                                <MapPin className="h-6 w-6 text-muted-foreground" />
+                              </div>
+                            )}
+                            <div className="p-3">
+                              <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
+                                {issue.title}
+                              </p>
+                              <p className="mt-1 line-clamp-1 text-[11px] text-muted-foreground">
+                                {t(reasonKey, { category: t(`category.${issue.category}`) })}
+                              </p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 
-                <div className="space-y-2 pb-4">
+                <div className="space-y-3 pb-4">
                   {filteredIssues.map((issue) => (
                     <NearbyRow key={issue.id} issue={issue} onClick={() => openIssue(issue.id)} />
                   ))}
@@ -615,8 +640,6 @@ const Index = () => {
         onClose={() => setLocationPromptOpen(false)}
       />
 
-      <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
-
       <AnimatePresence>
         {leaderboardOpen && leaderboardUnlocked && (
           <motion.div
@@ -672,13 +695,13 @@ const NearbyRow = ({ issue, onClick }: { issue: Issue; onClick: () => void }) =>
     <motion.button
       whileTap={{ scale: 0.99 }}
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-2xl border bg-card p-2.5 text-start transition-shadow hover:shadow-md"
+      className="flex w-full items-center gap-3.5 rounded-2xl border bg-card p-3.5 text-start shadow-sm transition-all hover:shadow-md"
     >
       {issue.photos?.[0] ? (
-        <img src={issue.photos[0].url} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />
+        <img src={issue.photos[0].url} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
       ) : (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-muted">
-          <MapPin className="h-5 w-5 text-muted-foreground" />
+        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-muted">
+          <MapPin className="h-6 w-6 text-muted-foreground" />
         </span>
       )}
       <span className="min-w-0 flex-1">
@@ -688,13 +711,15 @@ const NearbyRow = ({ issue, onClick }: { issue: Issue; onClick: () => void }) =>
           </span>
           <span className="shrink-0 text-[9px] font-semibold text-muted-foreground">· {statusLabel}</span>
         </span>
-        <span className="mt-0.5 block truncate text-xs font-semibold text-foreground">{issue.title}</span>
-        <span className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
-          <MapPin className="h-2.5 w-2.5 shrink-0" />
+        <span className="mt-1 block line-clamp-2 text-sm font-semibold leading-snug text-foreground">
+          {issue.title}
+        </span>
+        <span className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+          <MapPin className="h-3 w-3 shrink-0" />
           <span className="truncate">{issue.location}</span>
         </span>
       </span>
-      <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-[10px] font-bold text-muted-foreground">
+      <span className="shrink-0 rounded-full bg-muted px-2.5 py-1.5 text-[11px] font-bold text-muted-foreground">
         {issue.upvotes}
       </span>
     </motion.button>

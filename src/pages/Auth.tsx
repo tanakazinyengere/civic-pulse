@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin, Shield, User } fr
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import BrandMark from '@/components/BrandMark';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -109,22 +110,8 @@ const Auth = () => {
           <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-amber-400/10 blur-3xl" />
 
           <button onClick={() => navigate('/')} className="relative flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
-              <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
-                <path
-                  d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
-                  stroke="url(#authGradient)"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <defs>
-                  <linearGradient id="authGradient" x1="4" y1="10" x2="28" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#00F2FF" />
-                    <stop offset="1" stopColor="#FFB020" />
-                  </linearGradient>
-                </defs>
-              </svg>
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-white/10 text-cyan-300 ring-1 ring-white/15">
+              <BrandMark className="h-5 w-5" />
             </span>
             <span className="font-heading text-base font-bold tracking-tight">Civic Pulse</span>
           </button>
@@ -180,15 +167,7 @@ const Auth = () => {
             >
               <div className="mb-7 flex items-center gap-3 lg:hidden">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-foreground text-background">
-                  <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none" aria-hidden="true">
-                    <path
-                      d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
-                      stroke="currentColor"
-                      strokeWidth="2.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <BrandMark className="h-6 w-6" />
                 </span>
                 <span className="font-heading text-lg font-bold tracking-tight">Civic Pulse</span>
               </div>

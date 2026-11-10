@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, HelpCircle, Zap } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import BrandMark from '@/components/BrandMark';
 import { useLanguage } from '@/contexts/LanguageContext';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -32,7 +33,7 @@ const FAQ = () => {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-primary-foreground hover:text-primary-foreground/80 transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            <Zap className="w-4 h-4 text-[hsl(var(--civic-cyan))]" />
+            <BrandMark className="h-4 w-4 text-[hsl(var(--civic-cyan))]" />
             <span className="font-heading font-bold text-lg">{t('app.name')}</span>
           </button>
           <div className="flex items-center gap-1">

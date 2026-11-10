@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, createContext, useContext } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, createContext, useContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Lightbulb } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
@@ -86,6 +86,7 @@ const GhostGuide = () => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tipRef = useRef<Tip | null>(null);
+  const bubbleRef = useRef<HTMLDivElement | null>(null);
 
   const clearTimers = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -181,6 +182,29 @@ const GhostGuide = () => {
     };
   }, [currentTip, placeBubble]);
 
+  // BUBBLE_HEIGHT is only an estimate (copy length varies by language), so once
+  // the bubble is in the DOM re-measure it and keep the arrow close to the target.
+  useLayoutEffect(() => {
+    if (!currentTip || !position) return;
+    const bubble = bubbleRef.current;
+    const target = document.querySelector(currentTip.targetSelector);
+    if (!bubble || !target) return;
+
+    const rect = target.getBoundingClientRect();
+    const height = bubble.offsetHeight;
+    if (!height) return;
+
+    const gap = 14;
+    const top =
+      position.placement === 'above'
+        ? Math.max(10, rect.top - height - gap)
+        : Math.min(window.innerHeight - height - 10, rect.bottom + gap);
+
+    if (Math.abs(top - position.top) > 1) {
+      setPosition({ ...position, top });
+    }
+  }, [currentTip, position]);
+
   const dismiss = (forever: boolean) => {
     if (currentTip) {
       const seen = readSeen();
@@ -214,7 +238,7 @@ const GhostGuide = () => {
           style={{ top: position.top, left: position.left, width: position.width }}
           role="status"
         >
-          <div className="liquid-glass liquid-chrome-border flex items-start gap-3 rounded-2xl p-3.5 shadow-glass">
+          <div ref={bubbleRef} className="liquid-glass liquid-chrome-border flex items-start gap-3 rounded-2xl p-3.5 shadow-glass">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--civic-gold))]/20">
               <Lightbulb className="h-4 w-4 text-[hsl(var(--civic-gold))]" />
             </div>

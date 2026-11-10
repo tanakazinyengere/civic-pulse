@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Activity,
   ArrowLeft,
   Award,
   Camera,
   ChevronRight,
   FileText,
+  Flame,
   Globe,
   History,
   Linkedin,
@@ -15,7 +17,6 @@ import {
   RefreshCw,
   Save,
   Share2,
-  Sparkles,
   ThumbsUp,
   Twitter,
   User,
@@ -214,7 +215,7 @@ const ProfileEditor = () => {
     { icon: ThumbsUp, label: t('profile.votes'), value: breakdown.votes, tone: 'bg-emerald-500/10 text-emerald-600' },
     { icon: MessageCircle, label: t('comments'), value: breakdown.comments, tone: 'bg-sky-500/10 text-sky-600' },
     { icon: Share2, label: t('profile.shares'), value: breakdown.shares, tone: 'bg-amber-500/10 text-amber-600' },
-    { icon: Sparkles, label: t('profile.engagement'), value: breakdown.other, tone: 'bg-violet-500/10 text-violet-600' },
+    { icon: Activity, label: t('profile.engagement'), value: breakdown.other, tone: 'bg-violet-500/10 text-violet-600' },
   ].filter((row) => row.value > 0);
 
   return (
@@ -370,7 +371,7 @@ const ProfileEditor = () => {
 
           <div className="mt-3 flex items-center justify-between rounded-2xl bg-muted/60 px-3 py-2">
             <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Sparkles className="h-3 w-3 text-amber-500" />
+              <Flame className="h-3 w-3 text-amber-500" />
               {t('profile.streak')}
             </span>
             <span className="text-[11px] font-bold text-foreground">{breakdown.streakDays}</span>
@@ -446,7 +447,7 @@ const ProfileEditor = () => {
               {ledger.map((entry) => (
                 <div key={entry.id} className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <History className="h-3.5 w-3.5" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-xs text-foreground">
                     {actionLabels[entry.action] ?? entry.action}

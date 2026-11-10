@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Camera, Check, MapPin, Navigation, TrendingUp, Users } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface OnboardingSlidesProps {
@@ -36,15 +37,7 @@ const OnboardingSlides = ({ onDone }: OnboardingSlidesProps) => {
       <div className="mx-auto flex w-full max-w-md items-center justify-between px-5">
         <div className="flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-background">
-            <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
-              <path
-                d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <BrandMark className="h-5 w-5" />
           </span>
           <span className="font-heading text-sm font-bold tracking-tight text-foreground">Civic Pulse</span>
         </div>

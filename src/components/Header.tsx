@@ -8,20 +8,21 @@ import {
   ChevronDown,
   CircleHelp,
   CreditCard,
+  Download,
   Handshake,
-  Heart,
   LogOut,
   MapPin,
   Plus,
   Search,
   Settings,
   Shield,
-  Sparkles,
+  TrendingUp,
   Trophy,
   User,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import BrandMark from '@/components/BrandMark';
 import SettingsSheet from '@/components/SettingsSheet';
 import CivicLevel from '@/components/CivicLevel';
 import { getLevelForPoints } from '@/components/CivicLevel';
@@ -46,7 +47,6 @@ interface HeaderProps {
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   onSearchSubmit?: () => void;
-  onDonate?: () => void;
   notifications?: AppNotification[];
   /** Leaderboard only appears after the person has filed their first report. */
   leaderboardUnlocked?: boolean;
@@ -72,7 +72,6 @@ const Header = ({
   searchValue = '',
   onSearchChange,
   onSearchSubmit,
-  onDonate,
   notifications = [],
   leaderboardUnlocked = false,
 }: HeaderProps) => {
@@ -169,27 +168,31 @@ const Header = ({
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+        <button
+          onClick={() => navigate('/download')}
+          className="flex h-8 w-full items-center justify-center gap-2 border-b border-border/60 bg-foreground text-[11px] font-semibold text-background transition-colors hover:bg-foreground/90"
+        >
+          <Download className="h-3.5 w-3.5" />
+          {t('header.download')}
+        </button>
         <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-2 px-3 sm:h-20 sm:gap-4 sm:px-5">
-          <button
-            onClick={() => navigate(user ? '/dashboard' : '/')}
-            className="flex shrink-0 items-center gap-2.5"
-            aria-label={t('nav.home')}
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-foreground text-background sm:h-11 sm:w-11">
-              <svg viewBox="0 0 32 32" className="h-5 w-5 sm:h-6 sm:w-6" fill="none" aria-hidden="true">
-                <path
-                  d="M4 17h5l2.2-6.5L15 24l3.2-10.5 2.3 6.5h7.5"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span className="hidden min-w-0 flex-col text-start sm:flex">
-              <span className="font-heading text-sm font-bold leading-none tracking-tight text-foreground">
-                {t('app.name')}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              onClick={() => navigate(user ? '/dashboard' : '/')}
+              className="flex shrink-0 items-center gap-2.5"
+              aria-label={t('nav.home')}
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-foreground text-background sm:h-11 sm:w-11">
+                <BrandMark className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
+            </button>
+            <div className="hidden min-w-0 flex-col text-start sm:flex">
+              <button
+                onClick={() => navigate(user ? '/dashboard' : '/')}
+                className="font-heading text-sm font-bold leading-none tracking-tight text-foreground"
+              >
+                {t('app.name')}
+              </button>
               <button
                 onClick={() => user && go('/profile')}
                 className="mt-1 flex max-w-[10rem] items-center gap-0.5 truncate text-[10px] text-muted-foreground transition-colors hover:text-foreground"
@@ -200,8 +203,8 @@ const Header = ({
                   {cityName ? `${cityName}${countryName ? `, ${countryName}` : ''}` : t('app.tagline')}
                 </span>
               </button>
-            </span>
-          </button>
+            </div>
+          </div>
 
           {/* Search lives in the top header */}
           <div className="hidden min-w-0 flex-1 md:block">{searchField}</div>
@@ -236,17 +239,6 @@ const Header = ({
                     title={t('nav.leaderboard')}
                   >
                     <Trophy className="h-5 w-5" />
-                  </button>
-                )}
-
-                {onDonate && (
-                  <button
-                    onClick={onDonate}
-                    className="hidden h-10 items-center gap-1.5 rounded-full border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted sm:flex"
-                    aria-label={t('donate')}
-                  >
-                    <Heart className="h-4 w-4 text-rose-500" />
-                    {t('donate')}
                   </button>
                 )}
 
@@ -314,7 +306,7 @@ const Header = ({
                                     {item.tone === 'rank' ? (
                                       <Trophy className="h-3.5 w-3.5" />
                                     ) : item.tone === 'xp' ? (
-                                      <Sparkles className="h-3.5 w-3.5" />
+                                      <TrendingUp className="h-3.5 w-3.5" />
                                     ) : (
                                       <MapPin className="h-3.5 w-3.5" />
                                     )}
@@ -424,16 +416,6 @@ const Header = ({
                         </div>
 
                         <div className="border-t p-1.5">
-                          {onDonate && (
-                            <MenuItem
-                              icon={Heart}
-                              label={t('donate')}
-                              onClick={() => {
-                                setMenuOpen(false);
-                                onDonate();
-                              }}
-                            />
-                          )}
                           <MenuItem
                             icon={Settings}
                             label={t('settings.title')}

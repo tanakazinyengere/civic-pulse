@@ -9,7 +9,7 @@ The package name is permanent once the first bundle is uploaded to Play Console.
 | Field | Value |
 | --- | --- |
 | App name (30) | `Civic Pulse` |
-| Short description (80) | `Report local issues, rally your neighbours and watch them get fixed.` |
+| Short description (80) | `"A pipe just burst near you..."` |
 | Category | Social (or Lifestyle) |
 | Contact email | snashco.co@gmail.com |
 | Website | https://civicpulse-2zl.pages.dev |
@@ -21,23 +21,7 @@ The package name is permanent once the first bundle is uploaded to Play Console.
 **Full description**
 
 ```
-Spot something broken in your neighbourhood? Say something. Rally your neighbours. Get it fixed.
-
-Civic Pulse is a civic advocacy platform for people who want to see real change where they live.
-
-SPEAK UP, BE HEARD
-Report a concern with a photo and its location, add details, and share it with your community.
-
-STEP UP TOGETHER
-See what others near you have reported, add your voice, and rally support so issues are noticed.
-
-WATCH IT GET DONE
-Follow each concern from "spotted" to "on it" to "nailed it" and see progress in real time.
-
-BUILT FOR PHONES
-Sign in with email and password, choose your language, and use light or dark mode.
-
-Civic Pulse is created by Tanaka Zinyengere.
+"A pipe just burst near you..."
 ```
 
 ## Things to know before you submit
