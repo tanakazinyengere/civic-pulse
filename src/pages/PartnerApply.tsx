@@ -136,13 +136,6 @@ const PartnerApply = () => {
               {t('partner.done.home')}
               <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => setDone(false)}
-              className="h-11 rounded-2xl px-5 text-sm font-semibold"
-            >
-              {t('partner.done.another')}
-            </Button>
           </div>
         </motion.div>
       </PublicPage>
