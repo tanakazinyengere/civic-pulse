@@ -267,7 +267,7 @@ const Header = ({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.16 }}
-                        className="fixed inset-x-3 top-[4.5rem] z-[130] w-auto overflow-hidden rounded-2xl border bg-popover shadow-xl sm:inset-x-auto sm:end-5 sm:top-[5.5rem] sm:w-[22rem]"
+                        className="absolute end-0 top-full z-[130] mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border bg-popover shadow-xl"
                       >
                         <div className="flex items-center justify-between border-b px-4 py-3">
                           <p className="text-sm font-semibold text-foreground">{t('header.notifications')}</p>
@@ -374,7 +374,7 @@ const Header = ({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.16 }}
-                        className="fixed inset-x-3 top-[4.5rem] z-[130] w-auto overflow-hidden rounded-2xl border bg-popover shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-[18.5rem]"
+                        className="absolute end-0 top-full z-[130] mt-2 w-[min(18.5rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border bg-popover shadow-xl"
                         role="menu"
                       >
                         <div className="border-b p-4">

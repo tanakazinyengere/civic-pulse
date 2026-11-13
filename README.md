@@ -10,8 +10,13 @@ get them fixed.
 ## Features
 
 - **Live OpenStreetMap map** with status-coloured pins and popups.
+- **3D city view** with extruded buildings, tilted pins and 3D report popups
+  (MapLibre GL + OpenFreeMap), falling back to streets/satellite on devices
+  without WebGL.
 - **Geotagged photo reports.** Photos are read for EXIF GPS data, falling back
   to the device location, then compressed and stored in Supabase Storage.
+- **Partner and ambassador applications** tied to a signed-in account, with a
+  review queue in the admin dashboard.
 - **Community leaderboard** ranking real reporters by reports and votes.
 - **Comments and voting** on reports.
 - **Multi-language UI** (18 languages), dark mode, and a mobile-first layout.
@@ -51,7 +56,16 @@ npm run build
   `{user_id}/reports/`. Make sure the bucket exists and allows authenticated
   uploads to that prefix.
 - Map tiles and geocoding use OpenStreetMap and Nominatim. Please keep usage
-  within their public usage policies.
+  within their public usage policies. The 3D view uses OpenFreeMap vector tiles
+  and MapLibre GL.
+
+## Product expansion
+
+The platform expansion (organisations, officers, intelligence, campaigns) is
+specified in [`docs/PALSE_EXPANSION.md`](docs/PALSE_EXPANSION.md) and
+[`docs/PALSE_BUILD_INSTRUCTIONS.md`](docs/PALSE_BUILD_INSTRUCTIONS.md).
+[`docs/PALSE_IMPLEMENTATION_ASSESSMENT.md`](docs/PALSE_IMPLEMENTATION_ASSESSMENT.md)
+maps that specification onto the current codebase and tracks the phased plan.
 
 ## Author
 

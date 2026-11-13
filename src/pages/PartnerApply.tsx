@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Building2,
   Check,
   CheckCircle2,
   Handshake,
@@ -12,10 +11,17 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import PublicPage from '@/components/PublicPage';
+import ApplicationGate from '@/components/ApplicationGate';
+import ApplicationStatusCard from '@/components/ApplicationStatusCard';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-
-const APPLICATIONS_KEY = 'civicpulse_partner_applications_v1';
+import {
+  findApplicationForUser,
+  readPartnerApplications,
+  savePartnerApplication,
+  type PartnerApplication,
+} from '@/lib/programmeApplications';
 
 const packages = [
   {
@@ -44,23 +50,33 @@ const packages = [
 const PartnerApply = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user, profile } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState('growth');
+
+  const existing = useMemo(
+    () => findApplicationForUser(readPartnerApplications(), user?.id),
+    [user?.id, done]
+  );
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setSubmitting(true);
 
-    const application = {
+    const application: PartnerApplication = {
       id: `partner-${Date.now()}`,
+      kind: 'partner',
+      userId: user?.id ?? '',
+      applicantName: String(form.get('contactName') || '').trim(),
+      applicantEmail: String(form.get('email') || '').trim(),
       submittedAt: new Date().toISOString(),
-      package: selectedPackage,
+      status: 'new',
+      packageId: selectedPackage,
       organisation: String(form.get('organisation') || '').trim(),
       contactName: String(form.get('contactName') || '').trim(),
       role: String(form.get('role') || '').trim(),
-      email: String(form.get('email') || '').trim(),
       phone: String(form.get('phone') || '').trim(),
       city: String(form.get('city') || '').trim(),
       website: String(form.get('website') || '').trim(),
@@ -68,17 +84,39 @@ const PartnerApply = () => {
     };
 
     window.setTimeout(() => {
-      try {
-        const stored = JSON.parse(localStorage.getItem(APPLICATIONS_KEY) || '[]');
-        localStorage.setItem(APPLICATIONS_KEY, JSON.stringify([application, ...(Array.isArray(stored) ? stored : [])]));
-      } catch {
-        // Local storage is a demo fallback; the success state still confirms the form.
-      }
+      savePartnerApplication(application);
       setSubmitting(false);
       setDone(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 700);
   };
+
+  if (!user) {
+    return (
+      <PublicPage eyebrow={t('partner.eyebrow')}>
+        <ApplicationGate
+          redirectTo="/partners/apply"
+          title={t('partner.gate.title')}
+          body={t('partner.gate.body')}
+        />
+      </PublicPage>
+    );
+  }
+
+  if (existing && !done) {
+    return (
+      <PublicPage eyebrow={t('partner.eyebrow')}>
+        <ApplicationStatusCard
+          title={t('partner.status.title')}
+          body={t('partner.status.body')}
+          status={existing.status}
+          submittedAt={existing.submittedAt}
+          detail={existing.organisation}
+          onHome={() => navigate('/')}
+        />
+      </PublicPage>
+    );
+  }
 
   if (done) {
     return (
@@ -144,13 +182,26 @@ const PartnerApply = () => {
               <input name="website" type="url" className={inputClass} placeholder="https://" autoComplete="url" />
             </Field>
             <Field label={t('partner.field.contact')} required>
-              <input name="contactName" required className={inputClass} autoComplete="name" />
+              <input
+                name="contactName"
+                required
+                defaultValue={profile?.display_name || ''}
+                className={inputClass}
+                autoComplete="name"
+              />
             </Field>
             <Field label={t('partner.field.role')}>
               <input name="role" className={inputClass} autoComplete="organization-title" />
             </Field>
             <Field label={t('partner.field.email')} required>
-              <input name="email" type="email" required className={inputClass} autoComplete="email" />
+              <input
+                name="email"
+                type="email"
+                required
+                defaultValue={profile?.email || user.email || ''}
+                className={inputClass}
+                autoComplete="email"
+              />
             </Field>
             <Field label={t('partner.field.phone')}>
               <input name="phone" type="tel" className={inputClass} autoComplete="tel" />

@@ -139,7 +139,7 @@ const CivieChat = () => {
 
       <button
         onClick={() => setOpen(!open)}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[9998] flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
+        className="civie-launcher fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[9998] flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-[transform,bottom] hover:scale-105"
         aria-label={open ? t('common.close') : t('civie.open')}
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}

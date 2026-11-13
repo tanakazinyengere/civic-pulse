@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin, Shield, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,7 @@ const readStoredIdentityEmail = (): string | null => {
 
 const Auth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t } = useLanguage();
   const { user, signInDemo, updateDemoProfile } = useAuth();
   const [mode, setMode] = useState<Mode>('signup');
@@ -37,9 +38,13 @@ const Auth = () => {
   const [accepted, setAccepted] = useState(true);
   const [loading, setLoading] = useState(false);
 
+  // Only ever follow an internal path, never an absolute URL.
+  const requested = searchParams.get('redirect');
+  const redirectTo = requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : '/dashboard';
+
   useEffect(() => {
-    if (user) navigate('/dashboard', { replace: true });
-  }, [user, navigate]);
+    if (user) navigate(redirectTo, { replace: true });
+  }, [user, navigate, redirectTo]);
 
   const persistLocation = (location: UserLocation) => {
     storeLocation(location);
@@ -87,7 +92,7 @@ const Auth = () => {
 
       // The dashboard detects the device location and asks the advocate to
       // confirm any move, so nothing is overwritten silently here.
-      navigate('/dashboard', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       console.error(error);
       toast.error('Could not start the preview. Please try again.');

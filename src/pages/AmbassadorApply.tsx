@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -12,45 +12,83 @@ import {
   Users,
 } from 'lucide-react';
 import PublicPage from '@/components/PublicPage';
+import ApplicationGate from '@/components/ApplicationGate';
+import ApplicationStatusCard from '@/components/ApplicationStatusCard';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-
-const APPLICATIONS_KEY = 'civicpulse_ambassador_applications_v1';
+import {
+  findApplicationForUser,
+  readAmbassadorApplications,
+  saveAmbassadorApplication,
+  type AmbassadorApplication,
+} from '@/lib/programmeApplications';
 
 const AmbassadorApply = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user, profile } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+
+  const existing = useMemo(
+    () => findApplicationForUser(readAmbassadorApplications(), user?.id),
+    [user?.id, done]
+  );
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setSubmitting(true);
 
-    const application = {
+    const application: AmbassadorApplication = {
       id: `ambassador-${Date.now()}`,
+      kind: 'ambassador',
+      userId: user?.id ?? '',
+      applicantName: String(form.get('name') || '').trim(),
+      applicantEmail: String(form.get('email') || '').trim(),
       submittedAt: new Date().toISOString(),
-      name: String(form.get('name') || '').trim(),
+      status: 'new',
       age: String(form.get('age') || '').trim(),
-      email: String(form.get('email') || '').trim(),
       city: String(form.get('city') || '').trim(),
       handle: String(form.get('handle') || '').trim(),
       why: String(form.get('why') || '').trim(),
     };
 
     window.setTimeout(() => {
-      try {
-        const stored = JSON.parse(localStorage.getItem(APPLICATIONS_KEY) || '[]');
-        localStorage.setItem(APPLICATIONS_KEY, JSON.stringify([application, ...(Array.isArray(stored) ? stored : [])]));
-      } catch {
-        // Demo fallback: the confirmation still works without storage.
-      }
+      saveAmbassadorApplication(application);
       setSubmitting(false);
       setDone(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 700);
   };
+
+  if (!user) {
+    return (
+      <PublicPage eyebrow={t('amb.eyebrow')}>
+        <ApplicationGate
+          redirectTo="/ambassadors"
+          title={t('amb.gate.title')}
+          body={t('amb.gate.body')}
+        />
+      </PublicPage>
+    );
+  }
+
+  if (existing && !done) {
+    return (
+      <PublicPage eyebrow={t('amb.eyebrow')}>
+        <ApplicationStatusCard
+          title={t('amb.status.title')}
+          body={t('amb.status.body')}
+          status={existing.status}
+          submittedAt={existing.submittedAt}
+          detail={existing.city}
+          onHome={() => navigate('/')}
+        />
+      </PublicPage>
+    );
+  }
 
   if (done) {
     return (
@@ -137,13 +175,26 @@ const AmbassadorApply = () => {
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label={t('amb.field.name')} required>
-              <input name="name" required className={inputClass} autoComplete="name" />
+              <input
+                name="name"
+                required
+                defaultValue={profile?.display_name || ''}
+                className={inputClass}
+                autoComplete="name"
+              />
             </Field>
             <Field label={t('amb.field.age')} required>
               <input name="age" type="number" min={16} max={26} required className={inputClass} />
             </Field>
             <Field label={t('amb.field.email')} required>
-              <input name="email" type="email" required className={inputClass} autoComplete="email" />
+              <input
+                name="email"
+                type="email"
+                required
+                defaultValue={profile?.email || user.email || ''}
+                className={inputClass}
+                autoComplete="email"
+              />
             </Field>
             <Field label={t('amb.field.city')} required>
               <input name="city" required className={inputClass} autoComplete="address-level2" />

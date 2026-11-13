@@ -18,8 +18,7 @@ const tipsDatabase: Tip[] = [
   { id: 'dash-sheet', route: '/dashboard', targetSelector: '[data-tip="map-toggle"]' },
   { id: 'profile-location', route: '/profile', targetSelector: '[data-tip="location"]' },
   { id: 'profile-reports', route: '/profile', targetSelector: '[data-tip="your-reports"]' },
-  { id: 'civic-badge', route: '/civic-level', targetSelector: '[data-tip="level-roadmap"]' },
-  { id: 'civic-share', route: '/civic-level', targetSelector: '[data-tip="share-card"]' },
+  { id: 'civic-badge', route: '/civic-level', targetSelector: '[data-tip="share-card"]' },
 ];
 
 // Only the signed-in app gets tips. The marketing site stays quiet.
@@ -65,6 +64,52 @@ const readSeen = (): string[] => {
   }
 };
 
+const readSnoozed = (): Record<string, number> => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('civicpulse_snoozed_tips') || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+/** A tip that was closed without "don't show again" stays away for a day. */
+const SNOOZE_MS = 24 * 60 * 60 * 1000;
+const isSnoozed = (id: string) => {
+  const at = readSnoozed()[id];
+  return typeof at === 'number' && Date.now() - at < SNOOZE_MS;
+};
+
+/**
+ * A tip must never point at something the person cannot see. The target has to
+ * be rendered, visible, and inside the viewport before the bubble is placed.
+ */
+const isTargetUsable = (element: Element) => {
+  const rect = element.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return false;
+
+  const style = window.getComputedStyle(element);
+  if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+
+  const margin = 8;
+  return (
+    rect.bottom > margin &&
+    rect.top < window.innerHeight - margin &&
+    rect.right > margin &&
+    rect.left < window.innerWidth - margin
+  );
+};
+
+/**
+ * Tutorials must not float over a modal, sheet or alert dialog. Radix marks its
+ * overlays with role="dialog"/aria-modal, and the app's own sheets use
+ * data-state="open" with a dialog role, so one check covers both.
+ */
+const isOverlayOpen = () =>
+  !!document.querySelector(
+    '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]'
+  );
+
 interface BubblePosition {
   top: number;
   left: number;
@@ -87,22 +132,31 @@ const GhostGuide = () => {
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tipRef = useRef<Tip | null>(null);
   const bubbleRef = useRef<HTMLDivElement | null>(null);
+  const posRef = useRef<BubblePosition | null>(null);
+  const followTimersRef = useRef<number[]>([]);
+
+  const clearFollowTimers = () => {
+    followTimersRef.current.forEach((id) => window.clearTimeout(id));
+    followTimersRef.current = [];
+  };
 
   const clearTimers = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
     if (retryRef.current) clearTimeout(retryRef.current);
     timerRef.current = null;
     retryRef.current = null;
+    clearFollowTimers();
   };
 
   const placeBubble = useCallback((tip: Tip) => {
     const element = document.querySelector(tip.targetSelector);
     if (!element) return false;
+    if (!isTargetUsable(element)) return false;
+    if (isOverlayOpen()) return false;
 
     const rect = element.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    if (rect.width === 0 && rect.height === 0) return false;
 
     const width = Math.min(340, viewportWidth - 24);
     const gap = 14;
@@ -123,15 +177,28 @@ const GhostGuide = () => {
       Math.min(rect.left + rect.width / 2 - left - 8, width - 34)
     );
 
-    setPosition({ top, left, width, placement, arrowLeft });
+    const next: BubblePosition = { top, left, width, placement, arrowLeft };
+    const prev = posRef.current;
+    const changed =
+      !prev ||
+      Math.abs(prev.top - next.top) > 1 ||
+      Math.abs(prev.left - next.left) > 1 ||
+      prev.placement !== next.placement ||
+      Math.abs(prev.width - next.width) > 1;
+
+    posRef.current = next;
+    if (changed) setPosition(next);
     return true;
   }, []);
 
   const showTip = useCallback(() => {
     if (!tutorialMode || !user || !ALLOWED_ROUTES.has(location.pathname)) return;
+    if (isOverlayOpen()) return;
 
     const seen = readSeen();
-    const tip = tipsDatabase.find((item) => item.route === location.pathname && !seen.includes(item.id));
+    const tip = tipsDatabase.find(
+      (item) => item.route === location.pathname && !seen.includes(item.id) && !isSnoozed(item.id)
+    );
     if (!tip) return;
 
     tipRef.current = tip;
@@ -139,13 +206,43 @@ const GhostGuide = () => {
 
     let attempts = 0;
     const attempt = () => {
+      // Something may have opened since the tip was queued (a sheet, a dialog).
+      if (isOverlayOpen()) {
+        tipRef.current = null;
+        setCurrentTip(null);
+        return;
+      }
       const placed = placeBubble(tip);
-      if (placed) return;
+      if (placed) {
+        // Pages settle after the first paint (fonts, images, entrance
+        // animations). Follow the target for a moment so the bubble never
+        // ends up pointing at where the element used to be.
+        let frames = 0;
+        const follow = () => {
+          if (tipRef.current?.id !== tip.id) return;
+          placeBubble(tip);
+          frames += 1;
+          if (frames < 100) requestAnimationFrame(follow);
+        };
+        requestAnimationFrame(follow);
+        // Timers still run when the tab is in the background (rAF does not),
+        // and they catch late layout shifts from images and fonts.
+        [300, 900, 1800].forEach((delay) => {
+          followTimersRef.current.push(
+            window.setTimeout(() => {
+              if (tipRef.current?.id === tip.id) placeBubble(tip);
+            }, delay)
+          );
+        });
+        return;
+      }
       attempts += 1;
-      if (attempts < 8 && tipRef.current?.id === tip.id) {
-        retryRef.current = setTimeout(attempt, 220);
+      if (attempts < 10 && tipRef.current?.id === tip.id) {
+        retryRef.current = setTimeout(attempt, 260);
       } else {
         setCurrentTip(null);
+        setPosition(null);
+        tipRef.current = null;
       }
     };
     attempt();
@@ -161,6 +258,7 @@ const GhostGuide = () => {
     clearTimers();
     setCurrentTip(null);
     setPosition(null);
+    posRef.current = null;
     const delay = setTimeout(showTip, 1300);
     return () => {
       clearTimers();
@@ -168,11 +266,21 @@ const GhostGuide = () => {
     };
   }, [showTip]);
 
-  // Keep the bubble glued to its target while the page moves.
+  // Keep the bubble glued to its target while the page moves, and get out of
+  // the way the moment the target scrolls off or a dialog takes over.
   useEffect(() => {
     if (!currentTip) return;
     const reposition = () => {
-      if (currentTip) placeBubble(currentTip);
+      if (!currentTip) return;
+      const target = document.querySelector(currentTip.targetSelector);
+      if (isOverlayOpen() || !target || !isTargetUsable(target)) {
+        setCurrentTip(null);
+        setPosition(null);
+        posRef.current = null;
+        tipRef.current = null;
+        return;
+      }
+      placeBubble(currentTip);
     };
     window.addEventListener('scroll', reposition, true);
     window.addEventListener('resize', reposition);
@@ -181,6 +289,20 @@ const GhostGuide = () => {
       window.removeEventListener('resize', reposition);
     };
   }, [currentTip, placeBubble]);
+
+  const pauseAutoHide = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
+  };
+
+  const resumeAutoHide = () => {
+    if (!currentTip || timerRef.current) return;
+    timerRef.current = setTimeout(() => {
+      setCurrentTip(null);
+      setPosition(null);
+      tipRef.current = null;
+    }, 4000);
+  };
 
   // BUBBLE_HEIGHT is only an estimate (copy length varies by language), so once
   // the bubble is in the DOM re-measure it and keep the arrow close to the target.
@@ -221,6 +343,7 @@ const GhostGuide = () => {
     clearTimers();
     setCurrentTip(null);
     setPosition(null);
+    posRef.current = null;
     tipRef.current = null;
   };
 
@@ -237,6 +360,10 @@ const GhostGuide = () => {
           className="fixed z-[2000]"
           style={{ top: position.top, left: position.left, width: position.width }}
           role="status"
+          onMouseEnter={pauseAutoHide}
+          onMouseLeave={resumeAutoHide}
+          onFocusCapture={pauseAutoHide}
+          onBlurCapture={resumeAutoHide}
         >
           <div ref={bubbleRef} className="liquid-glass liquid-chrome-border flex items-start gap-3 rounded-2xl p-3.5 shadow-glass">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--civic-gold))]/20">

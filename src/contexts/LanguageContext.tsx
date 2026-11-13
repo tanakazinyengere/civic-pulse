@@ -415,6 +415,26 @@ const translations: Record<string, Record<string, string>> = {
       'Thank you. Our partnerships team will review your details and reply by email within two working days.',
     'partner.done.home': 'Back to home',
     'partner.done.another': 'Send another application',
+    'partner.gate.title': 'Sign in to partner with us',
+    'partner.gate.body':
+      'Partnership applications are tied to your account so we can reply, track the review and keep your organisation details in one place.',
+    'partner.status.title': 'Your partnership application is in',
+    'partner.status.body':
+      'You can pick up where you left off any time — sign in with the same account and this page will show your application.',
+    'amb.gate.title': 'Sign in to apply',
+    'amb.gate.body':
+      'Ambassador applications are tied to your account so the team can reach you and remember where you are in the cohort.',
+    'amb.status.title': 'Your ambassador application is in',
+    'amb.status.body':
+      'We have your details on file. Sign in with the same account to check back on this page.',
+    'gate.signIn': 'Sign in to continue',
+    'gate.backHome': 'Back to home',
+    'gate.note': 'Free to apply · Your details stay private until a reviewer opens your application.',
+    'application.status.new': 'In review',
+    'application.status.approved': 'Approved',
+    'application.status.declined': 'Not approved',
+    'application.statusLabel': 'Application status',
+    'application.submittedOn': 'Submitted {date}',
     'amb.eyebrow': 'Pulse Ambassadors',
     'amb.title': 'Apply to be a Pulse Ambassador',
     'amb.body':

@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { Layers, X } from 'lucide-react';
 import { type Issue, statusColors } from '@/lib/mockData';
 import { useLanguage } from '@/contexts/LanguageContext';
+import Map3D from '@/components/Map3D';
 
 export type MapViewStyle = 'streets' | 'satellite' | '3d';
 
@@ -185,25 +186,23 @@ const IssueMap = ({
     return () => container.removeEventListener('click', handleClick);
   }, [onIssueClick]);
 
+  const is3d = viewStyle === '3d';
+
   return (
     <div className="relative isolate z-0 h-full w-full overflow-hidden bg-muted">
-      <div
-        className="h-full w-full transition-transform duration-500 ease-out"
-        style={
-          viewStyle === '3d'
-            ? {
-                transform: 'perspective(1100px) rotateX(34deg) scale(1.38) translateY(4%)',
-                transformOrigin: '50% 70%',
-              }
-            : undefined
-        }
-      >
+      {/* Leaflet stays mounted so switching back from 3D is instant. */}
+      <div className={is3d ? 'hidden' : 'h-full w-full'}>
         <div ref={containerRef} className="h-full w-full" />
       </div>
 
-      {/* Soft horizon for the 3D view */}
-      {viewStyle === '3d' && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-sky-200/50 to-transparent" />
+      {is3d && (
+        <Map3D
+          issues={issues}
+          onIssueClick={onIssueClick}
+          center={center}
+          zoom={zoom}
+          interactive={interactive}
+        />
       )}
 
       {/* Legend */}

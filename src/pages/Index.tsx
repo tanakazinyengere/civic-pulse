@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
+  ArrowUp,
   Box,
   Check,
   ChevronDown,
@@ -345,14 +346,11 @@ const Index = () => {
               aria-haspopup="menu"
               aria-expanded={mapMenuOpen}
               title={t('map.style')}
-              className="flex h-10 items-center gap-1.5 rounded-full border border-border/60 bg-background/95 px-3 text-[11px] font-semibold text-foreground shadow-lg backdrop-blur transition-colors hover:bg-muted"
+              className="flex h-10 items-center gap-0.5 rounded-full border border-border/60 bg-background/95 px-2.5 text-foreground shadow-lg backdrop-blur transition-colors hover:bg-muted"
             >
               <Layers className="h-4 w-4" />
-              <span className="hidden sm:inline">
-                {t(styles.find((style) => style.id === mapStyle)?.labelKey || 'map.streets')}
-              </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${mapMenuOpen ? 'rotate-180' : ''}`}
+                className={`h-3 w-3 text-muted-foreground transition-transform ${mapMenuOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
@@ -366,7 +364,7 @@ const Index = () => {
                     exit={{ opacity: 0, y: -6, scale: 0.96 }}
                     transition={{ duration: 0.16, ease: 'easeOut' }}
                     role="menu"
-                    className="absolute right-0 top-12 w-40 overflow-hidden rounded-2xl border border-border/60 bg-background/98 p-1 shadow-xl backdrop-blur"
+                    className="absolute right-0 top-12 z-20 w-40 overflow-hidden rounded-2xl border border-border/60 bg-background/98 p-1 shadow-xl backdrop-blur"
                   >
                     {styles.map((style) => {
                       const Icon = style.icon;
@@ -431,6 +429,7 @@ const Index = () => {
 
         {/* Bottom sheet */}
         <section
+          data-sheet={sheetExpanded ? 'expanded' : 'collapsed'}
           className={`absolute inset-x-0 bottom-0 z-[530] flex flex-col rounded-t-[1.75rem] border-t border-border/70 bg-background shadow-[0_-12px_40px_-20px_rgba(0,0,0,0.35)] transition-[height] duration-300 ease-out ${
             sheetExpanded ? 'h-[68dvh]' : 'h-[34dvh]'
           }`}
@@ -495,32 +494,43 @@ const Index = () => {
                     </div>
 
                     {recommended.length > 0 && (
-                      <div className="scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                      <div className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scroll-pl-4">
                         {recommended.map(({ issue, reasonKey }) => (
                           <button
                             key={issue.id}
                             onClick={() => openIssue(issue.id)}
-                            className="w-[17.5rem] shrink-0 overflow-hidden rounded-2xl border bg-card text-start shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                            className="w-[17.5rem] shrink-0 snap-start overflow-hidden rounded-2xl border bg-card text-start shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
                           >
-                            {issue.photos?.[0] ? (
-                              <img
-                                src={issue.photos[0].url}
-                                alt=""
-                                className="h-28 w-full object-cover"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="flex h-28 w-full items-center justify-center bg-muted">
-                                <MapPin className="h-6 w-6 text-muted-foreground" />
-                              </div>
-                            )}
+                            <div className="relative">
+                              {issue.photos?.[0] ? (
+                                <img
+                                  src={issue.photos[0].url}
+                                  alt=""
+                                  className="h-40 w-full object-cover"
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <div className="flex h-40 w-full items-center justify-center bg-muted">
+                                  <MapPin className="h-6 w-6 text-muted-foreground" />
+                                </div>
+                              )}
+                              <span className="absolute left-2.5 top-2.5 rounded-full bg-background/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-foreground shadow-sm backdrop-blur">
+                                {t(`category.${issue.category}`)}
+                              </span>
+                            </div>
                             <div className="p-3">
                               <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
                                 {issue.title}
                               </p>
-                              <p className="mt-1 line-clamp-1 text-[11px] text-muted-foreground">
-                                {t(reasonKey, { category: t(`category.${issue.category}`) })}
-                              </p>
+                              <div className="mt-1.5 flex items-center justify-between gap-2">
+                                <p className="line-clamp-1 text-[11px] text-muted-foreground">
+                                  {t(reasonKey, { category: t(`category.${issue.category}`) })}
+                                </p>
+                                <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-muted-foreground">
+                                  <ArrowUp className="h-3 w-3" />
+                                  {issue.upvotes}
+                                </span>
+                              </div>
                             </div>
                           </button>
                         ))}

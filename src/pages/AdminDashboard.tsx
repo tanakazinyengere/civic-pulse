@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Shield, CheckCircle, XCircle, BarChart3, Activity, Star, Eye, Trash2 } from 'lucide-react';
+import { ArrowLeft, Users, Shield, CheckCircle, XCircle, BarChart3, Activity, Star, Eye, Trash2, Handshake, Megaphone } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import BrandMark from '@/components/BrandMark';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  readAllApplications,
+  setApplicationStatus,
+  type ProgrammeApplication,
+} from '@/lib/programmeApplications';
 import { toast } from 'sonner';
 
 interface Profile {
@@ -39,8 +44,13 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [sponsors, setSponsors] = useState<SponsorEntry[]>([]);
+  const [applications, setApplications] = useState<ProgrammeApplication[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'overview' | 'users' | 'verification' | 'sponsors'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'verification' | 'sponsors' | 'programmes'>('overview');
+
+  useEffect(() => {
+    setApplications(readAllApplications());
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !isAdmin) {
@@ -64,6 +74,7 @@ const AdminDashboard = () => {
 
   const pendingMunicipalities = profiles.filter((p) => p.user_type === 'municipality' && !p.municipality_verified);
   const pendingSponsors = sponsors.filter(s => s.status === 'pending');
+  const pendingApplications = applications.filter((a) => a.status === 'new');
   const totalUsers = profiles.length;
   const municipalityUsers = profiles.filter((p) => p.user_type === 'municipality').length;
   const verifiedMunicipalities = profiles.filter((p) => p.municipality_verified).length;
@@ -87,6 +98,16 @@ const AdminDashboard = () => {
       setSponsors(prev => prev.filter(s => s.id !== id));
       toast.success('Entry removed');
     }
+  };
+
+  const handleApplicationAction = (
+    kind: ProgrammeApplication['kind'],
+    id: string,
+    status: 'approved' | 'declined'
+  ) => {
+    setApplicationStatus(kind, id, status);
+    setApplications(readAllApplications());
+    toast.success(status === 'approved' ? 'Application approved' : 'Application declined');
   };
 
   if (authLoading || loading) {
@@ -131,6 +152,7 @@ const AdminDashboard = () => {
             { key: 'users' as const, label: 'Users', icon: Users },
             { key: 'verification' as const, label: 'Verify', icon: Shield },
             { key: 'sponsors' as const, label: `Sponsors (${pendingSponsors.length})`, icon: Star },
+            { key: 'programmes' as const, label: `Programmes (${pendingApplications.length})`, icon: Handshake },
           ].map((t) => (
             <button
               key={t.key}
@@ -274,6 +296,78 @@ const AdminDashboard = () => {
                       <Trash2 className="w-3 h-3" /> Remove
                     </Button>
                   </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+        {tab === 'programmes' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-heading font-semibold text-foreground">Programme applications</h3>
+              <span className="text-xs text-muted-foreground">{pendingApplications.length} awaiting review</span>
+            </div>
+            {applications.length === 0 ? (
+              <div className="liquid-glass rounded-3xl p-8 text-center liquid-chrome-border">
+                <Handshake className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">No partner or ambassador applications yet</p>
+              </div>
+            ) : (
+              applications.map((a) => (
+                <div key={`${a.kind}-${a.id}`} className="liquid-glass rounded-3xl p-4 space-y-3 liquid-chrome-border">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+                        {a.kind === 'partner' ? <Handshake className="w-4 h-4" /> : <Megaphone className="w-4 h-4" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-card-foreground truncate">
+                          {a.kind === 'partner' ? a.organisation || a.applicantName : a.applicantName}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          {a.kind === 'partner' ? 'Partner' : 'Ambassador'} · {a.applicantEmail || 'no email'} ·{' '}
+                          {new Date(a.submittedAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0 ${
+                        a.status === 'approved'
+                          ? 'bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]'
+                          : a.status === 'new'
+                          ? 'bg-accent/10 text-accent'
+                          : 'bg-destructive/10 text-destructive'
+                      }`}
+                    >
+                      {a.status}
+                    </span>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-muted-foreground line-clamp-3">
+                    {a.kind === 'partner'
+                      ? a.message || `${a.role || 'Contact'} · ${a.city || 'No city'} · package: ${a.packageId}`
+                      : a.why || `${a.age || '—'} years old · ${a.city || 'No city'}`}
+                  </p>
+
+                  {a.status === 'new' && (
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => handleApplicationAction(a.kind, a.id, 'approved')}
+                        size="sm"
+                        className="gap-1 text-xs rounded-2xl"
+                      >
+                        <CheckCircle className="w-3 h-3" /> Approve
+                      </Button>
+                      <Button
+                        onClick={() => handleApplicationAction(a.kind, a.id, 'declined')}
+                        size="sm"
+                        variant="outline"
+                        className="gap-1 text-xs rounded-2xl"
+                      >
+                        <XCircle className="w-3 h-3" /> Decline
+                      </Button>
+                    </div>
+                  )}
                 </div>
               ))
             )}

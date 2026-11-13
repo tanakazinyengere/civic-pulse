@@ -358,3 +358,150 @@
 .liquid-glass h3 {
   text-shadow: 0 0.5px 1px hsl(var(--foreground) / 0.05);
 }
+
+/* ─── 3D map (MapLibre) ─── */
+.map3d-pin {
+  position: relative;
+  width: 28px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 220px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map3d-pin__body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: rotateX(-14deg);
+  transform-origin: 50% 100%;
+  transition: transform 180ms ease, filter 180ms ease;
+  filter: drop-shadow(0 7px 6px rgba(15, 23, 42, 0.35));
+}
+
+.map3d-pin:hover .map3d-pin__body,
+.map3d-pin:focus-visible .map3d-pin__body {
+  transform: rotateX(-14deg) translateY(-3px) scale(1.07);
+  filter: drop-shadow(0 10px 8px rgba(15, 23, 42, 0.4));
+}
+
+.map3d-pin__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 22px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.4), transparent);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.map3d-pin:hover .map3d-pin__shadow {
+  transform: translateX(-50%) scale(1.12);
+  opacity: 0.8;
+}
+
+/* Popup card */
+.map3d-popup .maplibregl-popup-content {
+  padding: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: hsl(var(--card));
+  box-shadow: 0 22px 45px -18px rgba(15, 23, 42, 0.45);
+  border: 1px solid hsl(var(--border));
+}
+
+.map3d-popup .maplibregl-popup-tip {
+  border-top-color: hsl(var(--card)) !important;
+}
+
+.map3d-popup__card img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+}
+
+.map3d-popup__card {
+  font-family: var(--font-body);
+  min-width: 220px;
+}
+
+.map3d-popup__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 0;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.map3d-popup__meta strong {
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.map3d-popup__title {
+  margin: 4px 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+}
+
+.map3d-popup__place {
+  margin: 2px 12px 8px;
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+}
+
+.map3d-popup__card button {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 12px 12px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map3d-popup__card button:hover {
+  background: hsl(var(--primary) / 0.2);
+}
+
+/* Keep the Civie launcher above the dashboard sheet instead of on top of it. */
+body:has([data-sheet="collapsed"]) .civie-launcher {
+  bottom: calc(34dvh + 0.75rem);
+}
+
+body:has([data-sheet="expanded"]) .civie-launcher {
+  bottom: calc(68dvh + 0.75rem);
+}
+
+/* The report popup should read as a card standing above the pin, not a flat
+   tooltip pasted onto the map. */
+.map3d-popup {
+  perspective: 900px;
+}
+
+.map3d-popup .maplibregl-popup-content {
+  transform: rotateX(5deg) translateZ(14px);
+  transform-origin: 50% 100%;
+  box-shadow: 0 30px 55px -22px rgba(15, 23, 42, 0.55), 0 8px 18px -10px rgba(15, 23, 42, 0.35);
+}
+
+.map3d-popup .maplibregl-popup-tip {
+  filter: drop-shadow(0 4px 4px rgba(15, 23, 42, 0.18));
+}
