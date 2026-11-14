@@ -49,6 +49,7 @@ const AmbassadorApply = () => {
       applicantEmail: String(form.get('email') || '').trim(),
       submittedAt: new Date().toISOString(),
       status: 'new',
+      history: [],
       age: String(form.get('age') || '').trim(),
       city: String(form.get('city') || '').trim(),
       handle: String(form.get('handle') || '').trim(),
@@ -83,6 +84,7 @@ const AmbassadorApply = () => {
           body={t('amb.status.body')}
           status={existing.status}
           submittedAt={existing.submittedAt}
+          history={existing.history}
           detail={existing.city}
           onHome={() => navigate('/')}
         />

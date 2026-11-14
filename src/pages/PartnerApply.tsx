@@ -73,6 +73,7 @@ const PartnerApply = () => {
       applicantEmail: String(form.get('email') || '').trim(),
       submittedAt: new Date().toISOString(),
       status: 'new',
+      history: [],
       packageId: selectedPackage,
       organisation: String(form.get('organisation') || '').trim(),
       contactName: String(form.get('contactName') || '').trim(),
@@ -111,6 +112,7 @@ const PartnerApply = () => {
           body={t('partner.status.body')}
           status={existing.status}
           submittedAt={existing.submittedAt}
+          history={existing.history}
           detail={existing.organisation}
           onHome={() => navigate('/')}
         />

@@ -22,7 +22,7 @@ future work aligned, not to duplicate the specification.
 | Feed | Dashboard sheet, recommendations, `TopVoices` | Extend into mixed feed |
 | Notifications | In-app header notifications (`AppNotification`) | Extend with campaign/event types |
 | i18n | 27 generated packs + hand-written packs, `t()` | Every new string goes through `t()` |
-| Applications | Partner + ambassador forms store to localStorage (`civicpulse_partner_applications_v1`, `civicpulse_ambassador_applications_v1`) | Promote to backend tables |
+| Applications | Partner + ambassador forms store to localStorage (`civicpulse_partner_applications_v1`, `civicpulse_ambassador_applications_v1`) with an append-only review history | Promote to backend tables |
 | Organisations | Public directory + profile pages, account-owned, follower counts, configurable categories, verification workflow with audit history (`civicpulse_organizations_v1`) | Extend into workspace, campaigns and intelligence |
 
 ## 2. What must be extended (not rebuilt)
@@ -74,6 +74,7 @@ duplicate report tables, no second auth system.
 - [x] 3D map view (buildings, pins, popups)
 - [x] Partner/ambassador applications require sign-in and remember the applicant
 - [x] Admin queue for programme applications
+- [x] Application review history with reviewer notes
 - [x] Organisation registration + public page
 - [x] Verification workflow + audit history
 

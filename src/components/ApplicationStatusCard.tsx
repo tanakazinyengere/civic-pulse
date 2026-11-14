@@ -1,7 +1,7 @@
 import { CheckCircle2, Clock3, XCircle, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import type { ApplicationStatus } from '@/lib/programmeApplications';
+import type { ApplicationEvent, ApplicationStatus } from '@/lib/programmeApplications';
 
 interface ApplicationStatusCardProps {
   title: string;
@@ -9,6 +9,7 @@ interface ApplicationStatusCardProps {
   status: ApplicationStatus;
   submittedAt: string;
   detail?: string;
+  history?: ApplicationEvent[];
   onHome: () => void;
 }
 
@@ -35,12 +36,14 @@ const ApplicationStatusCard = ({
   status,
   submittedAt,
   detail,
+  history = [],
   onHome,
 }: ApplicationStatusCardProps) => {
   const { t } = useLanguage();
   const style = STATUS_STYLES[status];
   const Icon = style.icon;
   const submitted = new Date(submittedAt);
+  const reviewed = history.find((event) => event.action === 'approved' || event.action === 'declined');
 
   return (
     <div className="mx-auto max-w-xl rounded-[2rem] border bg-card p-7 shadow-sm sm:p-9">
@@ -70,6 +73,23 @@ const ApplicationStatusCard = ({
             date: Number.isNaN(submitted.getTime()) ? '—' : submitted.toLocaleDateString(),
           })}
         </p>
+        {reviewed && (
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            {t('application.reviewedOn', {
+              date: Number.isNaN(new Date(reviewed.at).getTime())
+                ? '—'
+                : new Date(reviewed.at).toLocaleDateString(),
+            })}
+          </p>
+        )}
+        {reviewed?.note && (
+          <div className="mt-2 rounded-xl border border-border/60 bg-background p-2.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              {t('application.reviewerNote')}
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-foreground">{reviewed.note}</p>
+          </div>
+        )}
       </div>
 
       <Button onClick={onHome} className="mt-6 h-11 rounded-2xl px-5 text-sm font-semibold">

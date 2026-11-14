@@ -58,6 +58,7 @@ const AdminDashboard = () => {
   const [organisations, setOrganisations] = useState<Organisation[]>([]);
   const [orgCategories, setOrgCategories] = useState<string[]>([]);
   const [orgNotes, setOrgNotes] = useState<Record<string, string>>({});
+  const [applicationNotes, setApplicationNotes] = useState<Record<string, string>>({});
   const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'overview' | 'users' | 'verification' | 'sponsors' | 'programmes' | 'organisations'>('overview');
@@ -139,8 +140,10 @@ const AdminDashboard = () => {
     id: string,
     status: 'approved' | 'declined'
   ) => {
-    setApplicationStatus(kind, id, status);
+    const note = (applicationNotes[`${kind}-${id}`] || '').trim();
+    setApplicationStatus(kind, id, status, note || undefined);
     setApplications(readAllApplications());
+    setApplicationNotes((previous) => ({ ...previous, [`${kind}-${id}`]: '' }));
     toast.success(status === 'approved' ? 'Application approved' : 'Application declined');
   };
 
@@ -423,23 +426,55 @@ const AdminDashboard = () => {
                       : a.why || `${a.age || '—'} years old · ${a.city || 'No city'}`}
                   </p>
 
+                  <details className="rounded-2xl border border-border/60 bg-muted/20 p-3">
+                    <summary className="cursor-pointer text-[11px] font-semibold text-foreground">
+                      {t('application.history')} ({a.history.length})
+                    </summary>
+                    <ol className="mt-2 space-y-2">
+                      {a.history.map((event) => (
+                        <li key={event.id} className="text-[11px] leading-relaxed text-muted-foreground">
+                          <span className="font-semibold text-foreground">
+                            {t(`application.event.${event.action}`)}
+                          </span>
+                          {' · '}
+                          {new Date(event.at).toLocaleString()}
+                          {event.note && <span className="block">“{event.note}”</span>}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+
                   {a.status === 'new' && (
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={() => handleApplicationAction(a.kind, a.id, 'approved')}
-                        size="sm"
-                        className="gap-1 text-xs rounded-2xl"
-                      >
-                        <CheckCircle className="w-3 h-3" /> Approve
-                      </Button>
-                      <Button
-                        onClick={() => handleApplicationAction(a.kind, a.id, 'declined')}
-                        size="sm"
-                        variant="outline"
-                        className="gap-1 text-xs rounded-2xl"
-                      >
-                        <XCircle className="w-3 h-3" /> Decline
-                      </Button>
+                    <div className="space-y-2">
+                      <textarea
+                        value={applicationNotes[`${a.kind}-${a.id}`] || ''}
+                        onChange={(event) =>
+                          setApplicationNotes((previous) => ({
+                            ...previous,
+                            [`${a.kind}-${a.id}`]: event.target.value,
+                          }))
+                        }
+                        rows={2}
+                        placeholder={t('application.notePlaceholder')}
+                        className="w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => handleApplicationAction(a.kind, a.id, 'approved')}
+                          size="sm"
+                          className="gap-1 text-xs rounded-2xl"
+                        >
+                          <CheckCircle className="w-3 h-3" /> Approve
+                        </Button>
+                        <Button
+                          onClick={() => handleApplicationAction(a.kind, a.id, 'declined')}
+                          size="sm"
+                          variant="outline"
+                          className="gap-1 text-xs rounded-2xl"
+                        >
+                          <XCircle className="w-3 h-3" /> Decline
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </div>
