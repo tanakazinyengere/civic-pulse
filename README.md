@@ -17,6 +17,9 @@ get them fixed.
   to the device location, then compressed and stored in Supabase Storage.
 - **Partner and ambassador applications** tied to a signed-in account, with a
   review queue in the admin dashboard.
+- **Organisation pages** with a public profile, followers, a configurable
+  category list, and a separate verification workflow (grey registered, green
+  verified, orange institutional) with reviewer notes and audit history.
 - **Community leaderboard** ranking real reporters by reports and votes.
 - **Comments and voting** on reports.
 - **Multi-language UI** (18 languages), dark mode, and a mobile-first layout.

@@ -23,6 +23,7 @@ future work aligned, not to duplicate the specification.
 | Notifications | In-app header notifications (`AppNotification`) | Extend with campaign/event types |
 | i18n | 27 generated packs + hand-written packs, `t()` | Every new string goes through `t()` |
 | Applications | Partner + ambassador forms store to localStorage (`civicpulse_partner_applications_v1`, `civicpulse_ambassador_applications_v1`) | Promote to backend tables |
+| Organisations | Public directory + profile pages, account-owned, follower counts, configurable categories, verification workflow with audit history (`civicpulse_organizations_v1`) | Extend into workspace, campaigns and intelligence |
 
 ## 2. What must be extended (not rebuilt)
 
@@ -60,7 +61,8 @@ duplicate report tables, no second auth system.
 - Supabase schema changes require service-role credentials that are not present
   here. New flows therefore write through a small local adapter with the same
   shape as the eventual table rows, so swapping the adapter for Supabase calls
-  later does not change the UI.
+  later does not change the UI. Organisations and their verification events use
+  the same pattern in `src/lib/organisations.ts`.
 - The 3D view depends on OpenFreeMap vector tiles and WebGL. Streets/satellite
   stay on Leaflet, so the app still works if WebGL is unavailable.
 - Demo mode must keep working; every new screen has an honest empty state.
@@ -72,8 +74,8 @@ duplicate report tables, no second auth system.
 - [x] 3D map view (buildings, pins, popups)
 - [x] Partner/ambassador applications require sign-in and remember the applicant
 - [x] Admin queue for programme applications
-- [ ] Organisation registration + public page
-- [ ] Verification workflow + audit history
+- [x] Organisation registration + public page
+- [x] Verification workflow + audit history
 
 **Phase 2 — organisation experience**
 

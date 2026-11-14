@@ -31,6 +31,9 @@ import SponsorForm from "./pages/SponsorForm.tsx";
 import ProfileEditor from "./pages/ProfileEditor.tsx";
 import PartnerApply from "./pages/PartnerApply.tsx";
 import AmbassadorApply from "./pages/AmbassadorApply.tsx";
+import Organisations from "./pages/Organisations.tsx";
+import OrganisationNew from "./pages/OrganisationNew.tsx";
+import OrganisationProfile from "./pages/OrganisationProfile.tsx";
 import DownloadPage from "./pages/DownloadPage.tsx";
 
 const queryClient = new QueryClient();
@@ -112,6 +115,9 @@ const App = () => (
                     <Route path="/sponsor-form" element={<ProtectedRoute><SponsorForm /></ProtectedRoute>} />
                     <Route path="/partners/apply" element={<PartnerApply />} />
                     <Route path="/ambassadors" element={<AmbassadorApply />} />
+                    <Route path="/organisations" element={<Organisations />} />
+                    <Route path="/organisations/new" element={<OrganisationNew />} />
+                    <Route path="/organisations/:handle" element={<OrganisationProfile />} />
                     <Route path="/download" element={<DownloadPage />} />
                     <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
                     <Route path="*" element={<NotFound />} />

@@ -134,7 +134,7 @@ const Landing = () => {
             <span className="font-heading text-base font-bold tracking-tight">Civic Pulse</span>
           </button>
 
-          <nav className="hidden items-center gap-7 lg:flex">
+          <nav className="hidden items-center gap-5 lg:flex">
             <a href="#how" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('landing.how.eyebrow')}
             </a>
@@ -144,6 +144,12 @@ const Landing = () => {
             <a href="#partners" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('nav.sponsors')}
             </a>
+            <button
+              onClick={() => navigate('/organisations')}
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t('nav.organisations')}
+            </button>
             <a href="#ambassadors" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {t('landing.amb.eyebrow')}
             </a>
@@ -631,6 +637,14 @@ const Landing = () => {
                 className="font-semibold text-primary hover:underline"
               >
                 {t('landing.partners.cta')} →
+              </button>
+            </p>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              <button
+                onClick={() => navigate('/organisations')}
+                className="font-semibold text-primary hover:underline"
+              >
+                {t('org.directory.browse')} →
               </button>
             </p>
           </div>

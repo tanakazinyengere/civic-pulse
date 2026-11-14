@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Shield, CheckCircle, XCircle, BarChart3, Activity, Star, Eye, Trash2, Handshake, Megaphone } from 'lucide-react';
+import { ArrowLeft, Users, Shield, CheckCircle, XCircle, BarChart3, Activity, Star, Eye, Trash2, Handshake, Megaphone, Building2, BadgeCheck, Landmark, AlertTriangle, FileText, Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import BrandMark from '@/components/BrandMark';
@@ -12,6 +12,16 @@ import {
   setApplicationStatus,
   type ProgrammeApplication,
 } from '@/lib/programmeApplications';
+import {
+  ORGANISATIONS_EVENT,
+  readOrganisationCategories,
+  readOrganisations,
+  reviewVerification,
+  saveOrganisationCategories,
+  type Organisation,
+  type VerificationLevel,
+} from '@/lib/organisations';
+import VerificationBadge from '@/components/VerificationBadge';
 import { toast } from 'sonner';
 
 interface Profile {
@@ -45,11 +55,22 @@ const AdminDashboard = () => {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [sponsors, setSponsors] = useState<SponsorEntry[]>([]);
   const [applications, setApplications] = useState<ProgrammeApplication[]>([]);
+  const [organisations, setOrganisations] = useState<Organisation[]>([]);
+  const [orgCategories, setOrgCategories] = useState<string[]>([]);
+  const [orgNotes, setOrgNotes] = useState<Record<string, string>>({});
+  const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'overview' | 'users' | 'verification' | 'sponsors' | 'programmes'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'verification' | 'sponsors' | 'programmes' | 'organisations'>('overview');
 
   useEffect(() => {
-    setApplications(readAllApplications());
+    const refresh = () => {
+      setApplications(readAllApplications());
+      setOrganisations(readOrganisations());
+      setOrgCategories(readOrganisationCategories());
+    };
+    refresh();
+    window.addEventListener(ORGANISATIONS_EVENT, refresh);
+    return () => window.removeEventListener(ORGANISATIONS_EVENT, refresh);
   }, []);
 
   useEffect(() => {
@@ -57,7 +78,7 @@ const AdminDashboard = () => {
       toast.error('Admin access required');
       navigate('/dashboard');
     }
-  }, [isAdmin, authLoading]);
+  }, [isAdmin, authLoading, navigate]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -75,6 +96,19 @@ const AdminDashboard = () => {
   const pendingMunicipalities = profiles.filter((p) => p.user_type === 'municipality' && !p.municipality_verified);
   const pendingSponsors = sponsors.filter(s => s.status === 'pending');
   const pendingApplications = applications.filter((a) => a.status === 'new');
+  const pendingOrganisations = organisations.filter(
+    (organisation) => organisation.verificationRequest === 'pending' || organisation.verificationRequest === 'hold'
+  );
+  const organisationQueue = [...organisations].sort((a, b) => {
+    const rank = (organisation: Organisation) => {
+      if (organisation.verificationRequest === 'pending') return 0;
+      if (organisation.verificationRequest === 'hold') return 1;
+      if (organisation.verificationRequest === 'rejected') return 2;
+      if (organisation.verificationRequest === 'none') return 3;
+      return 4;
+    };
+    return rank(a) - rank(b) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
   const totalUsers = profiles.length;
   const municipalityUsers = profiles.filter((p) => p.user_type === 'municipality').length;
   const verifiedMunicipalities = profiles.filter((p) => p.municipality_verified).length;
@@ -108,6 +142,45 @@ const AdminDashboard = () => {
     setApplicationStatus(kind, id, status);
     setApplications(readAllApplications());
     toast.success(status === 'approved' ? 'Application approved' : 'Application declined');
+  };
+
+  const handleOrganisationReview = (
+    handle: string,
+    action: 'approved' | 'rejected' | 'hold',
+    level: VerificationLevel = 'verified'
+  ) => {
+    const note = (orgNotes[handle] || '').trim();
+    if (action === 'rejected' && !note) {
+      toast.error(t('org.admin.rejectNeedsNote'));
+      return;
+    }
+    reviewVerification(handle, action, note, level);
+    setOrganisations(readOrganisations());
+    setOrgNotes((previous) => ({ ...previous, [handle]: '' }));
+    toast.success(
+      action === 'approved'
+        ? level === 'institutional'
+          ? t('org.admin.institutional')
+          : t('org.admin.approved')
+        : action === 'rejected'
+        ? t('org.admin.rejected')
+        : t('org.admin.held')
+    );
+  };
+
+  const addCategory = () => {
+    const value = newCategory.trim();
+    if (!value) return;
+    saveOrganisationCategories([...orgCategories, value]);
+    setOrgCategories(readOrganisationCategories());
+    setNewCategory('');
+    toast.success(t('org.admin.categoryAdded'));
+  };
+
+  const removeCategory = (category: string) => {
+    saveOrganisationCategories(orgCategories.filter((item) => item !== category));
+    setOrgCategories(readOrganisationCategories());
+    toast.success(t('org.admin.categoryRemoved'));
   };
 
   if (authLoading || loading) {
@@ -153,6 +226,7 @@ const AdminDashboard = () => {
             { key: 'verification' as const, label: 'Verify', icon: Shield },
             { key: 'sponsors' as const, label: `Sponsors (${pendingSponsors.length})`, icon: Star },
             { key: 'programmes' as const, label: `Programmes (${pendingApplications.length})`, icon: Handshake },
+            { key: 'organisations' as const, label: `${t('org.admin.tab')} (${pendingOrganisations.length})`, icon: Building2 },
           ].map((t) => (
             <button
               key={t.key}
@@ -371,6 +445,209 @@ const AdminDashboard = () => {
                 </div>
               ))
             )}
+          </div>
+        )}
+        {tab === 'organisations' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-heading font-semibold text-foreground">{t('org.admin.title')}</h3>
+                <p className="text-xs text-muted-foreground">
+                  {t('org.admin.pending', { count: String(pendingOrganisations.length) })}
+                </p>
+              </div>
+              <span className="text-xs text-muted-foreground">{organisations.length} pages</span>
+            </div>
+
+            {organisationQueue.length === 0 ? (
+              <div className="liquid-glass rounded-3xl p-8 text-center liquid-chrome-border">
+                <Building2 className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">{t('org.admin.empty')}</p>
+              </div>
+            ) : (
+              organisationQueue.map((organisation) => {
+                const canReview =
+                  organisation.verificationRequest === 'pending' ||
+                  organisation.verificationRequest === 'hold' ||
+                  organisation.verificationRequest === 'rejected';
+                const location = [organisation.city, organisation.province, organisation.country]
+                  .filter(Boolean)
+                  .join(', ');
+                const requestTone =
+                  organisation.verificationRequest === 'pending'
+                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                    : organisation.verificationRequest === 'approved'
+                    ? 'bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]'
+                    : organisation.verificationRequest === 'hold'
+                    ? 'bg-orange-500/10 text-orange-700 dark:text-orange-300'
+                    : organisation.verificationRequest === 'rejected'
+                    ? 'bg-destructive/10 text-destructive'
+                    : 'bg-muted text-muted-foreground';
+
+                return (
+                  <div key={organisation.handle} className="liquid-glass rounded-3xl p-4 space-y-3 liquid-chrome-border">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-2xl overflow-hidden bg-primary/10 flex items-center justify-center shrink-0 text-sm font-bold text-primary">
+                          {organisation.logoUrl ? (
+                            <img src={organisation.logoUrl} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            organisation.name.slice(0, 2).toUpperCase()
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-card-foreground truncate">{organisation.name}</p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            @{organisation.handle} · {organisation.category}
+                            {location ? ` · ${location}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <VerificationBadge level={organisation.verificationLevel} />
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${requestTone}`}>
+                          {t(`org.admin.request.${organisation.verificationRequest}`)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                      {organisation.description || t('org.admin.none')}
+                    </p>
+
+                    <div className="grid gap-1.5 rounded-2xl bg-muted/40 p-3 text-[11px] text-muted-foreground sm:grid-cols-2">
+                      <span>
+                        <span className="font-semibold text-foreground">{t('org.field.email')}: </span>
+                        {organisation.publicEmail || '—'}
+                      </span>
+                      <span>
+                        <span className="font-semibold text-foreground">{t('org.field.representative')}: </span>
+                        {organisation.primaryRepresentative || '—'}
+                      </span>
+                      <span className="sm:col-span-2">
+                        <span className="font-semibold text-foreground">{t('org.admin.docs')}: </span>
+                        {organisation.documentation || '—'}
+                      </span>
+                    </div>
+
+                    <details className="rounded-2xl border border-border/60 bg-muted/20 p-3">
+                      <summary className="cursor-pointer text-[11px] font-semibold text-foreground">
+                        {t('org.admin.history')} ({organisation.verificationHistory.length})
+                      </summary>
+                      {organisation.verificationHistory.length === 0 ? (
+                        <p className="mt-2 text-[11px] text-muted-foreground">{t('org.admin.none')}</p>
+                      ) : (
+                        <ol className="mt-2 space-y-2">
+                          {organisation.verificationHistory.map((event) => (
+                            <li key={event.id} className="text-[11px] leading-relaxed text-muted-foreground">
+                              <span className="font-semibold text-foreground">{t(`org.event.${event.action}`)}</span>
+                              {' · '}
+                              {new Date(event.at).toLocaleString()}
+                              {event.note && <span className="block">“{event.note}”</span>}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </details>
+
+                    {canReview ? (
+                      <div className="space-y-2">
+                        <textarea
+                          value={orgNotes[organisation.handle] || ''}
+                          onChange={(event) =>
+                            setOrgNotes((previous) => ({ ...previous, [organisation.handle]: event.target.value }))
+                          }
+                          rows={2}
+                          placeholder={t('org.admin.notePlaceholder')}
+                          className="w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            onClick={() => handleOrganisationReview(organisation.handle, 'approved', 'verified')}
+                            size="sm"
+                            className="gap-1 text-xs rounded-2xl"
+                          >
+                            <BadgeCheck className="w-3 h-3" /> {t('org.admin.approve')}
+                          </Button>
+                          <Button
+                            onClick={() => handleOrganisationReview(organisation.handle, 'approved', 'institutional')}
+                            size="sm"
+                            variant="outline"
+                            className="gap-1 text-xs rounded-2xl"
+                          >
+                            <Landmark className="w-3 h-3" /> {t('org.admin.approveInstitutional')}
+                          </Button>
+                          <Button
+                            onClick={() => handleOrganisationReview(organisation.handle, 'hold')}
+                            size="sm"
+                            variant="outline"
+                            className="gap-1 text-xs rounded-2xl"
+                          >
+                            <AlertTriangle className="w-3 h-3" /> {t('org.admin.hold')}
+                          </Button>
+                          <Button
+                            onClick={() => handleOrganisationReview(organisation.handle, 'rejected')}
+                            size="sm"
+                            variant="outline"
+                            className="gap-1 text-xs rounded-2xl text-destructive hover:text-destructive"
+                          >
+                            <XCircle className="w-3 h-3" /> {t('org.admin.reject')}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <FileText className="w-3.5 h-3.5" />
+                        {organisation.verificationRequest === 'none'
+                          ? t('org.admin.none')
+                          : t(`org.admin.request.${organisation.verificationRequest}`)}
+                      </p>
+                    )}
+                  </div>
+                );
+              })
+            )}
+
+            <div className="liquid-glass rounded-3xl p-4 space-y-3 liquid-chrome-border">
+              <div>
+                <h4 className="font-heading font-semibold text-card-foreground">{t('org.admin.categories')}</h4>
+                <p className="text-xs text-muted-foreground">{t('org.admin.categoriesBody')}</p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {orgCategories.map((category) => (
+                  <span
+                    key={category}
+                    className="inline-flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-[11px] text-foreground"
+                  >
+                    {category}
+                    <button
+                      onClick={() => removeCategory(category)}
+                      aria-label={`${t('org.admin.categoryRemoved')}: ${category}`}
+                      className="text-muted-foreground transition-colors hover:text-destructive"
+                    >
+                      <XCircle className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  value={newCategory}
+                  onChange={(event) => setNewCategory(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      addCategory();
+                    }
+                  }}
+                  placeholder={t('org.admin.categoryPlaceholder')}
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+                />
+                <Button onClick={addCategory} size="sm" className="h-9 gap-1 rounded-xl px-3 text-xs">
+                  <Plus className="w-3.5 h-3.5" /> {t('org.admin.categoryAdd')}
+                </Button>
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
   Bell,
+  Building2,
   CheckCheck,
   ChevronDown,
   CircleHelp,
@@ -412,6 +413,7 @@ const Header = ({
                           )}
                           <MenuItem icon={CreditCard} label={t('nav.pricing')} onClick={() => go('/pricing')} />
                           <MenuItem icon={Handshake} label={t('nav.sponsors')} onClick={() => go('/sponsors')} />
+                          <MenuItem icon={Building2} label={t('nav.organisations')} onClick={() => go('/organisations')} />
                           <MenuItem icon={CircleHelp} label={t('nav.help')} onClick={() => go('/faq')} />
                         </div>
 
