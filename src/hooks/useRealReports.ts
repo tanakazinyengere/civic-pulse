@@ -1,16 +1,10 @@
 ﻿import { useState, useEffect, useCallback, useMemo } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import type { Issue, IssueCategory, IssueStatus } from '@/lib/mockData';
 import { withTimeout } from '@/lib/fetchWithTimeout';
 import { decodePhotosFromDescription } from '@/lib/photoMeta';
 import { getLocalReports, LOCAL_REPORTS_EVENT } from '@/lib/localReports';
 import { useAuth } from '@/contexts/AuthContext';
-
-interface AuthorInfo {
-  display_name: string | null;
-  avatar_url: string | null;
-  city: string | null;
-}
+import { api } from '@/lib/api';
 
 const initials = (name: string) =>
   name
@@ -46,23 +40,15 @@ export const useRealReports = (city?: string | null) => {
 
     setLoading(true);
 
-    const query = supabase
-      .from('reports')
-      .select('*')
-      .eq('city', city)
-      .order('created_at', { ascending: false });
-
-    let data: any[] | null = null;
-    let queryError: any = null;
+    let rows: any[] = [];
 
     try {
       const result = await withTimeout(
-        query,
+        api.reports.list(city),
         10000,
         'Loading reports is taking too long. Please check your connection and try again.'
       );
-      data = result.data;
-      queryError = result.error;
+      rows = result.reports ?? [];
     } catch (timeoutErr: any) {
       console.error('Error fetching reports:', timeoutErr);
       setError(local.length > 0 ? null : timeoutErr.message || 'Failed to load reports.');
@@ -70,35 +56,8 @@ export const useRealReports = (city?: string | null) => {
       return;
     }
 
-    if (queryError) {
-      console.error('Error fetching reports:', queryError);
-      setError(local.length > 0 ? null : 'Failed to load reports. Please try again.');
-      setLoading(false);
-      return;
-    }
-
-    const rows = data ?? [];
-    const userIds = [...new Set(rows.map((row) => row.user_id).filter(Boolean))];
-
-    const authorMap: Record<string, AuthorInfo> = {};
-    if (userIds.length > 0) {
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('user_id, display_name, avatar_url, city')
-        .in('user_id', userIds);
-
-      profiles?.forEach((profile: any) => {
-        authorMap[profile.user_id] = {
-          display_name: profile.display_name,
-          avatar_url: profile.avatar_url,
-          city: profile.city,
-        };
-      });
-    }
-
     const mapped: Issue[] = rows.map((r) => {
-      const author = authorMap[r.user_id];
-      const authorName = author?.display_name?.trim() || 'Community Member';
+      const authorName = String(r.author_display_name || '').trim() || 'Community Member';
       const { description, photos } = decodePhotosFromDescription(r.description || '');
 
       return {
@@ -138,16 +97,24 @@ export const useRealReports = (city?: string | null) => {
     return () => window.removeEventListener(LOCAL_REPORTS_EVENT, refreshLocal);
   }, [refreshLocal]);
 
-  // Subscribe to realtime changes
+  // Turso has no realtime subscription, so poll gently and refresh whenever the
+  // tab becomes visible again.
   useEffect(() => {
     if (!city || isDemo) return;
-    const channel = supabase
-      .channel(`reports-${city}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, () => {
-        fetchReports();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+
+    const interval = window.setInterval(() => {
+      void fetchReports();
+    }, 30000);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void fetchReports();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [city, fetchReports, isDemo]);
 
   const reports = useMemo(() => {

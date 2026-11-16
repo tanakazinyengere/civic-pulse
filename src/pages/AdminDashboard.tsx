@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import BrandMark from '@/components/BrandMark';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
+import { syncRemoteCaches } from '@/lib/remoteCaches';
 import {
   readAllApplications,
   setApplicationStatus,
@@ -71,8 +72,11 @@ const AdminDashboard = () => {
     };
     refresh();
     window.addEventListener(ORGANISATIONS_EVENT, refresh);
+    if (isAdmin) {
+      void syncRemoteCaches().then(refresh);
+    }
     return () => window.removeEventListener(ORGANISATIONS_EVENT, refresh);
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!authLoading && !isAdmin) {
@@ -82,17 +86,20 @@ const AdminDashboard = () => {
   }, [isAdmin, authLoading, navigate]);
 
   useEffect(() => {
+    if (!isAdmin) return;
+
     const fetchData = async () => {
-      const [profilesRes, sponsorsRes] = await Promise.all([
-        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-        supabase.from('sponsors').select('*').order('created_at', { ascending: false }),
-      ]);
-      if (profilesRes.data) setProfiles(profilesRes.data as Profile[]);
-      if (sponsorsRes.data) setSponsors(sponsorsRes.data as SponsorEntry[]);
+      try {
+        const [profilesRes, sponsorsRes] = await Promise.all([api.profile.list(), api.sponsors.all()]);
+        setProfiles((profilesRes.profiles || []) as Profile[]);
+        setSponsors((sponsorsRes.sponsors || []) as SponsorEntry[]);
+      } catch (error) {
+        console.warn('Could not load admin data:', error);
+      }
       setLoading(false);
     };
-    fetchData();
-  }, []);
+    void fetchData();
+  }, [isAdmin]);
 
   const pendingMunicipalities = profiles.filter((p) => p.user_type === 'municipality' && !p.municipality_verified);
   const pendingSponsors = sponsors.filter(s => s.status === 'pending');
@@ -115,23 +122,28 @@ const AdminDashboard = () => {
   const verifiedMunicipalities = profiles.filter((p) => p.municipality_verified).length;
 
   const handleVerify = async (userId: string, verify: boolean) => {
-    const { error } = await supabase.from('profiles').update({ municipality_verified: verify }).eq('user_id', userId);
-    if (error) { toast.error('Failed to update'); return; }
-    setProfiles((prev) => prev.map((p) => (p.user_id === userId ? { ...p, municipality_verified: verify } : p)));
-    toast.success(verify ? 'Municipality verified! ' : 'Verification revoked');
+    try {
+      await api.profile.setMunicipalityVerified(userId, verify);
+      setProfiles((prev) => prev.map((p) => (p.user_id === userId ? { ...p, municipality_verified: verify } : p)));
+      toast.success(verify ? 'Municipality verified! ' : 'Verification revoked');
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to update');
+    }
   };
 
   const handleSponsorAction = async (id: string, action: 'approve' | 'reject') => {
-    if (action === 'approve') {
-      const { error } = await supabase.from('sponsors').update({ status: 'live' }).eq('id', id);
-      if (error) { toast.error('Failed'); return; }
-      setSponsors(prev => prev.map(s => s.id === id ? { ...s, status: 'live' } : s));
-      toast.success('Sponsor approved! ');
-    } else {
-      const { error } = await supabase.from('sponsors').delete().eq('id', id);
-      if (error) { toast.error('Failed'); return; }
-      setSponsors(prev => prev.filter(s => s.id !== id));
-      toast.success('Entry removed');
+    try {
+      if (action === 'approve') {
+        await api.sponsors.setStatus(id, 'live');
+        setSponsors(prev => prev.map(s => s.id === id ? { ...s, status: 'live' } : s));
+        toast.success('Sponsor approved! ');
+      } else {
+        await api.sponsors.remove(id);
+        setSponsors(prev => prev.filter(s => s.id !== id));
+        toast.success('Entry removed');
+      }
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed');
     }
   };
 

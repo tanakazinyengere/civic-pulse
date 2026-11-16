@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { UserPlus, UserCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -11,36 +11,42 @@ interface FollowButtonProps {
 }
 
 const FollowButton = ({ targetUserId, compact = false }: FollowButtonProps) => {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const [following, setFollowing] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!user || user.id === targetUserId) return;
-    supabase
-      .from('follows')
-      .select('id')
-      .eq('follower_id', user.id)
-      .eq('following_id', targetUserId)
-      .then(({ data }) => {
-        setFollowing((data || []).length > 0);
-      });
-  }, [user, targetUserId]);
+    if (!user || user.id === targetUserId || isDemo) return;
+    api.follows
+      .status(user.id, targetUserId)
+      .then(({ following: next }) => setFollowing(!!next))
+      .catch((error) => console.warn('Could not read follow state:', error));
+  }, [user, targetUserId, isDemo]);
 
   if (!user || user.id === targetUserId) return null;
 
   const toggle = async () => {
-    setLoading(true);
-    if (following) {
-      await supabase.from('follows').delete().eq('follower_id', user.id).eq('following_id', targetUserId);
-      setFollowing(false);
-      toast.info('Unfollowed');
-    } else {
-      await supabase.from('follows').insert({ follower_id: user.id, following_id: targetUserId });
-      setFollowing(true);
-      toast.success('Following! You\'ll see their activity.');
+    if (isDemo) {
+      toast.info('Following is available once you sign in with an account.');
+      return;
     }
-    setLoading(false);
+
+    setLoading(true);
+    try {
+      if (following) {
+        await api.follows.unfollow(targetUserId);
+        setFollowing(false);
+        toast.info('Unfollowed');
+      } else {
+        await api.follows.follow(targetUserId);
+        setFollowing(true);
+        toast.success("Following! You'll see their activity.");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || 'Could not update your follow.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (compact) {

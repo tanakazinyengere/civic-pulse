@@ -1,11 +1,12 @@
 /**
- * Organisation pages + verification live in the same kind of storage adapter
- * as programme applications.
+ * Organisation pages + verification.
  *
- * Every record mirrors the shape of the future Supabase rows (`organizations`,
- * `organization_verifications`), so swapping localStorage for Supabase later
- * only changes this file, not the screens that consume it.
+ * Turso is the source of truth once an account is signed in: the screens keep
+ * reading synchronously from this local cache, while every mutation is mirrored
+ * to the API in the background. Preview (signed-out) mode stays device-only.
  */
+
+import { api } from '@/lib/api';
 
 export const ORGANISATIONS_KEY = 'civicpulse_organizations_v1';
 export const ORGANISATION_CATEGORIES_KEY = 'civicpulse_org_categories_v1';
@@ -202,6 +203,9 @@ export const isHandleTaken = (handle: string, exceptId?: string): boolean => {
 export const saveOrganisation = (organisation: Organisation): Organisation => {
   const next = normalizeOrganisation(organisation);
   write([next, ...readRaw()]);
+  void api.organisations.create({ ...next } as Record<string, unknown>).catch(() => {
+    // Preview mode / offline: the local cache already has the record.
+  });
   return next;
 };
 
@@ -217,6 +221,11 @@ export const updateOrganisation = (
     return updated;
   });
   if (updated) write(next);
+  if (updated) {
+    void api.organisations.update(wanted, patch as Record<string, unknown>).catch(() => {
+      // Preview mode / offline: the local cache already has the record.
+    });
+  }
   return updated;
 };
 
@@ -235,11 +244,22 @@ export const submitVerification = (
     actorId: input.actorId,
   };
 
-  return updateOrganisation(handle, {
+  const updated = updateOrganisation(handle, {
     documentation: input.documentation.trim() || organisation.documentation,
     verificationRequest: 'pending',
     verificationHistory: [event, ...organisation.verificationHistory],
   });
+
+  void api.organisations
+    .submitVerification(handle, {
+      documentation: input.documentation.trim() || organisation.documentation,
+      note: input.note?.trim() || undefined,
+    })
+    .catch(() => {
+      // Preview mode / offline: the local cache already has the record.
+    });
+
+  return updated;
 };
 
 export const reviewVerification = (
@@ -262,11 +282,19 @@ export const reviewVerification = (
   const nextLevel: VerificationLevel =
     action === 'approved' ? (level === 'institutional' ? 'institutional' : 'verified') : organisation.verificationLevel;
 
-  return updateOrganisation(handle, {
+  const updated = updateOrganisation(handle, {
     verificationLevel: nextLevel,
     verificationRequest: action === 'hold' ? 'hold' : action,
     verificationHistory: [event, ...organisation.verificationHistory],
   });
+
+  void api.organisations
+    .review(handle, { action, note: note?.trim() || undefined, level })
+    .catch(() => {
+      // Preview mode / offline: the local cache already has the record.
+    });
+
+  return updated;
 };
 
 export const toggleOrganisationFollow = (
@@ -282,6 +310,13 @@ export const toggleOrganisationFollow = (
     : organisation.followerIds.filter((id) => id !== userId);
 
   const updated = updateOrganisation(handle, { followerIds });
+
+  void (following ? api.organisations.follow(handle) : api.organisations.unfollow(handle)).catch(
+    () => {
+      // Preview mode / offline: the local cache already has the record.
+    }
+  );
+
   return { organisation: updated, following };
 };
 
@@ -311,6 +346,12 @@ export const saveOrganisationCategories = (categories: string[]) => {
     console.warn('Could not persist organisation categories:', error);
   }
   notify();
+
+  void api.organisations
+    .saveCategories(clean.length > 0 ? clean : DEFAULT_ORGANISATION_CATEGORIES)
+    .catch(() => {
+      // Preview mode / offline: the local cache already has the categories.
+    });
 };
 
 export const createOrganisation = (input: {
@@ -366,4 +407,27 @@ export const createOrganisation = (input: {
     events: [],
     initiatives: [],
   });
+};
+
+/* ------------------------------- Turso mirror ------------------------------ */
+
+/** Replace the local cache with the server copy (called after sign-in). */
+export const hydrateOrganisations = (organisations: Organisation[]) => {
+  write(organisations.map(normalizeOrganisation));
+};
+
+export const syncOrganisationsFromServer = async () => {
+  const { organisations } = await api.organisations.list();
+  hydrateOrganisations((organisations || []) as Organisation[]);
+};
+
+export const syncOrganisationCategoriesFromServer = async () => {
+  const { categories } = await api.organisations.categories();
+  if (!isBrowser() || !Array.isArray(categories) || categories.length === 0) return;
+  try {
+    localStorage.setItem(ORGANISATION_CATEGORIES_KEY, JSON.stringify(categories));
+  } catch {
+    // ignore storage failures
+  }
+  notify();
 };

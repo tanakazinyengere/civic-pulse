@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import BrandMark from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { createCheckout } from '@/lib/lemonSqueezy';
 import Footer from '@/components/Footer';
@@ -26,11 +26,15 @@ const Sponsors = () => {
 
   useEffect(() => {
     const fetch = async () => {
-      const { data } = await supabase.from('sponsors').select('*').eq('status', 'live').order('created_at', { ascending: false });
-      if (data) setSponsors(data as Sponsor[]);
+      try {
+        const { sponsors: rows } = await api.sponsors.list('live');
+        setSponsors((rows || []) as Sponsor[]);
+      } catch (error) {
+        console.warn('Could not load sponsors:', error);
+      }
       setLoading(false);
     };
-    fetch();
+    void fetch();
   }, []);
 
   const handleDonate = async () => {

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import type { User, Session } from '@supabase/supabase-js';
+import { api, ApiError, getToken, setToken, type AuthResponse } from '@/lib/api';
+import { syncRemoteCaches } from '@/lib/remoteCaches';
 
 export type AppRole = 'admin' | 'municipality' | 'general';
 
@@ -24,6 +25,16 @@ export interface DemoSignInInput {
   userType?: 'general' | 'municipality';
 }
 
+export interface Credentials {
+  email: string;
+  password: string;
+}
+
+export interface SignUpInput extends Credentials {
+  displayName?: string;
+  userType?: 'general' | 'municipality';
+}
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
@@ -34,8 +45,11 @@ interface AuthContextType {
   profile: any | null;
   isDemo: boolean;
   demoProfile: DemoProfile | null;
+  signIn: (input: Credentials) => Promise<void>;
+  signUp: (input: SignUpInput) => Promise<void>;
   signInDemo: (input?: DemoSignInInput) => DemoProfile;
   updateDemoProfile: (patch: Partial<DemoProfile>) => void;
+  refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -82,6 +96,16 @@ const makeDemoUser = (email: string, name: string, type: string, id?: string): U
   } as unknown as User;
 };
 
+const makeSession = (token: string, user: User): Session =>
+  ({
+    access_token: token,
+    refresh_token: '',
+    expires_in: 60 * 60 * 24 * 30,
+    expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30,
+    token_type: 'bearer',
+    user,
+  }) as Session;
+
 const readDemoSession = (): StoredDemoSession | null => {
   if (typeof window === 'undefined') return null;
   try {
@@ -122,63 +146,102 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(INITIAL_DEMO?.user ?? null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(!INITIAL_DEMO);
+  const [demoActive, setDemoActive] = useState(!!INITIAL_DEMO);
   const [roles, setRoles] = useState<AppRole[]>(
     INITIAL_DEMO?.profile?.user_type === 'municipality' ? ['municipality'] : []
   );
   const [profile, setProfile] = useState<any | null>(INITIAL_DEMO?.profile ?? null);
   const demoRef = useRef<StoredDemoSession | null>(INITIAL_DEMO);
 
-  const fetchUserData = async (userId: string) => {
-    const [rolesRes, profileRes] = await Promise.all([
-      supabase.from('user_roles').select('role').eq('user_id', userId),
-      supabase.from('profiles').select('*').eq('user_id', userId).single(),
-    ]);
-    if (rolesRes.data) setRoles(rolesRes.data.map((r: any) => r.role as AppRole));
-    if (profileRes.data) setProfile(profileRes.data);
-  };
-
+  // Restore a real session from the API. A demo session always wins so the
+  // offline preview keeps working exactly as before.
   useEffect(() => {
-    // A local demo session always wins. Supabase is only used when a real
-    // session exists and no demo session has been created on this device.
     if (demoRef.current) {
       setLoading(false);
       return;
     }
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, nextSession) => {
-        if (demoRef.current) return;
-        setSession(nextSession);
-        setUser(nextSession?.user ?? null);
-        if (nextSession?.user) {
-          setTimeout(async () => {
-            await fetchUserData(nextSession.user.id);
-          }, 0);
-        } else {
-          setRoles([]);
-          setProfile(null);
-        }
-        setLoading(false);
-      }
-    );
+    const token = getToken();
+    if (!token) {
+      setLoading(false);
+      return;
+    }
 
-    supabase.auth
-      .getSession()
-      .then(async ({ data: { session: nextSession } }) => {
-        if (demoRef.current) return;
-        setSession(nextSession);
-        setUser(nextSession?.user ?? null);
-        if (nextSession?.user) await fetchUserData(nextSession.user.id);
+    let active = true;
+    api.auth
+      .me()
+      .then(({ user: nextUser, profile: nextProfile, roles: nextRoles }) => {
+        if (!active) return;
+        setUser(nextUser);
+        setProfile(nextProfile);
+        setRoles(nextRoles);
+        setSession(makeSession(token, nextUser));
+        void syncRemoteCaches();
       })
       .catch((error) => {
-        console.warn('Could not restore Supabase session:', error);
+        if (!active) return;
+        if (error instanceof ApiError && error.status === 401) {
+          setToken(null);
+        } else {
+          console.warn('Could not restore the Civic Pulse session:', error);
+        }
+        setUser(null);
+        setProfile(null);
+        setRoles([]);
       })
       .finally(() => {
-        if (!demoRef.current) setLoading(false);
+        if (active) setLoading(false);
       });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const clearDemo = useCallback(() => {
+    demoRef.current = null;
+    setDemoActive(false);
+    try {
+      localStorage.removeItem(DEMO_KEY);
+    } catch {
+      // ignore storage failures
+    }
+  }, []);
+
+  const applyAuth = useCallback((response: AuthResponse) => {
+    clearDemo();
+    setToken(response.token);
+    setUser(response.user);
+    setProfile(response.profile);
+    setRoles(response.roles);
+    setSession(makeSession(response.token, response.user));
+    setLoading(false);
+    void syncRemoteCaches();
+  }, [clearDemo]);
+
+  const signIn = useCallback(
+    async (input: Credentials) => {
+      const response = await api.auth.signIn({
+        email: input.email.trim(),
+        password: input.password,
+      });
+      applyAuth(response);
+    },
+    [applyAuth]
+  );
+
+  const signUp = useCallback(
+    async (input: SignUpInput) => {
+      const response = await api.auth.signUp({
+        email: input.email.trim(),
+        password: input.password,
+        displayName: input.displayName?.trim(),
+        userType: input.userType || 'general',
+      });
+      applyAuth(response);
+    },
+    [applyAuth]
+  );
 
   const persistDemo = useCallback((next: StoredDemoSession) => {
     demoRef.current = next;
@@ -188,10 +251,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.warn('Could not persist demo session:', error);
     }
+    setToken(null);
     setUser(next.user);
     setSession(null);
     setProfile(next.profile);
     setRoles(next.profile.user_type === 'municipality' ? ['municipality'] : []);
+    setDemoActive(true);
     setLoading(false);
   }, []);
 
@@ -231,24 +296,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     persistDemo({ user: nextUser, profile: nextProfile });
   }, [persistDemo]);
 
-  const signOut = useCallback(async () => {
-    demoRef.current = null;
+  const refreshProfile = useCallback(async () => {
+    if (demoRef.current || !user?.id) return;
     try {
-      localStorage.removeItem(DEMO_KEY);
-    } catch {
-      // ignore storage failures
-    }
-    try {
-      await supabase.auth.signOut();
+      const { profile: nextProfile } = await api.profile.get(user.id);
+      setProfile(nextProfile);
     } catch (error) {
-      console.warn('Supabase signOut failed:', error);
+      console.warn('Could not refresh profile:', error);
     }
+  }, [user?.id]);
+
+  const signOut = useCallback(async () => {
+    clearDemo();
+    try {
+      await api.auth.signOut();
+    } catch {
+      // The token may already be expired; clearing it locally is enough.
+    }
+    setToken(null);
     setUser(null);
     setSession(null);
     setRoles([]);
     setProfile(null);
     setLoading(false);
-  }, []);
+  }, [clearDemo]);
 
   return (
     <AuthContext.Provider
@@ -260,10 +331,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isAdmin: roles.includes('admin'),
         isMunicipality: roles.includes('municipality'),
         profile,
-        isDemo: !!demoRef.current,
-        demoProfile: demoRef.current?.profile ?? null,
+        isDemo: demoActive,
+        demoProfile: demoActive ? demoRef.current?.profile ?? null : null,
+        signIn,
+        signUp,
         signInDemo,
         updateDemoProfile,
+        refreshProfile,
         signOut,
       }}
     >

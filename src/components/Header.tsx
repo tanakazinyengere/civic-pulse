@@ -5,6 +5,7 @@ import {
   Award,
   Bell,
   Building2,
+  CalendarDays,
   CheckCheck,
   ChevronDown,
   CircleHelp,
@@ -13,6 +14,7 @@ import {
   Handshake,
   LogOut,
   MapPin,
+  Megaphone,
   Plus,
   Search,
   Settings,
@@ -414,6 +416,8 @@ const Header = ({
                           <MenuItem icon={CreditCard} label={t('nav.pricing')} onClick={() => go('/pricing')} />
                           <MenuItem icon={Handshake} label={t('nav.sponsors')} onClick={() => go('/sponsors')} />
                           <MenuItem icon={Building2} label={t('nav.organisations')} onClick={() => go('/organisations')} />
+                          <MenuItem icon={Megaphone} label={t('nav.campaigns')} onClick={() => go('/campaigns')} />
+                          <MenuItem icon={CalendarDays} label={t('nav.events')} onClick={() => go('/events')} />
                           <MenuItem icon={CircleHelp} label={t('nav.help')} onClick={() => go('/faq')} />
                         </div>
 

@@ -28,7 +28,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import StatsBar from '@/components/StatsBar';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { compressImage } from '@/lib/photoMeta';
 import { blobToDataUrl, formatRelative, getLocalReports, getLocalReportsByUser } from '@/lib/localReports';
 import { getDemoIssuesForCity } from '@/lib/mockData';
@@ -160,13 +160,8 @@ const ProfileEditor = () => {
           avatarUrl = await blobToDataUrl(blob);
         } else {
           const ext = avatarFile.name.split('.').pop() || 'jpg';
-          const path = `${user.id}/avatar.${ext}`;
-          const { error: uploadError } = await supabase.storage
-            .from('avatars')
-            .upload(path, avatarFile, { upsert: true });
-          if (uploadError) throw uploadError;
-          const { data } = supabase.storage.from('avatars').getPublicUrl(path);
-          avatarUrl = data.publicUrl;
+          const { absoluteUrl } = await api.uploads.image(avatarFile, `${user.id}/avatar.${ext}`);
+          avatarUrl = absoluteUrl;
         }
       }
 
@@ -180,11 +175,14 @@ const ProfileEditor = () => {
           twitter: twitter.trim(),
         });
       } else {
-        const { error } = await supabase
-          .from('profiles')
-          .update({ display_name: displayName.trim(), avatar_url: avatarUrl })
-          .eq('user_id', user.id);
-        if (error) throw error;
+        await api.profile.update({
+          display_name: displayName.trim(),
+          avatar_url: avatarUrl,
+          bio: bio.trim(),
+          website: website.trim(),
+          linkedin: linkedin.trim(),
+          twitter: twitter.trim(),
+        });
       }
 
       setAvatarFile(null);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   AlertTriangle,
@@ -34,6 +34,8 @@ import VerificationBadge from '@/components/VerificationBadge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { api } from '@/lib/api';
+import { formatEventDate, formatRange, type Campaign, type CampaignEvent } from '@/lib/community';
 import {
   ORGANISATIONS_EVENT,
   findOrganisationByHandle,
@@ -75,6 +77,8 @@ const OrganisationProfile = () => {
   const [verificationNote, setVerificationNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [events, setEvents] = useState<CampaignEvent[]>([]);
 
   useEffect(() => {
     const current = findOrganisationByHandle(handle);
@@ -83,6 +87,21 @@ const OrganisationProfile = () => {
     const refresh = () => setOrganisation(findOrganisationByHandle(handle));
     window.addEventListener(ORGANISATIONS_EVENT, refresh);
     return () => window.removeEventListener(ORGANISATIONS_EVENT, refresh);
+  }, [handle]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      api.campaigns.list({ organisation: handle }).catch(() => ({ campaigns: [] })),
+      api.events.list({ organisation: handle }).catch(() => ({ events: [] })),
+    ]).then(([campaignResult, eventResult]) => {
+      if (cancelled) return;
+      setCampaigns(campaignResult.campaigns as Campaign[]);
+      setEvents(eventResult.events as CampaignEvent[]);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [handle]);
 
   const location = useMemo(
@@ -446,17 +465,29 @@ const OrganisationProfile = () => {
           entries={organisation.posts}
           empty={t('org.profile.empty.posts')}
         />
-        <EntrySection
+        <LinkedSection
           icon={Megaphone}
           title={t('org.profile.campaigns')}
-          entries={organisation.campaigns}
           empty={t('org.profile.empty.campaigns')}
+          items={campaigns.map((campaign) => ({
+            id: campaign.id,
+            title: campaign.title,
+            meta: [formatRange(campaign.startsAt, campaign.endsAt), `${campaign.volunteerCount} ${t('org.profile.volunteers')}`]
+              .filter(Boolean)
+              .join(' · '),
+            to: `/campaigns/${campaign.id}`,
+          }))}
         />
-        <EntrySection
+        <LinkedSection
           icon={CalendarDays}
           title={t('org.profile.events')}
-          entries={organisation.events}
           empty={t('org.profile.empty.events')}
+          items={events.map((event) => ({
+            id: event.id,
+            title: event.title,
+            meta: [formatEventDate(event.startsAt), event.venue || event.city].filter(Boolean).join(' · '),
+            to: `/events/${event.id}`,
+          }))}
         />
         <EntrySection
           icon={Handshake}
@@ -474,10 +505,10 @@ const OrganisationProfile = () => {
           </div>
           <Button
             variant="outline"
-            onClick={() => navigate('/organisations/new')}
+            onClick={() => navigate('/campaigns')}
             className="h-9 shrink-0 gap-1 rounded-full px-3 text-[11px] font-semibold"
           >
-            {t('org.profile.newPage')}
+            {t('campaign.start')}
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -544,6 +575,47 @@ const EntrySection = ({
             <p className="text-xs font-semibold text-foreground">{entry.title}</p>
             {entry.summary && <p className="mt-0.5 text-[11px] text-muted-foreground">{entry.summary}</p>}
             <p className="mt-1 text-[10px] text-muted-foreground">{new Date(entry.createdAt).toLocaleDateString()}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+);
+
+const LinkedSection = ({
+  icon: Icon,
+  title,
+  items,
+  empty,
+}: {
+  icon: typeof Newspaper;
+  title: string;
+  items: { id: string; title: string; meta: string; to: string }[];
+  empty: string;
+}) => (
+  <section className="rounded-[1.5rem] border bg-card p-5 shadow-sm">
+    <h2 className="flex items-center gap-2 font-heading text-sm font-bold text-foreground">
+      <Icon className="h-4 w-4 text-primary" />
+      {title}
+      {items.length > 0 && (
+        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+          {items.length}
+        </span>
+      )}
+    </h2>
+    {items.length === 0 ? (
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{empty}</p>
+    ) : (
+      <ul className="mt-3 space-y-2">
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link
+              to={item.to}
+              className="block rounded-xl border border-border/60 p-3 transition-colors hover:border-primary/40"
+            >
+              <p className="text-xs font-semibold text-foreground">{item.title}</p>
+              {item.meta && <p className="mt-0.5 text-[11px] text-muted-foreground">{item.meta}</p>}
+            </Link>
           </li>
         ))}
       </ul>

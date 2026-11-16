@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { formatCityCountry, getStoredLocation } from '@/lib/userLocation';
 import { addLocalReport, blobToDataUrl } from '@/lib/localReports';
 import {
@@ -286,17 +286,10 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
       const photo = photos[index];
       try {
         const blob = await compressImage(photo.file);
-        const path = `${user.id}/reports/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-        const { error } = await supabase.storage.from('avatars').upload(path, blob, {
-          contentType: 'image/jpeg',
-          cacheControl: '3600',
-          upsert: false,
-        });
-        if (error) throw error;
-
-        const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+        const filename = `${user.id}/reports/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const { absoluteUrl } = await api.uploads.image(blob, filename);
         uploaded.push({
-          url: data.publicUrl,
+          url: absoluteUrl,
           lat: photo.lat ?? fallbackLat,
           lng: photo.lng ?? fallbackLng,
           timestamp: photo.timestamp,
@@ -418,19 +411,18 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
       const { uploaded, failed } = await uploadPhotos(lat, lng);
       const storedDescription = encodeDescriptionWithPhotos(description.trim(), uploaded);
 
-      const { error } = await supabase.from('reports').insert({
-        user_id: user.id,
-        title: title.trim(),
-        description: storedDescription,
-        category,
-        location: locationLabel,
-        lat,
-        lng,
-        city: stored?.city || null,
-        country: stored?.country || null,
-      });
-
-      if (error) {
+      try {
+        await api.reports.create({
+          title: title.trim(),
+          description: storedDescription,
+          category,
+          location: locationLabel,
+          lat,
+          lng,
+          city: stored?.city || null,
+          country: stored?.country || null,
+        });
+      } catch (error) {
         toast.error(t('report.failed'));
         console.error('Report insert error:', error);
         return;

@@ -53,6 +53,18 @@ const Footer = () => {
                 {t('nav.organisations')}
               </button>
               <button
+                onClick={() => navigate('/campaigns')}
+                className="text-sm text-foreground transition-colors hover:text-primary"
+              >
+                {t('nav.campaigns')}
+              </button>
+              <button
+                onClick={() => navigate('/events')}
+                className="text-sm text-foreground transition-colors hover:text-primary"
+              >
+                {t('nav.events')}
+              </button>
+              <button
                 onClick={() => navigate(user ? '/dashboard' : '/#how')}
                 className="text-sm text-foreground transition-colors hover:text-primary"
               >

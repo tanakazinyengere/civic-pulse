@@ -34,6 +34,10 @@ import AmbassadorApply from "./pages/AmbassadorApply.tsx";
 import Organisations from "./pages/Organisations.tsx";
 import OrganisationNew from "./pages/OrganisationNew.tsx";
 import OrganisationProfile from "./pages/OrganisationProfile.tsx";
+import Campaigns from "./pages/Campaigns.tsx";
+import CampaignDetail from "./pages/CampaignDetail.tsx";
+import Events from "./pages/Events.tsx";
+import EventDetail from "./pages/EventDetail.tsx";
 import DownloadPage from "./pages/DownloadPage.tsx";
 
 const queryClient = new QueryClient();
@@ -118,6 +122,10 @@ const App = () => (
                     <Route path="/organisations" element={<Organisations />} />
                     <Route path="/organisations/new" element={<OrganisationNew />} />
                     <Route path="/organisations/:handle" element={<OrganisationProfile />} />
+                    <Route path="/campaigns" element={<Campaigns />} />
+                    <Route path="/campaigns/:id" element={<CampaignDetail />} />
+                    <Route path="/events" element={<Events />} />
+                    <Route path="/events/:id" element={<EventDetail />} />
                     <Route path="/download" element={<DownloadPage />} />
                     <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
                     <Route path="*" element={<NotFound />} />

@@ -1,10 +1,12 @@
 /**
- * Programme applications (partner + ambassador) live in a small storage adapter.
+ * Programme applications (partner + ambassador).
  *
- * The shape of each record mirrors the future Supabase rows, so replacing the
- * localStorage calls with `supabase.from('organization_applications')` later
- * does not change any of the screens that consume them.
+ * The screens read synchronously from this cache. When an account is signed in,
+ * every submission and review is mirrored to Turso in the background, and the
+ * cache is hydrated from the server on sign-in.
  */
+
+import { api } from '@/lib/api';
 
 export type ApplicationStatus = 'new' | 'approved' | 'declined';
 
@@ -120,10 +122,16 @@ export const readAmbassadorApplications = () => read<AmbassadorApplication>(PROG
 
 export const savePartnerApplication = (application: PartnerApplication) => {
   write(PROGRAMME_KEYS.partner, [withSubmissionEvent(application), ...readPartnerApplications()]);
+  void api.applications.create({ ...application, kind: 'partner' }).catch(() => {
+    // Preview mode / offline: the local cache already has the application.
+  });
 };
 
 export const saveAmbassadorApplication = (application: AmbassadorApplication) => {
   write(PROGRAMME_KEYS.ambassador, [withSubmissionEvent(application), ...readAmbassadorApplications()]);
+  void api.applications.create({ ...application, kind: 'ambassador' }).catch(() => {
+    // Preview mode / offline: the local cache already has the application.
+  });
 };
 
 export const findApplicationForUser = <T extends BaseApplication>(applications: T[], userId?: string | null) =>
@@ -158,9 +166,32 @@ export const setApplicationStatus = (
       : application
   );
   write(key, applications);
+
+  void api.applications.review(id, status, reviewerNote).catch(() => {
+    // Preview mode / offline: the local cache already has the review.
+  });
 };
 
 export const readAllApplications = (): ProgrammeApplication[] => [
   ...readPartnerApplications(),
   ...readAmbassadorApplications(),
 ].sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+
+/* ------------------------------- Turso mirror ------------------------------ */
+
+/** Replace the local cache with the applications the server knows about. */
+export const hydrateApplications = (applications: ProgrammeApplication[]) => {
+  write(
+    PROGRAMME_KEYS.partner,
+    applications.filter((application) => application.kind === 'partner')
+  );
+  write(
+    PROGRAMME_KEYS.ambassador,
+    applications.filter((application) => application.kind === 'ambassador')
+  );
+};
+
+export const syncApplicationsFromServer = async () => {
+  const { applications } = await api.applications.list();
+  hydrateApplications((applications || []) as ProgrammeApplication[]);
+};

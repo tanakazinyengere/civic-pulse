@@ -6,7 +6,7 @@ import BrandMark from '@/components/BrandMark';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { toast } from 'sonner';
 
 const SponsorForm = () => {
@@ -45,28 +45,25 @@ const SponsorForm = () => {
 
     if (logoFile) {
       const ext = logoFile.name.split('.').pop();
-      const path = `${user.id}/sponsor-logo.${ext}`;
-      const { error: uploadError } = await supabase.storage.from('avatars').upload(path, logoFile, { upsert: true });
-      if (!uploadError) {
-        const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
-        logoUrl = urlData.publicUrl;
+      try {
+        const { absoluteUrl } = await api.uploads.image(logoFile, `${user.id}/sponsor-logo.${ext}`);
+        logoUrl = absoluteUrl;
+      } catch (uploadError) {
+        console.warn('Logo upload failed:', uploadError);
       }
     }
 
-    const { error } = await supabase.from('sponsors').insert({
-      user_id: user.id,
-      display_name: displayName.trim(),
-      avatar_url: profile?.avatar_url || null,
-      logo_url: logoUrl,
-      personal_note: note.trim() || null,
-      status: 'pending',
-    });
-
-    if (error) {
-      toast.error('Failed to submit. You may already have a pending entry.');
-    } else {
+    try {
+      await api.sponsors.create({
+        display_name: displayName.trim(),
+        avatar_url: profile?.avatar_url || null,
+        logo_url: logoUrl,
+        personal_note: note.trim() || null,
+      });
       toast.success('Submitted! Your entry is pending approval.');
       navigate('/sponsors');
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to submit. You may already have a pending entry.');
     }
     setLoading(false);
   };

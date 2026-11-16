@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin, Shield, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, MapPin, Shield, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import BrandMark from '@/components/BrandMark';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { api, ApiError } from '@/lib/api';
 import {
   getStoredLocation,
   storeLocation,
@@ -17,26 +18,19 @@ import { toast } from 'sonner';
 
 type Mode = 'signup' | 'signin';
 
-const readStoredIdentityEmail = (): string | null => {
-  try {
-    const raw = localStorage.getItem('civicpulse_demo_identity_v1');
-    if (!raw) return null;
-    return JSON.parse(raw)?.user?.email ?? null;
-  } catch {
-    return null;
-  }
-};
-
 const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { t } = useLanguage();
-  const { user, signInDemo, updateDemoProfile } = useAuth();
+  const { user, isDemo, signIn, signUp, signInDemo, updateDemoProfile, refreshProfile } = useAuth();
   const [mode, setMode] = useState<Mode>('signup');
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [accepted, setAccepted] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [serverUnavailable, setServerUnavailable] = useState(false);
 
   // Only ever follow an internal path, never an absolute URL.
   const requested = searchParams.get('redirect');
@@ -46,15 +40,24 @@ const Auth = () => {
     if (user) navigate(redirectTo, { replace: true });
   }, [user, navigate, redirectTo]);
 
-  const persistLocation = (location: UserLocation) => {
+  const persistLocation = async (location: UserLocation) => {
     storeLocation(location);
-    updateDemoProfile({ city: location.city, country: location.country });
+    if (isDemo) {
+      updateDemoProfile({ city: location.city, country: location.country });
+      return;
+    }
+    try {
+      await api.profile.update({ city: location.city, country: location.country });
+      await refreshProfile();
+    } catch (error) {
+      console.warn('Could not save the detected city:', error);
+    }
   };
 
-  const enter = () => {
+  const enter = async () => {
     if (loading) return;
     if (!accepted) {
-      toast.error('Please accept the Terms and Privacy Policy to continue.');
+      toast.error(t('auth.termsRequired'));
       return;
     }
     if (mode === 'signup' && !displayName.trim()) {
@@ -65,37 +68,47 @@ const Auth = () => {
       toast.error(t('auth.emailRequired'));
       return;
     }
-
-    if (mode === 'signin') {
-      const storedEmail = readStoredIdentityEmail();
-      // Preview accounts live on this device only, so signing in means
-      // matching the identity already created here.
-      if (!storedEmail || storedEmail.toLowerCase() !== email.trim().toLowerCase()) {
-        toast.error(t('auth.noAccount'));
-        return;
-      }
+    if (!password) {
+      toast.error(t('auth.passwordRequired'));
+      return;
+    }
+    if (mode === 'signup' && password.length < 8) {
+      toast.error(t('auth.passwordHint'));
+      return;
     }
 
     setLoading(true);
-    const saved = getStoredLocation();
+    setServerUnavailable(false);
 
     try {
-      signInDemo({
-        email: email.trim(),
-        displayName: mode === 'signup' ? displayName.trim() : undefined,
-        userType: 'general',
-      });
+      if (mode === 'signup') {
+        await signUp({ email: email.trim(), password, displayName: displayName.trim() });
+      } else {
+        await signIn({ email: email.trim(), password });
+      }
 
       // Only keep a location the user already confirmed. A first-time visitor
       // is detected on the dashboard instead of being dropped into Harare.
-      if (saved) persistLocation(saved);
+      const saved = getStoredLocation();
+      if (saved) await persistLocation(saved);
 
-      // The dashboard detects the device location and asks the advocate to
-      // confirm any move, so nothing is overwritten silently here.
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      console.error(error);
-      toast.error('Could not start the preview. Please try again.');
+      if (error instanceof ApiError) {
+        if (error.status === 0) {
+          setServerUnavailable(true);
+          toast.error(t('auth.serverUnavailable'));
+        } else if (error.status === 401) {
+          toast.error(t('auth.invalidCredentials'));
+        } else if (error.status === 409) {
+          toast.error(t('auth.accountExists'));
+        } else {
+          toast.error(error.message);
+        }
+      } else {
+        console.error(error);
+        toast.error('Could not sign you in. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -103,7 +116,18 @@ const Auth = () => {
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    enter();
+    void enter();
+  };
+
+  const enterPreview = () => {
+    const saved = getStoredLocation();
+    signInDemo({
+      email: email.trim() || undefined,
+      displayName: mode === 'signup' ? displayName.trim() || undefined : undefined,
+      userType: 'general',
+    });
+    if (saved) persistLocation(saved);
+    navigate(redirectTo, { replace: true });
   };
 
   return (
@@ -122,7 +146,7 @@ const Auth = () => {
           </button>
 
           <div className="relative max-w-md">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">Preview access</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">Your account</p>
             <h1 className="mt-4 font-heading text-4xl font-bold leading-[1.08] tracking-[-0.03em]">
               Your neighbourhood. Your voice. One tap away.
             </h1>
@@ -241,6 +265,32 @@ const Auth = () => {
                   />
                 </div>
 
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground" htmlFor="auth-password">
+                    {t('auth.password')}
+                  </label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="auth-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      placeholder={mode === 'signup' ? t('auth.passwordPlaceholder') : '••••••••'}
+                      className="h-12 rounded-2xl ps-10 pe-11"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                      className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
                 <label className="flex items-start gap-2 text-[10px] leading-snug text-muted-foreground">
                   <input
                     type="checkbox"
@@ -268,7 +318,7 @@ const Auth = () => {
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
                   {loading
-                    ? t('auth.detecting')
+                    ? t('auth.signingIn')
                     : mode === 'signup'
                       ? t('auth.createAccount')
                       : t('auth.signIn')}
@@ -278,8 +328,21 @@ const Auth = () => {
 
               <p className="mt-4 flex items-start gap-1.5 rounded-xl border bg-muted/40 p-3 text-[10px] leading-snug text-muted-foreground">
                 <Shield className="mt-0.5 h-3 w-3 shrink-0" />
-                {t('auth.demoNote')}
+                {t('auth.secureNote')}
               </p>
+
+              {(serverUnavailable || isDemo) && (
+                <button
+                  type="button"
+                  onClick={enterPreview}
+                  className="mt-3 w-full rounded-xl border border-dashed px-3 py-2.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+                >
+                  {t('auth.previewCta')}
+                  <span className="mt-0.5 block text-[10px] font-normal text-muted-foreground/80">
+                    {t('auth.previewNote')}
+                  </span>
+                </button>
+              )}
             </motion.div>
           </div>
         </div>

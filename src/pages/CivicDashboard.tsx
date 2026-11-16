@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { getLocalReportsByUser } from '@/lib/localReports';
 import { getXpForUser } from '@/lib/xp';
 import CivicLevel, { getLevelForPoints, levelData } from '@/components/CivicLevel';
@@ -38,13 +38,12 @@ const CivicDashboard = () => {
     }
 
     let active = true;
-    supabase
-      .from('reports')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
+    api.reports
+      .count(user.id)
       .then(({ count }) => {
         if (active) setReportCount(count ?? 0);
-      });
+      })
+      .catch((error) => console.warn('Could not count reports:', error));
 
     return () => {
       active = false;

@@ -3,7 +3,7 @@ import { Send } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -20,58 +20,49 @@ interface ReportCommentsProps {
 }
 
 const ReportComments = ({ reportId }: ReportCommentsProps) => {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const fetchComments = async () => {
-    const { data } = await supabase
-      .from('report_comments')
-      .select('*')
-      .eq('report_id', reportId)
-      .order('created_at', { ascending: true });
-
-    if (data) {
-      // Fetch display names for comment authors
-      const userIds = [...new Set(data.map((c) => c.user_id))];
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('user_id, display_name')
-        .in('user_id', userIds);
-
-      const nameMap: Record<string, string> = {};
-      profiles?.forEach((p) => { nameMap[p.user_id] = p.display_name; });
-
-      setComments(data.map((c) => ({ ...c, display_name: nameMap[c.user_id] || 'Community Member' })));
+    try {
+      const { comments: rows } = await api.reports.comments(reportId);
+      setComments(
+        (rows || []).map((comment: any) => ({
+          ...comment,
+          display_name: comment.display_name || 'Community Member',
+        }))
+      );
+    } catch (error) {
+      console.warn('Could not load comments:', error);
     }
   };
 
   useEffect(() => {
-    fetchComments();
-    const channel = supabase
-      .channel(`comments-${reportId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'report_comments', filter: `report_id=eq.${reportId}` }, () => {
-        fetchComments();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [reportId]);
+    void fetchComments();
+
+    if (isDemo) return;
+    const interval = window.setInterval(() => {
+      void fetchComments();
+    }, 20000);
+
+    return () => window.clearInterval(interval);
+  }, [reportId, isDemo]);
 
   const handleSubmit = async () => {
     if (!newComment.trim() || !user) return;
     setSubmitting(true);
-    const { error } = await supabase.from('report_comments').insert({
-      report_id: reportId,
-      user_id: user.id,
-      content: newComment.trim(),
-    });
-    setSubmitting(false);
-    if (error) {
+    try {
+      await api.reports.addComment(reportId, newComment.trim());
+      setNewComment('');
+      await fetchComments();
+    } catch (error) {
+      console.error('Comment failed:', error);
       toast.error('Failed to post comment');
-      return;
+    } finally {
+      setSubmitting(false);
     }
-    setNewComment('');
   };
 
   return (
@@ -114,10 +105,10 @@ const ReportComments = ({ reportId }: ReportCommentsProps) => {
             className="min-h-[50px] resize-none bg-secondary/50 text-xs"
             maxLength={1000}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
+              if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void handleSubmit(); }
             }}
           />
-          <Button onClick={handleSubmit} disabled={!newComment.trim() || submitting} size="icon" className="shrink-0 self-end">
+          <Button onClick={() => void handleSubmit()} disabled={!newComment.trim() || submitting} size="icon" className="shrink-0 self-end">
             <Send className="w-3.5 h-3.5" />
           </Button>
         </div>
