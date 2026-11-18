@@ -550,6 +550,188 @@ export function register(router) {
     };
   });
 
+  router.get('/api/officer/insights', async (ctx) => {
+    const { memberships } = await officerContext(ctx);
+    const reports = await loadScopedReports(ctx, memberships, 500);
+    const ids = reports.map((report) => report.id);
+    const events =
+      ids.length === 0
+        ? []
+        : await all(
+            `SELECT report_id, to_status, created_at
+               FROM report_events
+              WHERE report_id IN (${ids.map(() => '?').join(', ')})
+                AND to_status IS NOT NULL`,
+            ids
+          );
+
+    const eventsByReport = new Map();
+    for (const event of events) {
+      const list = eventsByReport.get(event.report_id) ?? [];
+      list.push(event);
+      eventsByReport.set(event.report_id, list);
+    }
+
+    const now = Date.now();
+    const closed = (status) => CLOSED_QUEUE.includes(status);
+    const median = (values) => {
+      if (values.length === 0) return null;
+      const sorted = [...values].sort((a, b) => a - b);
+      const middle = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 0
+        ? (sorted[middle - 1] + sorted[middle]) / 2
+        : sorted[middle];
+    };
+    const hoursBetween = (from, to) => {
+      const start = Date.parse(from);
+      const end = Date.parse(to);
+      if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+      return (end - start) / 3600000;
+    };
+
+    const categories = new Map();
+    const hotspots = new Map();
+    const departments = new Map();
+    const resolutionHours = [];
+    const responseHours = [];
+    let open = 0;
+    let inProgress = 0;
+    let resolved = 0;
+    let overdue = 0;
+    let unassigned = 0;
+
+    for (const report of reports) {
+      const isClosed = closed(report.internalStatus);
+      if (report.internalStatus === 'confirmed_resolved') resolved += 1;
+      else if (WORK_QUEUE.includes(report.internalStatus)) inProgress += 1;
+      else if (!isClosed) open += 1;
+      if (
+        report.scheduledFor &&
+        Date.parse(report.scheduledFor) < now &&
+        !isClosed
+      ) {
+        overdue += 1;
+      }
+      if (!report.departmentId && !isClosed) unassigned += 1;
+
+      const categoryKey = report.category || 'other';
+      const category = categories.get(categoryKey) ?? {
+        category: categoryKey,
+        total: 0,
+        open: 0,
+        resolved: 0,
+      };
+      category.total += 1;
+      if (report.internalStatus === 'confirmed_resolved') category.resolved += 1;
+      else if (!isClosed) category.open += 1;
+      categories.set(categoryKey, category);
+
+      const place = (report.location || report.city || 'Unknown area').trim();
+      const city = (report.city || 'Unknown city').trim();
+      const hotspotKey = `${city}|||${place}`;
+      const hotspot = hotspots.get(hotspotKey) ?? {
+        city,
+        location: place,
+        total: 0,
+        open: 0,
+        resolved: 0,
+        lastReportedAt: report.createdAt,
+      };
+      hotspot.total += 1;
+      if (report.internalStatus === 'confirmed_resolved') hotspot.resolved += 1;
+      else if (!isClosed) hotspot.open += 1;
+      if (Date.parse(report.createdAt) > Date.parse(hotspot.lastReportedAt)) {
+        hotspot.lastReportedAt = report.createdAt;
+      }
+      hotspots.set(hotspotKey, hotspot);
+
+      const departmentKey = report.departmentName || 'Unassigned';
+      const department = departments.get(departmentKey) ?? {
+        department: departmentKey,
+        total: 0,
+        open: 0,
+        overdue: 0,
+      };
+      department.total += 1;
+      if (!isClosed) department.open += 1;
+      if (report.scheduledFor && Date.parse(report.scheduledFor) < now && !isClosed) {
+        department.overdue += 1;
+      }
+      departments.set(departmentKey, department);
+
+      for (const event of eventsByReport.get(report.id) ?? []) {
+        if (event.to_status === 'assigned') {
+          const hours = hoursBetween(report.createdAt, event.created_at);
+          if (hours !== null) responseHours.push(hours);
+          break;
+        }
+      }
+      for (const event of eventsByReport.get(report.id) ?? []) {
+        if (event.to_status === 'confirmed_resolved') {
+          const hours = hoursBetween(report.createdAt, event.created_at);
+          if (hours !== null) resolutionHours.push(hours);
+          break;
+        }
+      }
+    }
+
+    // Eight complete weeks ending with the current one, so the trend reads
+    // left-to-right without a half-empty final column.
+    const weekStart = (value) => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return null;
+      const day = (date.getUTCDay() + 6) % 7;
+      date.setUTCDate(date.getUTCDate() - day);
+      date.setUTCHours(0, 0, 0, 0);
+      return date;
+    };
+    const trend = [];
+    const currentWeek = weekStart(new Date().toISOString());
+    for (let index = 7; index >= 0; index -= 1) {
+      const start = new Date(currentWeek);
+      start.setUTCDate(start.getUTCDate() - index * 7);
+      trend.push({
+        week: start.toISOString().slice(0, 10),
+        created: 0,
+        resolved: 0,
+      });
+    }
+    const trendIndex = new Map(trend.map((point, index) => [point.week, index]));
+    for (const report of reports) {
+      const start = weekStart(report.createdAt);
+      if (start && trendIndex.has(start.toISOString().slice(0, 10))) {
+        trend[trendIndex.get(start.toISOString().slice(0, 10))].created += 1;
+      }
+    }
+    for (const event of events) {
+      if (event.to_status !== 'confirmed_resolved') continue;
+      const start = weekStart(event.created_at);
+      if (start && trendIndex.has(start.toISOString().slice(0, 10))) {
+        trend[trendIndex.get(start.toISOString().slice(0, 10))].resolved += 1;
+      }
+    }
+
+    return {
+      totals: {
+        total: reports.length,
+        open,
+        inProgress,
+        resolved,
+        overdue,
+        unassigned,
+      },
+      resolution: {
+        medianHours: median(resolutionHours),
+        medianFirstResponseHours: median(responseHours),
+        resolvedCount: resolutionHours.length,
+      },
+      categories: [...categories.values()].sort((a, b) => b.total - a.total),
+      hotspots: [...hotspots.values()].sort((a, b) => b.total - a.total).slice(0, 8),
+      departments: [...departments.values()].sort((a, b) => b.open - a.open),
+      trend,
+    };
+  });
+
   router.get('/api/officer/reports', async (ctx) => {
     const { memberships } = await officerContext(ctx);
     const queue = asString(ctx.query.get('queue')).trim();

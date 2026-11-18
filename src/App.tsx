@@ -39,6 +39,7 @@ import CampaignDetail from "./pages/CampaignDetail.tsx";
 import Events from "./pages/Events.tsx";
 import EventDetail from "./pages/EventDetail.tsx";
 import OfficerApply from "./pages/OfficerApply.tsx";
+import OfficerInsights from "./pages/OfficerInsights.tsx";
 import OfficerWorkspace from "./pages/OfficerWorkspace.tsx";
 import DownloadPage from "./pages/DownloadPage.tsx";
 
@@ -129,6 +130,7 @@ const App = () => (
                     <Route path="/events" element={<Events />} />
                     <Route path="/events/:id" element={<EventDetail />} />
                     <Route path="/officers" element={<OfficerWorkspace />} />
+                    <Route path="/officers/insights" element={<OfficerInsights />} />
                     <Route path="/officers/apply" element={<OfficerApply />} />
                     <Route path="/download" element={<DownloadPage />} />
                     <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />

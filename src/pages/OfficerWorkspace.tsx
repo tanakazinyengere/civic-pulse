@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BadgeCheck,
+  BarChart3,
   Building2,
   CalendarClock,
   CheckCircle2,
@@ -329,15 +330,26 @@ const OfficerWorkspace = () => {
               {ROLE_LABELS[membership.role] ?? membership.role}
             </span>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void loadWorkspace()}
-            className="h-8 gap-1.5 rounded-full px-3 text-[11px] font-semibold"
-          >
-            <RefreshCw className="h-3 w-3" />
-            {t('officer.workspace.refresh')}
-          </Button>
+          <div className="flex gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/officers/insights')}
+              className="h-8 gap-1.5 rounded-full px-3 text-[11px] font-semibold"
+            >
+              <BarChart3 className="h-3 w-3" />
+              {t('officer.insights.view')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void loadWorkspace()}
+              className="h-8 gap-1.5 rounded-full px-3 text-[11px] font-semibold"
+            >
+              <RefreshCw className="h-3 w-3" />
+              {t('officer.workspace.refresh')}
+            </Button>
+          </div>
         </div>
       </div>
 

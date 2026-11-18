@@ -361,6 +361,34 @@ export const api = {
       return request<{ reports: any[] }>(`/api/officer/reports${suffix}`);
     },
 
+    insights: () =>
+      request<{
+        totals: {
+          total: number;
+          open: number;
+          inProgress: number;
+          resolved: number;
+          overdue: number;
+          unassigned: number;
+        };
+        resolution: {
+          medianHours: number | null;
+          medianFirstResponseHours: number | null;
+          resolvedCount: number;
+        };
+        categories: Array<{ category: string; total: number; open: number; resolved: number }>;
+        hotspots: Array<{
+          city: string;
+          location: string;
+          total: number;
+          open: number;
+          resolved: number;
+          lastReportedAt: string;
+        }>;
+        departments: Array<{ department: string; total: number; open: number; overdue: number }>;
+        trend: Array<{ week: string; created: number; resolved: number }>;
+      }>('/api/officer/insights'),
+
     report: (id: string) =>
       request<{ report: any; events: any[] }>(`/api/officer/reports/${encodeURIComponent(id)}`),
 
