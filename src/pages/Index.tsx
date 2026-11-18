@@ -31,6 +31,7 @@ import { IssueListSkeleton } from '@/components/SkeletonLoaders';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getDemoIssuesForCity, type Issue, type IssueCategory } from '@/lib/mockData';
+import { categoryLabel } from '@/lib/categoryLabel';
 import {
   DEFAULT_LOCATION,
   detectDeviceLocation,
@@ -515,7 +516,7 @@ const Index = () => {
                                 </div>
                               )}
                               <span className="absolute left-2.5 top-2.5 rounded-full bg-background/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-foreground shadow-sm backdrop-blur">
-                                {t(`category.${issue.category}`)}
+                                {categoryLabel(t, issue.category)}
                               </span>
                             </div>
                             <div className="p-3">
@@ -524,7 +525,7 @@ const Index = () => {
                               </p>
                               <div className="mt-1.5 flex items-center justify-between gap-2">
                                 <p className="line-clamp-1 text-[11px] text-muted-foreground">
-                                  {t(reasonKey, { category: t(`category.${issue.category}`) })}
+                                  {t(reasonKey, { category: categoryLabel(t, issue.category) })}
                                 </p>
                                 <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-muted-foreground">
                                   <ArrowUp className="h-3 w-3" />
@@ -628,7 +629,7 @@ const Index = () => {
                   <p className="truncate text-[10px] text-muted-foreground">{selectedIssue.location}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">
-                  {t(`category.${selectedIssue.category}`)}
+                  {categoryLabel(t, selectedIssue.category)}
                 </span>
               </div>
               <div className="mx-auto w-full max-w-2xl px-4 pb-24 pt-4">
@@ -717,7 +718,7 @@ const NearbyRow = ({ issue, onClick }: { issue: Issue; onClick: () => void }) =>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-            {t(`category.${issue.category}`)}
+            {categoryLabel(t, issue.category)}
           </span>
           <span className="shrink-0 text-[9px] font-semibold text-muted-foreground">· {statusLabel}</span>
         </span>

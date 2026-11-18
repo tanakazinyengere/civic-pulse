@@ -65,6 +65,37 @@ export function register(router) {
     return { report: await one('SELECT * FROM reports WHERE id = ?', [id]) };
   });
 
+  // A public, sanitised history. Internal notes and evidence stay inside the
+  // officer workspace; citizens only see what changed, when, and who owns it.
+  router.get('/api/reports/:id/timeline', async (ctx) => {
+    const report = await one('SELECT id FROM reports WHERE id = ?', [ctx.params.id]);
+    if (!report) throw new HttpError(404, 'Report not found.');
+
+    const rows = await all(
+      `SELECT e.id, e.action, e.to_status, e.created_at,
+              u.display_name AS actor_name,
+              d.name AS department_name
+         FROM report_events e
+         LEFT JOIN users u ON u.id = e.actor_id
+         LEFT JOIN report_operations o ON o.report_id = e.report_id
+         LEFT JOIN departments d ON d.id = o.department_id
+        WHERE e.report_id = ?
+        ORDER BY e.created_at ASC`,
+      [ctx.params.id]
+    );
+
+    return {
+      events: rows.map((row) => ({
+        id: row.id,
+        action: row.action,
+        toStatus: row.to_status ?? null,
+        createdAt: row.created_at,
+        actorName: row.actor_name ?? null,
+        departmentName: row.department_name ?? null,
+      })),
+    };
+  });
+
   router.get('/api/reports/:id/comments', async (ctx) => {
     const rows = await all(
       `SELECT c.*, u.display_name AS display_name

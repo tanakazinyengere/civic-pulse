@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { type Issue, statusColors } from '@/lib/mockData';
+import { categoryLabel } from '@/lib/categoryLabel';
 import CategoryIcon from '@/components/CategoryIcon';
 import VoteButtons from '@/components/VoteButtons';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -60,7 +61,7 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
       <div className="space-y-3 p-4">
         <div className="flex items-center gap-2">
           <CategoryIcon category={issue.category} className="h-4 w-4 text-primary" />
-          <span className="text-xs font-medium text-muted-foreground">{t(`category.${issue.category}`)}</span>
+          <span className="text-xs font-medium text-muted-foreground">{categoryLabel(t, issue.category)}</span>
           {photos.length === 0 && (
             <span
               className="ml-auto rounded-full px-2.5 py-1 text-[11px] font-semibold"

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { statusColors, type Issue } from '@/lib/mockData';
+import { categoryLabel } from '@/lib/categoryLabel';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
@@ -176,7 +177,7 @@ const Map3D = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 15, inte
 
       validIssues.forEach((issue) => {
         const statusLabel = t(`status.${issue.status === 'in-progress' ? 'inProgress' : issue.status}`);
-        const categoryLabel = t(`category.${issue.category}`);
+        const categoryText = categoryLabel(t, issue.category);
         const color = statusColors[issue.status];
 
         const el = createPinElement(color, issue.title);
@@ -203,7 +204,7 @@ const Map3D = ({ issues, onIssueClick, center = [-17.83, 31.05], zoom = 15, inte
               `<div class="map3d-popup__card">
                 ${issue.photos?.[0] ? `<img src="${escapeHtml(issue.photos[0].url)}" alt="" />` : ''}
                 <div class="map3d-popup__meta">
-                  <span>${escapeHtml(categoryLabel)}</span>
+                  <span>${escapeHtml(categoryText)}</span>
                   <strong style="color:${color}">${escapeHtml(statusLabel)}</strong>
                 </div>
                 <p class="map3d-popup__title">${escapeHtml(issue.title)}</p>

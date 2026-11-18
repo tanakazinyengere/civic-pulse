@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, MapPin, Send, ArrowUpRight, MessageCircle, FileText } from 'lucide-react';
+import { ArrowLeft, MapPin, Send, ArrowUpRight, MessageCircle, FileText, History } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,9 +9,20 @@ import VoteButtons from '@/components/VoteButtons';
 import ReportComments from '@/components/ReportComments';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { api } from '@/lib/api';
+import { categoryLabel } from '@/lib/categoryLabel';
 import { awardXp } from '@/lib/xp';
 import { recordEngagement } from '@/lib/recommendations';
 import { toast } from 'sonner';
+
+interface TimelineEvent {
+  id: string;
+  action: string;
+  toStatus: string | null;
+  createdAt: string;
+  actorName: string | null;
+  departmentName: string | null;
+}
 
 interface IssueDetailProps {
   issue: Issue;
@@ -32,7 +43,29 @@ const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
   const [tab, setTab] = useState<'report' | 'comments'>('report');
   const [activeNeighbours, setActiveNeighbours] = useState(0);
   const [typingName, setTypingName] = useState<string | null>(null);
+  const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Real reports carry an audited operational history. Fetch it once so the
+  // detail view can show citizens the same progress the city recorded.
+  useEffect(() => {
+    if (issue.isDemo) {
+      setTimeline([]);
+      return;
+    }
+    let active = true;
+    api.reports
+      .timeline(issue.id)
+      .then(({ events }) => {
+        if (active) setTimeline(events);
+      })
+      .catch(() => {
+        if (active) setTimeline([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [issue.id, issue.isDemo]);
 
   // Demo reports have no live socket behind them, so seed a stable "active now"
   // count from the report id and let a neighbour type after a short pause.
@@ -64,6 +97,37 @@ const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
     open: t('status.open'),
     'in-progress': t('status.inProgress'),
     resolved: t('status.resolved'),
+  };
+
+  const progressLabel = (event: TimelineEvent) => {
+    if (event.action === 'assigned') {
+      return event.departmentName
+        ? t('issue.progress.assignedTo', { department: event.departmentName })
+        : t('issue.progress.assigned');
+    }
+    switch (event.toStatus) {
+      case 'verified':
+        return t('issue.progress.verified');
+      case 'scheduled':
+        return t('issue.progress.scheduled');
+      case 'in_progress':
+        return t('issue.progress.inProgress');
+      case 'awaiting_inspection':
+        return t('issue.progress.inspection');
+      case 'resolved_pending_confirmation':
+        return t('issue.progress.pendingConfirmation');
+      case 'confirmed_resolved':
+        return t('issue.progress.resolved');
+      case 'rejected':
+      case 'duplicate':
+        return t('issue.progress.closed');
+      case 'disputed':
+        return t('issue.progress.disputed');
+      case 'archived':
+        return t('issue.progress.archived');
+      default:
+        return t('issue.progress.received');
+    }
   };
 
   const handleComment = () => {
@@ -164,7 +228,7 @@ const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                   <CategoryIcon category={issue.category} className="h-4 w-4" />
-                  {t(`category.${issue.category}`)}
+                  {categoryLabel(t, issue.category)}
                 </span>
                 <span
                   className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
@@ -213,12 +277,49 @@ const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
             </div>
           </div>
 
+          {timeline.length > 0 && (
+            <div className="civic-card p-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <History className="h-4 w-4" />
+                {t('issue.progress.title')}
+              </h3>
+              <ol className="mt-3 space-y-3">
+                {timeline.map((event, index) => (
+                  <li key={event.id} className="flex gap-3">
+                    <span className="relative flex w-3 shrink-0 justify-center">
+                      <span
+                        className={`mt-1 h-2 w-2 rounded-full ${
+                          index === timeline.length - 1 ? 'bg-primary' : 'bg-muted-foreground/40'
+                        }`}
+                      />
+                      {index < timeline.length - 1 && (
+                        <span className="absolute top-3 h-full w-px bg-border" />
+                      )}
+                    </span>
+                    <span className="min-w-0 pb-1">
+                      <span className="block text-xs font-medium text-foreground">
+                        {progressLabel(event)}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                        {new Date(event.createdAt).toLocaleDateString(undefined, {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                        {event.actorName ? ` · ${event.actorName}` : ''}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
           <div className="civic-card p-5">
             <button
               onClick={openComments}
               className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground"
-            >
-              <span className="flex items-center gap-2">
+            >              <span className="flex items-center gap-2">
                 <MessageCircle className="h-4 w-4" />
                 {t('issue.comments', { count: String(issue.isDemo ? comments.length : 0) })}
               </span>

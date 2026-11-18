@@ -151,6 +151,18 @@ export const api = {
     comments: (reportId: string) =>
       request<{ comments: any[] }>(`/api/reports/${encodeURIComponent(reportId)}/comments`),
 
+    timeline: (reportId: string) =>
+      request<{
+        events: Array<{
+          id: string;
+          action: string;
+          toStatus: string | null;
+          createdAt: string;
+          actorName: string | null;
+          departmentName: string | null;
+        }>;
+      }>(`/api/reports/${encodeURIComponent(reportId)}/timeline`),
+
     addComment: (reportId: string, content: string) =>
       request<{ comment: any }>(`/api/reports/${encodeURIComponent(reportId)}/comments`, {
         method: 'POST',

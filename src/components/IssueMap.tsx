@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Layers, X } from 'lucide-react';
 import { type Issue, statusColors } from '@/lib/mockData';
+import { categoryLabel } from '@/lib/categoryLabel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import Map3D from '@/components/Map3D';
 
@@ -133,7 +134,7 @@ const IssueMap = ({
 
       validIssues.forEach((issue) => {
         const statusLabel = t(`status.${issue.status === 'in-progress' ? 'inProgress' : issue.status}`);
-        const categoryLabel = t(`category.${issue.category}`);
+        const categoryText = categoryLabel(t, issue.category);
 
         const mk = L.marker([issue.lat, issue.lng], {
           icon: createMarkerIcon(statusColors[issue.status], isSatellite),
@@ -145,7 +146,7 @@ const IssueMap = ({
           <div style="font-family: Inter, sans-serif; min-width: 210px;">
             ${photo ? `<img src="${escapeHtml(photo.url)}" alt="" style="width:100%;height:90px;object-fit:cover;border-radius:6px;margin-bottom:6px;" />` : ''}
             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              <span style="font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280;">${escapeHtml(categoryLabel)}</span>
+              <span style="font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280;">${escapeHtml(categoryText)}</span>
               <span style="font-size: 11px; font-weight: 600; color: ${statusColors[issue.status]};">${statusLabel}</span>
             </div>
             <p style="font-weight: 600; font-size: 13px; line-height: 1.4; margin: 0 0 4px 0;">${escapeHtml(issue.title)}</p>

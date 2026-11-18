@@ -32,6 +32,7 @@ import { api } from '@/lib/api';
 import { compressImage } from '@/lib/photoMeta';
 import { blobToDataUrl, formatRelative, getLocalReports, getLocalReportsByUser } from '@/lib/localReports';
 import { getDemoIssuesForCity } from '@/lib/mockData';
+import { categoryLabel } from '@/lib/categoryLabel';
 import {
   detectDeviceLocation,
   formatCityCountry,
@@ -419,7 +420,7 @@ const ProfileEditor = () => {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-semibold text-foreground">{report.title}</span>
                     <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
-                      {t(`category.${report.category}`)} · {formatRelative(report.createdAtISO)}
+                      {categoryLabel(t, report.category)} · {formatRelative(report.createdAtISO)}
                     </span>
                     <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
                       {report.location}
