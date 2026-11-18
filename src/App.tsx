@@ -38,6 +38,8 @@ import Campaigns from "./pages/Campaigns.tsx";
 import CampaignDetail from "./pages/CampaignDetail.tsx";
 import Events from "./pages/Events.tsx";
 import EventDetail from "./pages/EventDetail.tsx";
+import OfficerApply from "./pages/OfficerApply.tsx";
+import OfficerWorkspace from "./pages/OfficerWorkspace.tsx";
 import DownloadPage from "./pages/DownloadPage.tsx";
 
 const queryClient = new QueryClient();
@@ -126,6 +128,8 @@ const App = () => (
                     <Route path="/campaigns/:id" element={<CampaignDetail />} />
                     <Route path="/events" element={<Events />} />
                     <Route path="/events/:id" element={<EventDetail />} />
+                    <Route path="/officers" element={<OfficerWorkspace />} />
+                    <Route path="/officers/apply" element={<OfficerApply />} />
                     <Route path="/download" element={<DownloadPage />} />
                     <Route path="/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
                     <Route path="*" element={<NotFound />} />

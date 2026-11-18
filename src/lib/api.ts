@@ -322,6 +322,71 @@ export const api = {
       }),
   },
 
+  officerApplications: {
+    list: () => request<{ applications: any[] }>('/api/officer-applications'),
+
+    create: (input: Record<string, unknown>) =>
+      request<{ application: any }>('/api/officer-applications', {
+        method: 'POST',
+        body: input,
+      }),
+
+    review: (id: string, status: 'approved' | 'declined', note?: string, role?: string) =>
+      request<{ application: any }>(`/api/officer-applications/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: { status, note, role },
+      }),
+  },
+
+  officer: {
+    workspace: () =>
+      request<{
+        userId: string;
+        isAdmin: boolean;
+        memberships: any[];
+        departments: any[];
+        counts: {
+          awaitingReview: number;
+          assigned: number;
+          inProgress: number;
+          awaitingInspection: number;
+          completed: number;
+          overdue: number;
+        };
+        reports: any[];
+      }>('/api/officer/workspace'),
+
+    reports: (queue?: string) => {
+      const suffix = queue ? `?queue=${encodeURIComponent(queue)}` : '';
+      return request<{ reports: any[] }>(`/api/officer/reports${suffix}`);
+    },
+
+    report: (id: string) =>
+      request<{ report: any; events: any[] }>(`/api/officer/reports/${encodeURIComponent(id)}`),
+
+    assign: (id: string, input: { departmentId: string; officerId?: string; note?: string }) =>
+      request<{ report: any; events: any[] }>(
+        `/api/officer/reports/${encodeURIComponent(id)}/assign`,
+        { method: 'POST', body: input }
+      ),
+
+    status: (
+      id: string,
+      input: { status: string; note?: string; evidenceUrl?: string; scheduledFor?: string | null }
+    ) =>
+      request<{ report: any; events: any[] }>(
+        `/api/officer/reports/${encodeURIComponent(id)}/status`,
+        { method: 'POST', body: input }
+      ),
+
+    departments: () => request<{ departments: any[] }>('/api/officer/departments'),
+
+    team: (institution?: string) => {
+      const suffix = institution ? `?institution=${encodeURIComponent(institution)}` : '';
+      return request<{ team: any[] }>(`/api/officer/team${suffix}`);
+    },
+  },
+
   uploads: {
     image: async (blob: Blob, filename = 'upload.jpg') => {
       const dataUrl = await blobToDataUrl(blob);

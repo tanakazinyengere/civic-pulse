@@ -23,7 +23,10 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const { t } = useLanguage();
   const { user, isDemo, signIn, signUp, signInDemo, updateDemoProfile, refreshProfile } = useAuth();
-  const [mode, setMode] = useState<Mode>('signup');
+  const requestedMode = searchParams.get('mode');
+  const [mode, setMode] = useState<Mode>(
+    requestedMode === 'login' || requestedMode === 'signin' ? 'signin' : 'signup'
+  );
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
@@ -32,8 +35,10 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [serverUnavailable, setServerUnavailable] = useState(false);
 
-  // Only ever follow an internal path, never an absolute URL.
-  const requested = searchParams.get('redirect');
+  // Only ever follow an internal path, never an absolute URL. Links use either
+  // `redirect` or `returnTo`, so accept both instead of silently dropping the
+  // page the visitor was trying to reach.
+  const requested = searchParams.get('redirect') ?? searchParams.get('returnTo');
   const redirectTo = requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : '/dashboard';
 
   useEffect(() => {

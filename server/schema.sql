@@ -303,3 +303,106 @@ CREATE TABLE IF NOT EXISTS event_registrations (
 
 CREATE INDEX IF NOT EXISTS event_registrations_event_idx
   ON event_registrations (event_id, status);
+
+-- Institutional access: a government department or public authority can receive
+-- reports, coordinate departments and record resolution work. A user applies for
+-- access; a platform administrator approves it and creates a membership.
+CREATE TABLE IF NOT EXISTS institutions (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  handle TEXT NOT NULL UNIQUE,
+  city TEXT NOT NULL DEFAULT '',
+  country TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS departments (
+  id TEXT PRIMARY KEY,
+  institution_id TEXT NOT NULL REFERENCES institutions (id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE (institution_id, name)
+);
+
+CREATE INDEX IF NOT EXISTS departments_institution_idx
+  ON departments (institution_id, name);
+
+CREATE TABLE IF NOT EXISTS officer_applications (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  institution_name TEXT NOT NULL DEFAULT '',
+  department TEXT NOT NULL DEFAULT '',
+  position TEXT NOT NULL DEFAULT '',
+  jurisdiction TEXT NOT NULL DEFAULT '',
+  institutional_email TEXT NOT NULL DEFAULT '',
+  authorization TEXT NOT NULL DEFAULT '',
+  contact TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'approved', 'declined')),
+  reviewer_note TEXT,
+  reviewed_at TEXT,
+  submitted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS officer_applications_user_idx
+  ON officer_applications (user_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS officer_applications_status_idx
+  ON officer_applications (status, submitted_at DESC);
+
+CREATE TABLE IF NOT EXISTS officer_memberships (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  institution_id TEXT NOT NULL REFERENCES institutions (id) ON DELETE CASCADE,
+  department_id TEXT REFERENCES departments (id) ON DELETE SET NULL,
+  role TEXT NOT NULL DEFAULT 'officer'
+    CHECK (role IN ('institutional_admin', 'supervisor', 'officer', 'field_officer', 'analyst')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS officer_memberships_user_idx
+  ON officer_memberships (user_id, status);
+CREATE INDEX IF NOT EXISTS officer_memberships_institution_idx
+  ON officer_memberships (institution_id, department_id);
+
+-- Internal operational state lives beside the report rather than replacing the
+-- familiar public status. The API maps internal states onto open / in progress /
+-- resolved so the citizen experience never has to learn department jargon.
+CREATE TABLE IF NOT EXISTS report_operations (
+  report_id TEXT PRIMARY KEY REFERENCES reports (id) ON DELETE CASCADE,
+  internal_status TEXT NOT NULL DEFAULT 'submitted'
+    CHECK (internal_status IN (
+      'submitted', 'awaiting_review', 'verified', 'assigned', 'scheduled',
+      'in_progress', 'awaiting_inspection', 'resolved_pending_confirmation',
+      'confirmed_resolved', 'rejected', 'duplicate', 'disputed', 'archived'
+    )),
+  institution_id TEXT REFERENCES institutions (id) ON DELETE SET NULL,
+  department_id TEXT REFERENCES departments (id) ON DELETE SET NULL,
+  officer_id TEXT REFERENCES users (id) ON DELETE SET NULL,
+  scheduled_for TEXT,
+  note TEXT NOT NULL DEFAULT '',
+  updated_by TEXT,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS report_operations_department_idx
+  ON report_operations (department_id, internal_status);
+CREATE INDEX IF NOT EXISTS report_operations_institution_idx
+  ON report_operations (institution_id, internal_status);
+
+-- Append-only history. A status change is never a silent overwrite.
+CREATE TABLE IF NOT EXISTS report_events (
+  id TEXT PRIMARY KEY,
+  report_id TEXT NOT NULL REFERENCES reports (id) ON DELETE CASCADE,
+  actor_id TEXT,
+  action TEXT NOT NULL,
+  from_status TEXT,
+  to_status TEXT,
+  note TEXT,
+  evidence_url TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS report_events_report_idx
+  ON report_events (report_id, created_at DESC);

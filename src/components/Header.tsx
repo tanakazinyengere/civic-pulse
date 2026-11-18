@@ -12,6 +12,7 @@ import {
   CreditCard,
   Download,
   Handshake,
+  Landmark,
   LogOut,
   MapPin,
   Megaphone,
@@ -418,6 +419,8 @@ const Header = ({
                           <MenuItem icon={Building2} label={t('nav.organisations')} onClick={() => go('/organisations')} />
                           <MenuItem icon={Megaphone} label={t('nav.campaigns')} onClick={() => go('/campaigns')} />
                           <MenuItem icon={CalendarDays} label={t('nav.events')} onClick={() => go('/events')} />
+                          <MenuItem icon={Shield} label={t('nav.officer')} onClick={() => go('/officers')} />
+                          <MenuItem icon={Landmark} label={t('nav.officerApply')} onClick={() => go('/officers/apply')} />
                           <MenuItem icon={CircleHelp} label={t('nav.help')} onClick={() => go('/faq')} />
                         </div>
 

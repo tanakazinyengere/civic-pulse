@@ -23,6 +23,7 @@ import {
   type VerificationLevel,
 } from '@/lib/organisations';
 import VerificationBadge from '@/components/VerificationBadge';
+import { ROLE_LABELS, type MembershipRole, type OfficerApplication } from '@/lib/officers';
 import { toast } from 'sonner';
 
 interface Profile {
@@ -56,13 +57,16 @@ const AdminDashboard = () => {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [sponsors, setSponsors] = useState<SponsorEntry[]>([]);
   const [applications, setApplications] = useState<ProgrammeApplication[]>([]);
+  const [officerApplications, setOfficerApplications] = useState<OfficerApplication[]>([]);
+  const [officerNotes, setOfficerNotes] = useState<Record<string, string>>({});
+  const [officerRoles, setOfficerRoles] = useState<Record<string, MembershipRole>>({});
   const [organisations, setOrganisations] = useState<Organisation[]>([]);
   const [orgCategories, setOrgCategories] = useState<string[]>([]);
   const [orgNotes, setOrgNotes] = useState<Record<string, string>>({});
   const [applicationNotes, setApplicationNotes] = useState<Record<string, string>>({});
   const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'overview' | 'users' | 'verification' | 'sponsors' | 'programmes' | 'organisations'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'verification' | 'sponsors' | 'programmes' | 'organisations' | 'officers'>('overview');
 
   useEffect(() => {
     const refresh = () => {
@@ -90,9 +94,14 @@ const AdminDashboard = () => {
 
     const fetchData = async () => {
       try {
-        const [profilesRes, sponsorsRes] = await Promise.all([api.profile.list(), api.sponsors.all()]);
+        const [profilesRes, sponsorsRes, officerRes] = await Promise.all([
+          api.profile.list(),
+          api.sponsors.all(),
+          api.officerApplications.list().catch(() => ({ applications: [] })),
+        ]);
         setProfiles((profilesRes.profiles || []) as Profile[]);
         setSponsors((sponsorsRes.sponsors || []) as SponsorEntry[]);
+        setOfficerApplications((officerRes.applications || []) as OfficerApplication[]);
       } catch (error) {
         console.warn('Could not load admin data:', error);
       }
@@ -104,6 +113,7 @@ const AdminDashboard = () => {
   const pendingMunicipalities = profiles.filter((p) => p.user_type === 'municipality' && !p.municipality_verified);
   const pendingSponsors = sponsors.filter(s => s.status === 'pending');
   const pendingApplications = applications.filter((a) => a.status === 'new');
+  const pendingOfficerApplications = officerApplications.filter((a) => a.status === 'pending');
   const pendingOrganisations = organisations.filter(
     (organisation) => organisation.verificationRequest === 'pending' || organisation.verificationRequest === 'hold'
   );
@@ -157,6 +167,24 @@ const AdminDashboard = () => {
     setApplications(readAllApplications());
     setApplicationNotes((previous) => ({ ...previous, [`${kind}-${id}`]: '' }));
     toast.success(status === 'approved' ? 'Application approved' : 'Application declined');
+  };
+
+  const handleOfficerReview = async (
+    id: string,
+    status: 'approved' | 'declined'
+  ) => {
+    const note = (officerNotes[id] || '').trim();
+    const role = officerRoles[id] || 'officer';
+    try {
+      const { application } = await api.officerApplications.review(id, status, note || undefined, role);
+      setOfficerApplications((current) =>
+        current.map((item) => (item.id === id ? (application as OfficerApplication) : item))
+      );
+      setOfficerNotes((previous) => ({ ...previous, [id]: '' }));
+      toast.success(status === 'approved' ? 'Institutional access approved' : 'Application declined');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not review the application');
+    }
   };
 
   const handleOrganisationReview = (
@@ -242,6 +270,7 @@ const AdminDashboard = () => {
             { key: 'sponsors' as const, label: `Sponsors (${pendingSponsors.length})`, icon: Star },
             { key: 'programmes' as const, label: `Programmes (${pendingApplications.length})`, icon: Handshake },
             { key: 'organisations' as const, label: `${t('org.admin.tab')} (${pendingOrganisations.length})`, icon: Building2 },
+            { key: 'officers' as const, label: `Officers (${pendingOfficerApplications.length})`, icon: Landmark },
           ].map((t) => (
             <button
               key={t.key}
@@ -695,6 +724,152 @@ const AdminDashboard = () => {
                 </Button>
               </div>
             </div>
+          </div>
+        )}
+        {tab === 'officers' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-heading font-semibold text-foreground">Institutional access</h3>
+                <p className="text-xs text-muted-foreground">
+                  {pendingOfficerApplications.length} awaiting review
+                </p>
+              </div>
+              <span className="text-xs text-muted-foreground">{officerApplications.length} applications</span>
+            </div>
+
+            {officerApplications.length === 0 ? (
+              <div className="liquid-glass rounded-3xl p-8 text-center liquid-chrome-border">
+                <Landmark className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">No institutional access applications yet</p>
+              </div>
+            ) : (
+              [...officerApplications]
+                .sort((a, b) => {
+                  const rank = (value: OfficerApplication) =>
+                    value.status === 'pending' ? 0 : value.status === 'approved' ? 1 : 2;
+                  return rank(a) - rank(b) || new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
+                })
+                .map((application) => (
+                  <div key={application.id} className="liquid-glass rounded-3xl p-4 space-y-3 liquid-chrome-border">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-2xl bg-orange-500/10 flex items-center justify-center shrink-0 text-orange-600 dark:text-orange-400">
+                          <Landmark className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-card-foreground truncate">
+                            {application.applicantName || application.applicantEmail || 'Applicant'}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            {application.institutionName} · {application.department} · {application.position}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0 ${
+                          application.status === 'approved'
+                            ? 'bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]'
+                            : application.status === 'pending'
+                            ? 'bg-accent/10 text-accent'
+                            : 'bg-destructive/10 text-destructive'
+                        }`}
+                      >
+                        {application.status}
+                      </span>
+                    </div>
+
+                    <div className="grid gap-1.5 rounded-2xl bg-muted/40 p-3 text-[11px] text-muted-foreground sm:grid-cols-2">
+                      <span>
+                        <span className="font-semibold text-foreground">Jurisdiction: </span>
+                        {application.jurisdiction || '—'}
+                      </span>
+                      <span>
+                        <span className="font-semibold text-foreground">Institutional email: </span>
+                        {application.institutionalEmail || '—'}
+                      </span>
+                      <span>
+                        <span className="font-semibold text-foreground">Contact: </span>
+                        {application.contact || '—'}
+                      </span>
+                      <span>
+                        <span className="font-semibold text-foreground">Submitted: </span>
+                        {new Date(application.submittedAt).toLocaleDateString()}
+                      </span>
+                      <span className="sm:col-span-2">
+                        <span className="font-semibold text-foreground">Authorisation: </span>
+                        {application.authorization || '—'}
+                      </span>
+                      {application.reviewerNote && (
+                        <span className="sm:col-span-2">
+                          <span className="font-semibold text-foreground">Reviewer note: </span>
+                          {application.reviewerNote}
+                        </span>
+                      )}
+                    </div>
+
+                    {application.status === 'pending' ? (
+                      <div className="space-y-2">
+                        <label className="block text-[11px] font-semibold text-foreground">
+                          Membership role
+                          <select
+                            value={officerRoles[application.id] || 'officer'}
+                            onChange={(event) =>
+                              setOfficerRoles((previous) => ({
+                                ...previous,
+                                [application.id]: event.target.value as MembershipRole,
+                              }))
+                            }
+                            className="mt-1 h-9 w-full rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+                          >
+                            {(Object.keys(ROLE_LABELS) as MembershipRole[]).map((role) => (
+                              <option key={role} value={role}>
+                                {ROLE_LABELS[role]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <textarea
+                          value={officerNotes[application.id] || ''}
+                          onChange={(event) =>
+                            setOfficerNotes((previous) => ({
+                              ...previous,
+                              [application.id]: event.target.value,
+                            }))
+                          }
+                          rows={2}
+                          placeholder="Reason for the decision or evidence needed"
+                          className="w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => void handleOfficerReview(application.id, 'approved')}
+                            size="sm"
+                            className="gap-1 text-xs rounded-2xl"
+                          >
+                            <CheckCircle className="w-3 h-3" /> Approve access
+                          </Button>
+                          <Button
+                            onClick={() => void handleOfficerReview(application.id, 'declined')}
+                            size="sm"
+                            variant="outline"
+                            className="gap-1 text-xs rounded-2xl"
+                          >
+                            <XCircle className="w-3 h-3" /> Decline
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <FileText className="w-3.5 h-3.5" />
+                        {application.status === 'approved'
+                          ? 'Institutional workspace unlocked'
+                          : 'Access not granted'}
+                      </p>
+                    )}
+                  </div>
+                ))
+            )}
           </div>
         )}
       </div>

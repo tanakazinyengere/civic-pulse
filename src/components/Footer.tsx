@@ -95,6 +95,12 @@ const Footer = () => {
               <button onClick={() => navigate('/faq')} className="text-sm text-foreground transition-colors hover:text-primary">
                 {t('footer.faq')}
               </button>
+              <button onClick={() => navigate('/officers')} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('nav.officer')}
+              </button>
+              <button onClick={() => navigate('/officers/apply')} className="text-sm text-foreground transition-colors hover:text-primary">
+                {t('nav.officerApply')}
+              </button>
               {user && (
                 <button onClick={() => navigate('/profile')} className="text-sm text-foreground transition-colors hover:text-primary">
                   {t('profile.title')}

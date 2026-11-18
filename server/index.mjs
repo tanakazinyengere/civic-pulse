@@ -11,6 +11,7 @@ import { register as registerSocial } from './routes/social.mjs';
 import { register as registerOrganisations } from './routes/organisations.mjs';
 import { register as registerApplications } from './routes/applications.mjs';
 import { register as registerCommunity } from './routes/community.mjs';
+import { register as registerOfficers } from './routes/officers.mjs';
 import { register as registerUploads } from './routes/uploads.mjs';
 
 const router = createRouter();
@@ -20,6 +21,7 @@ registerSocial(router);
 registerOrganisations(router);
 registerApplications(router);
 registerCommunity(router);
+registerOfficers(router);
 registerUploads(router);
 
 let server = null;
