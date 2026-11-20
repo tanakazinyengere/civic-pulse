@@ -261,6 +261,27 @@ CREATE TABLE IF NOT EXISTS campaign_registrations (
 CREATE INDEX IF NOT EXISTS campaign_registrations_campaign_idx
   ON campaign_registrations (campaign_id, status);
 
+-- A campaign route is an ordered list of stops (meeting points, cleanup zones,
+-- briefing points). Each stop can carry its own time, place and team so
+-- volunteers know where to be and organisers can plan the day.
+CREATE TABLE IF NOT EXISTS campaign_stops (
+  id TEXT PRIMARY KEY,
+  campaign_id TEXT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+  title TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',
+  lat REAL,
+  lng REAL,
+  starts_at TEXT,
+  duration_minutes INTEGER,
+  team TEXT NOT NULL DEFAULT '',
+  position INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS campaign_stops_campaign_idx
+  ON campaign_stops (campaign_id, position);
+
 CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY,
   organization_id TEXT NOT NULL REFERENCES organizations (id) ON DELETE CASCADE,

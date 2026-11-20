@@ -27,6 +27,13 @@ const pickStatus = (value, allowed, fallback) => {
   return allowed.includes(text) ? text : fallback;
 };
 
+// `Number(null)` is 0, which would silently move a stop to the equator. Treat a
+// missing coordinate as missing instead of as a real position.
+const nullableNumber = (value) => {
+  if (value === null || value === undefined || value === '') return null;
+  return asNumber(value);
+};
+
 const mapCampaign = (row, organisation, counts = {}, viewer = {}) => ({
   id: row.id,
   organisationId: row.organization_id,
@@ -55,6 +62,20 @@ const mapCampaign = (row, organisation, counts = {}, viewer = {}) => ({
   volunteerCount: Number(counts.volunteers ?? 0),
   eventCount: Number(counts.events ?? 0),
   registered: !!viewer.registered,
+});
+
+const mapStop = (row) => ({
+  id: row.id,
+  campaignId: row.campaign_id,
+  title: row.title,
+  description: row.description,
+  location: row.location,
+  lat: row.lat,
+  lng: row.lng,
+  startsAt: row.starts_at,
+  durationMinutes: row.duration_minutes,
+  team: row.team,
+  position: Number(row.position ?? 0),
 });
 
 const mapEvent = (row, organisation, counts = {}, viewer = {}) => ({
@@ -415,6 +436,120 @@ export function register(router) {
     );
     const [campaign] = await loadCampaigns('WHERE id = ?', [ctx.params.id], user.id);
     return { campaign };
+  });
+
+  router.get('/api/campaigns/:id/stops', async (ctx) => {
+    const campaign = await one('SELECT id FROM campaigns WHERE id = ?', [ctx.params.id]);
+    if (!campaign) throw new HttpError(404, 'Campaign not found.');
+    const stops = await all(
+      `SELECT * FROM campaign_stops WHERE campaign_id = ?
+        ORDER BY position ASC, COALESCE(starts_at, created_at) ASC`,
+      [ctx.params.id]
+    );
+    return { stops: stops.map(mapStop) };
+  });
+
+  router.post('/api/campaigns/:id/stops', async (ctx) => {
+    const campaign = await one('SELECT * FROM campaigns WHERE id = ?', [ctx.params.id]);
+    if (!campaign) throw new HttpError(404, 'Campaign not found.');
+    await requireOrganisationAccess(ctx, campaign.organization_id);
+
+    const body = ctx.body || {};
+    const title = asString(body.title).trim().slice(0, 120);
+    if (!title) throw new HttpError(400, 'A stop needs a title.');
+
+    const count = await one(
+      'SELECT COUNT(*) AS total FROM campaign_stops WHERE campaign_id = ?',
+      [ctx.params.id]
+    );
+    const id = newId();
+
+    await run(
+      `INSERT INTO campaign_stops (
+         id, campaign_id, title, description, location, lat, lng, starts_at,
+         duration_minutes, team, position
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        ctx.params.id,
+        title,
+        asString(body.description).trim(),
+        asString(body.location).trim(),
+        nullableNumber(body.lat),
+        nullableNumber(body.lng),
+        isoOrNull(body.startsAt),
+        body.durationMinutes === '' || body.durationMinutes === null || body.durationMinutes === undefined
+          ? null
+          : Math.max(1, Math.floor(asNumber(body.durationMinutes) || 0)),
+        asString(body.team).trim().slice(0, 60),
+        Number(count?.total ?? 0),
+      ]
+    );
+
+    return { stop: mapStop(await one('SELECT * FROM campaign_stops WHERE id = ?', [id])) };
+  });
+
+  router.patch('/api/campaign-stops/:id', async (ctx) => {
+    const stop = await one('SELECT * FROM campaign_stops WHERE id = ?', [ctx.params.id]);
+    if (!stop) throw new HttpError(404, 'Stop not found.');
+    const campaign = await one('SELECT * FROM campaigns WHERE id = ?', [stop.campaign_id]);
+    if (!campaign) throw new HttpError(404, 'Campaign not found.');
+    await requireOrganisationAccess(ctx, campaign.organization_id);
+
+    const body = { ...stop, ...(ctx.body || {}) };
+    const title = asString(body.title).trim().slice(0, 120);
+    if (!title) throw new HttpError(400, 'A stop needs a title.');
+
+    // The stored row is snake_case, so rebuild the camelCase shape before
+    // merging a partial patch. Otherwise editing one field would blank the rest.
+    const current = {
+      title: stop.title,
+      description: stop.description,
+      location: stop.location,
+      lat: stop.lat,
+      lng: stop.lng,
+      startsAt: stop.starts_at,
+      durationMinutes: stop.duration_minutes,
+      team: stop.team,
+      position: stop.position,
+    };
+    const merged = { ...current, ...(ctx.body || {}) };
+
+    await run(
+      `UPDATE campaign_stops SET
+         title = ?, description = ?, location = ?, lat = ?, lng = ?, starts_at = ?,
+         duration_minutes = ?, team = ?, position = ?
+       WHERE id = ?`,
+      [
+        title,
+        asString(merged.description).trim(),
+        asString(merged.location).trim(),
+        nullableNumber(merged.lat),
+        nullableNumber(merged.lng),
+        isoOrNull(merged.startsAt),
+        merged.durationMinutes === '' ||
+        merged.durationMinutes === null ||
+        merged.durationMinutes === undefined
+          ? null
+          : Math.max(1, Math.floor(asNumber(merged.durationMinutes) || 0)),
+        asString(merged.team).trim().slice(0, 60),
+        Math.max(0, Math.floor(asNumber(merged.position) || 0)),
+        ctx.params.id,
+      ]
+    );
+
+    return { stop: mapStop(await one('SELECT * FROM campaign_stops WHERE id = ?', [ctx.params.id])) };
+  });
+
+  router.delete('/api/campaign-stops/:id', async (ctx) => {
+    const stop = await one('SELECT * FROM campaign_stops WHERE id = ?', [ctx.params.id]);
+    if (!stop) throw new HttpError(404, 'Stop not found.');
+    const campaign = await one('SELECT * FROM campaigns WHERE id = ?', [stop.campaign_id]);
+    if (!campaign) throw new HttpError(404, 'Campaign not found.');
+    await requireOrganisationAccess(ctx, campaign.organization_id);
+
+    await run('DELETE FROM campaign_stops WHERE id = ?', [ctx.params.id]);
+    return { deleted: true };
   });
 
   router.get('/api/events', async (ctx) => {

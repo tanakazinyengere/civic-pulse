@@ -299,6 +299,26 @@ export const api = {
       request<{ campaign: any }>(`/api/campaigns/${encodeURIComponent(id)}/register`, {
         method: 'DELETE',
       }),
+
+    stops: (id: string) =>
+      request<{ stops: any[] }>(`/api/campaigns/${encodeURIComponent(id)}/stops`),
+
+    addStop: (id: string, input: Record<string, unknown>) =>
+      request<{ stop: any }>(`/api/campaigns/${encodeURIComponent(id)}/stops`, {
+        method: 'POST',
+        body: input,
+      }),
+
+    updateStop: (stopId: string, patch: Record<string, unknown>) =>
+      request<{ stop: any }>(`/api/campaign-stops/${encodeURIComponent(stopId)}`, {
+        method: 'PATCH',
+        body: patch,
+      }),
+
+    removeStop: (stopId: string) =>
+      request<{ deleted: boolean }>(`/api/campaign-stops/${encodeURIComponent(stopId)}`, {
+        method: 'DELETE',
+      }),
   },
 
   events: {

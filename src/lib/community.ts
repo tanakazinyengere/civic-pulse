@@ -31,6 +31,20 @@ export interface CampaignEvent {
   registered: boolean;
 }
 
+export interface CampaignStop {
+  id: string;
+  campaignId: string;
+  title: string;
+  description: string;
+  location: string;
+  lat: number | null;
+  lng: number | null;
+  startsAt: string | null;
+  durationMinutes: number | null;
+  team: string;
+  position: number;
+}
+
 export interface Campaign {
   id: string;
   organisationId: string;

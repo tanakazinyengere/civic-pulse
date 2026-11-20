@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import PublicPage from '@/components/PublicPage';
 import VerificationBadge from '@/components/VerificationBadge';
 import EventComposer from '@/components/EventComposer';
+import CampaignRoute from '@/components/CampaignRoute';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -278,6 +279,8 @@ const CampaignDetail = () => {
           </div>
         </div>
       </motion.article>
+
+      <CampaignRoute campaignId={campaign.id} canManage={isOwner} />
 
       <section className="mt-6">
         <h2 className="font-heading text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">
