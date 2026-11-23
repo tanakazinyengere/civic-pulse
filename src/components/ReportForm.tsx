@@ -63,6 +63,50 @@ interface ReportLocation {
   source: 'device' | 'city';
 }
 
+interface NominatimAddress {
+  house_number?: string;
+  road?: string;
+  pedestrian?: string;
+  footway?: string;
+  neighbourhood?: string;
+  suburb?: string;
+  city_district?: string;
+  city?: string;
+  town?: string;
+  village?: string;
+  municipality?: string;
+  county?: string;
+}
+
+interface NominatimResponse {
+  display_name?: string;
+  address?: NominatimAddress;
+}
+
+/**
+ * Nominatim's `display_name` can run to house number, street, suburb, county,
+ * state, postcode and country. Turn that into the three parts a person would
+ * actually say out loud, and fall back to the full label only when the address
+ * breakdown is missing.
+ */
+const buildAddressLabel = (data: NominatimResponse): string | null => {
+  const address = data.address;
+  if (address) {
+    const street = [address.house_number, address.road || address.pedestrian || address.footway]
+      .filter(Boolean)
+      .join(' ');
+    const locality = address.suburb || address.neighbourhood || address.city_district;
+    const city = address.city || address.town || address.village || address.municipality || address.county;
+    const parts = [street, locality, city].filter(Boolean) as string[];
+    const unique = parts.filter(
+      (part, index) =>
+        parts.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === index
+    );
+    if (unique.length > 0) return unique.join(', ');
+  }
+  return data.display_name?.trim() || null;
+};
+
 const readFileAsDataUrl = (file: File) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -71,9 +115,13 @@ const readFileAsDataUrl = (file: File) =>
     reader.readAsDataURL(file);
   });
 
+// Reverse geocoding is rate-limited and the same coordinates are looked up more
+// than once (form open, then each photo). Keep the last answers in memory.
+const geocodeCache = new Map<string, string | null>();
+
 const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
   const { user, profile, isDemo, updateDemoProfile } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
   const maxPhotos = isDemo ? MAX_DEMO_PHOTOS : MAX_PHOTOS;
   const [title, setTitle] = useState('');
@@ -89,6 +137,32 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
   const detectingRef = useRef(false);
+
+  const reverseGeocode = useCallback(
+    async (lat: number, lng: number): Promise<string | null> => {
+      const cacheKey = `${lat.toFixed(5)},${lng.toFixed(5)},${language.code}`;
+      if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey) ?? null;
+
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&addressdetails=1&zoom=18&accept-language=${encodeURIComponent(language.code)}`,
+          { headers: { Accept: 'application/json' } }
+        );
+        if (!response.ok) {
+          geocodeCache.set(cacheKey, null);
+          return null;
+        }
+        const data = (await response.json()) as NominatimResponse;
+        const label = buildAddressLabel(data);
+        geocodeCache.set(cacheKey, label);
+        return label;
+      } catch {
+        geocodeCache.set(cacheKey, null);
+        return null;
+      }
+    },
+    [language.code]
+  );
 
   const detectReportLocation = useCallback(async () => {
     if (detectingRef.current) return;
@@ -110,19 +184,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
       ? formatCityCountry(stored)
       : `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
 
-    let label = fallbackLabel;
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${coords.lat}&lon=${coords.lng}&format=json&addressdetails=1`,
-        { headers: { Accept: 'application/json' } }
-      );
-      if (response.ok) {
-        const data = await response.json();
-        label = data.display_name || fallbackLabel;
-      }
-    } catch {
-      // Fall back to the city label; the coordinates still pin the report.
-    }
+    const label = (await reverseGeocode(coords.lat, coords.lng)) ?? fallbackLabel;
 
     setReportLocation({
       lat: coords.lat,
@@ -132,7 +194,7 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
     });
     setDetectingLocation(false);
     detectingRef.current = false;
-  }, [t]);
+  }, [reverseGeocode, t]);
 
   useEffect(() => {
     if (!open) return;
@@ -259,15 +321,31 @@ const ReportForm = ({ open, onClose, onReportCreated }: ReportFormProps) => {
       }
     }
 
-    // If the device had no fix yet, adopt the first photo's coordinates so the
-    // report itself is still pinned to a real place.
-    if (!reportLocation && discovered) {
-      setReportLocation({
-        lat: discovered.lat,
-        lng: discovered.lng,
-        label: t('report.locationReady'),
-        source: 'device',
-      });
+    // A photo's own GPS is more precise than the city centre. Adopt it when we
+    // have no report pin yet, when the current pin is only the saved city, or
+    // when the photo is clearly somewhere else.
+    if (discovered) {
+      const moved =
+        !reportLocation ||
+        reportLocation.source === 'city' ||
+        Math.abs(reportLocation.lat - discovered.lat) > 0.0006 ||
+        Math.abs(reportLocation.lng - discovered.lng) > 0.0006;
+
+      if (moved) {
+        const stored = getStoredLocation();
+        const fallbackLabel = stored
+          ? formatCityCountry(stored)
+          : `${discovered.lat.toFixed(4)}, ${discovered.lng.toFixed(4)}`;
+        const label =
+          (await reverseGeocode(discovered.lat, discovered.lng)) ?? fallbackLabel;
+
+        setReportLocation({
+          lat: discovered.lat,
+          lng: discovered.lng,
+          label,
+          source: 'device',
+        });
+      }
     }
 
     setProcessingPhotos(false);

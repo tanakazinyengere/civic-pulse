@@ -30,7 +30,7 @@ import {
   type Campaign,
   type CampaignEvent,
 } from '@/lib/community';
-import { readOrganisations } from '@/lib/organisations';
+import { readOrganisations, ORGANISATIONS_EVENT } from '@/lib/organisations';
 
 const CampaignDetail = () => {
   const { id = '' } = useParams();
@@ -42,10 +42,20 @@ const CampaignDetail = () => {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [organisationsVersion, setOrganisationsVersion] = useState(0);
+
+  // The local organisation cache is hydrated in the background after sign-in.
+  // Re-read it when it changes so a deep link shows owner controls without a
+  // manual refresh.
+  useEffect(() => {
+    const refresh = () => setOrganisationsVersion((value) => value + 1);
+    window.addEventListener(ORGANISATIONS_EVENT, refresh);
+    return () => window.removeEventListener(ORGANISATIONS_EVENT, refresh);
+  }, []);
 
   const myOrganisations = useMemo(
     () => (user ? readOrganisations().filter((organisation) => organisation.ownerId === user.id) : []),
-    [user]
+    [user, organisationsVersion]
   );
   const isOwner = !!campaign && myOrganisations.some((org) => org.id === campaign.organisationId);
 

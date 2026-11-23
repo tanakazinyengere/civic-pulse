@@ -32,6 +32,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getDemoIssuesForCity, type Issue, type IssueCategory } from '@/lib/mockData';
 import { categoryLabel } from '@/lib/categoryLabel';
+import { formatLocation } from '@/lib/locationLabel';
 import {
   DEFAULT_LOCATION,
   detectDeviceLocation,
@@ -311,6 +312,10 @@ const Index = () => {
 
   const targetCity = userLocation.city || profile?.city || '';
 
+  // Tapping a pin while the list is open should reveal the map, otherwise the
+  // popup opens in the sliver of map left above the expanded sheet.
+  const handlePinFocus = useCallback(() => setSheetExpanded(false), []);
+
   return (
     <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background">
       <Header
@@ -335,6 +340,8 @@ const Index = () => {
             zoom={mapZoom}
             viewStyle={mapStyle}
             showLegend={false}
+            bottomInsetRatio={sheetExpanded ? 0.68 : 0.34}
+            onPinFocus={handlePinFocus}
           />
         </div>
 
@@ -626,7 +633,7 @@ const Index = () => {
                 </button>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-heading text-sm font-bold text-foreground">{t('header.report')}</p>
-                  <p className="truncate text-[10px] text-muted-foreground">{selectedIssue.location}</p>
+                  <p className="truncate text-[10px] text-muted-foreground">{formatLocation(selectedIssue.location)}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">
                   {categoryLabel(t, selectedIssue.category)}
@@ -725,9 +732,9 @@ const NearbyRow = ({ issue, onClick }: { issue: Issue; onClick: () => void }) =>
         <span className="mt-1 block line-clamp-2 text-sm font-semibold leading-snug text-foreground">
           {issue.title}
         </span>
-        <span className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-          <MapPin className="h-3 w-3 shrink-0" />
-          <span className="truncate">{issue.location}</span>
+        <span className="mt-1 flex items-start gap-1 text-[11px] text-muted-foreground" title={issue.location}>
+          <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
+          <span className="line-clamp-2 break-words leading-snug">{formatLocation(issue.location)}</span>
         </span>
       </span>
       <span className="shrink-0 rounded-full bg-muted px-2.5 py-1.5 text-[11px] font-bold text-muted-foreground">

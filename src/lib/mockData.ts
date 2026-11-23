@@ -68,6 +68,8 @@ interface DemoTemplate {
   lngOffset: number;
   photoFile: string;
   photoTimestamp: string;
+  /** Where the demo report is tagged. `{road}` comes from the city's road list. */
+  locationTemplate: string;
 }
 
 const demoTemplates: DemoTemplate[] = [
@@ -90,6 +92,7 @@ const demoTemplates: DemoTemplate[] = [
     lngOffset: 0.003,
     photoFile: 'sewage.jpg',
     photoTimestamp: '2 hours ago',
+    locationTemplate: '{road}, {city}',
   },
   {
     titleTemplate: 'Dangerous pothole on highway near {city}',
@@ -109,6 +112,7 @@ const demoTemplates: DemoTemplate[] = [
     lngOffset: 0.005,
     photoFile: 'pothole.jpg',
     photoTimestamp: '5 hours ago',
+    locationTemplate: '{road} flyover, {city}',
   },
   {
     titleTemplate: 'Street lights out in {city} central area',
@@ -126,6 +130,7 @@ const demoTemplates: DemoTemplate[] = [
     lngOffset: -0.003,
     photoFile: 'streetlight.jpg',
     photoTimestamp: '1 day ago',
+    locationTemplate: '{road}, {city} central',
   },
   {
     titleTemplate: 'No water supply in {city} suburbs',
@@ -146,6 +151,7 @@ const demoTemplates: DemoTemplate[] = [
     lngOffset: -0.004,
     photoFile: 'water-supply.jpg',
     photoTimestamp: '2 days ago',
+    locationTemplate: '{road}, {city}',
   },
   {
     titleTemplate: 'Illegal dumping near {city} river',
@@ -165,6 +171,7 @@ const demoTemplates: DemoTemplate[] = [
     lngOffset: 0.006,
     photoFile: 'waste.jpg',
     photoTimestamp: '5 days ago',
+    locationTemplate: '{road} river bank, {city}',
   },
   {
     titleTemplate: 'Burst water main flooding {city} road',
@@ -184,6 +191,7 @@ const demoTemplates: DemoTemplate[] = [
     lngOffset: 0.002,
     photoFile: 'water-main.jpg',
     photoTimestamp: '6 hours ago',
+    locationTemplate: '{road}, {city}',
   },
   {
     titleTemplate: 'Collapsed road section in {city}',
@@ -203,32 +211,167 @@ const demoTemplates: DemoTemplate[] = [
     lngOffset: -0.002,
     photoFile: 'sinkhole.jpg',
     photoTimestamp: '8 hours ago',
+    locationTemplate: '{road}, {city}',
   },
 ];
 
-const roadNames: Record<string, string> = {
-  Harare: 'Samora Machel Ave',
-  Bulawayo: 'Robert Mugabe Way',
-  Johannesburg: 'Commissioner St',
-  'Cape Town': 'Long St',
-  Nairobi: 'Kenyatta Ave',
-  Lagos: 'Broad St',
-  Accra: 'Independence Ave',
-  'Dar es Salaam': 'Ali Hassan Mwinyi Rd',
-  Kampala: 'Kampala Rd',
-  Lusaka: 'Cairo Rd',
-  Cairo: 'Tahrir Square area',
-  Casablanca: 'Boulevard Mohammed V',
-  'Addis Ababa': 'Bole Rd',
-  Kigali: 'KN 3 Ave',
-  Dakar: 'Avenue Cheikh Anta Diop',
+// Every demo report gets its own street so the feed and the map read like a
+// real city instead of seven copies of the same address. The first entry is
+// also the "main" road used by headline templates.
+const cityRoads: Record<string, string[]> = {
+  Harare: [
+    'Samora Machel Ave',
+    'Julius Nyerere Way',
+    'Robert Mugabe Rd',
+    'Kwame Nkrumah Ave',
+    'Chinhoyi St',
+    'Borrowdale Rd',
+    'Harare St',
+  ],
+  Bulawayo: [
+    'Robert Mugabe Way',
+    'Joshua Nkomo St',
+    'Fife St',
+    'Main St',
+    'Lobengula St',
+    '8th Ave',
+    'Khami Rd',
+  ],
+  Johannesburg: [
+    'Commissioner St',
+    'Main Reef Rd',
+    'Rissik St',
+    'Jeppe St',
+    'Bree St',
+    'Oxford Rd',
+    'Empire Rd',
+  ],
+  'Cape Town': [
+    'Long St',
+    'Adderley St',
+    'Buitengracht St',
+    'Kloof St',
+    'Main Rd',
+    'Strand St',
+    'Loop St',
+  ],
+  Nairobi: [
+    'Kenyatta Ave',
+    'Moi Ave',
+    'Haile Selassie Ave',
+    'Kimathi St',
+    'Ngong Rd',
+    'Tom Mboya St',
+    'Waiyaki Way',
+  ],
+  Lagos: [
+    'Broad St',
+    'Marina Rd',
+    'Awolowo Rd',
+    'Ikorodu Rd',
+    'Allen Ave',
+    'Ogunlana Dr',
+    'Herbert Macaulay Way',
+  ],
+  Accra: [
+    'Independence Ave',
+    'Oxford St',
+    'Ring Rd',
+    'Liberation Rd',
+    'Kwame Nkrumah Ave',
+    'High St',
+    'Spintex Rd',
+  ],
+  'Dar es Salaam': [
+    'Ali Hassan Mwinyi Rd',
+    'Samora Ave',
+    'Nkrumah St',
+    'Bagamoyo Rd',
+    'Msasani Rd',
+    'Morogoro Rd',
+    'Bibi Titi Mohammed St',
+  ],
+  Kampala: [
+    'Kampala Rd',
+    'Jinja Rd',
+    'Entebbe Rd',
+    'Nkrumah Rd',
+    'Kimathi Ave',
+    'Ben Kiwanuka St',
+    'Ggaba Rd',
+  ],
+  Lusaka: [
+    'Cairo Rd',
+    'Great East Rd',
+    'Independence Ave',
+    'Kafue Rd',
+    'Addis Ababa Dr',
+    'Church Rd',
+    'Mumbwa Rd',
+  ],
+  Cairo: [
+    'Tahrir St',
+    'Corniche El Nil',
+    'Ramses St',
+    'El Muizz St',
+    'Salah Salem St',
+    'Giza St',
+    'Qasr El Nil St',
+  ],
+  Casablanca: [
+    'Boulevard Mohammed V',
+    'Boulevard Hassan II',
+    'Avenue des FAR',
+    'Rue Ibn Batouta',
+    'Boulevard Zerktouni',
+    'Avenue Lalla Yacout',
+    'Rue de la Liberté',
+  ],
+  'Addis Ababa': [
+    'Bole Rd',
+    'Meskel Ave',
+    'Churchill Ave',
+    'Africa Ave',
+    'Entoto Rd',
+    'Haile Gebrselassie St',
+    'Piassa St',
+  ],
+  Kigali: [
+    'KN 3 Ave',
+    'KN 4 Ave',
+    'KG 11 Ave',
+    'Nyarugenge Rd',
+    'Gikondo Rd',
+    'Remera Rd',
+    'Kimironko Rd',
+  ],
+  Dakar: [
+    'Avenue Cheikh Anta Diop',
+    'Boulevard de la Corniche',
+    'Rue Carnot',
+    'Avenue Léopold Sédar Senghor',
+    'Rue de Thiong',
+    'Avenue Pompidou',
+    'Route de Ouakam',
+  ],
 };
 
+const fallbackRoads = [
+  'Main Rd',
+  'Market St',
+  'Station Rd',
+  'Church St',
+  'Park Ave',
+  'Riverside Dr',
+  'High St',
+];
+
 export function getDemoIssuesForCity(cityName: string, countryName: string, lat: number, lng: number): Issue[] {
-  const road = roadNames[cityName] || 'Main Road';
+  const roads = cityRoads[cityName] ?? fallbackRoads;
   return demoTemplates.map((t, i) => {
     const issueLat = lat + t.latOffset;
     const issueLng = lng + t.lngOffset;
+    const road = roads[i % roads.length];
 
     return {
       id: `demo-${cityName.toLowerCase().replace(/\s/g, '-')}-${i + 1}`,
@@ -244,7 +387,7 @@ export function getDemoIssuesForCity(cityName: string, countryName: string, lat:
           timestamp: t.photoTimestamp,
         },
       ],
-      location: `${road}, ${cityName}`,
+      location: t.locationTemplate.replace(/\{road\}/g, road).replace(/\{city\}/g, cityName),
       lat: issueLat,
       lng: issueLng,
       author: t.author,

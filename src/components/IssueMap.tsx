@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { Layers, X } from 'lucide-react';
 import { type Issue, statusColors } from '@/lib/mockData';
 import { categoryLabel } from '@/lib/categoryLabel';
+import { formatLocation } from '@/lib/locationLabel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import Map3D from '@/components/Map3D';
 
@@ -53,6 +54,8 @@ interface IssueMapProps {
   viewStyle?: MapViewStyle;
   interactive?: boolean;
   showLegend?: boolean;
+  bottomInsetRatio?: number;
+  onPinFocus?: () => void;
 }
 
 const IssueMap = ({
@@ -63,6 +66,8 @@ const IssueMap = ({
   viewStyle = 'streets',
   interactive = true,
   showLegend = true,
+  bottomInsetRatio = 0,
+  onPinFocus,
 }: IssueMapProps) => {
   const { t } = useLanguage();
   const mapRef = useRef<L.Map | null>(null);
@@ -150,7 +155,7 @@ const IssueMap = ({
               <span style="font-size: 11px; font-weight: 600; color: ${statusColors[issue.status]};">${statusLabel}</span>
             </div>
             <p style="font-weight: 600; font-size: 13px; line-height: 1.4; margin: 0 0 4px 0;">${escapeHtml(issue.title)}</p>
-            <p style="font-size: 11px; color: #6b7280; margin: 0 0 8px 0;">${escapeHtml(issue.location)}</p>
+            <p style="font-size: 11px; color: #6b7280; margin: 0 0 8px 0;">${escapeHtml(formatLocation(issue.location))}</p>
             <button data-issue-id="${escapeHtml(issue.id)}" class="civic-popup-btn" style="font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; background: ${statusColors[issue.status]}18; color: ${statusColors[issue.status]};">
               ${escapeHtml(t('map.viewDetails'))}
             </button>
@@ -203,6 +208,8 @@ const IssueMap = ({
           center={center}
           zoom={zoom}
           interactive={interactive}
+          bottomInsetRatio={bottomInsetRatio}
+          onPinFocus={onPinFocus}
         />
       )}
 

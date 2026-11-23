@@ -29,6 +29,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api } from '@/lib/api';
 import { decodePhotosFromDescription } from '@/lib/photoMeta';
+import { formatLocation } from '@/lib/locationLabel';
 import {
   INTERNAL_STATUS_LABELS,
   INTERNAL_STATUS_TONE,
@@ -426,7 +427,7 @@ const OfficerWorkspace = () => {
                     <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <MapPin className="h-3 w-3" />
-                        {report.city || report.location || t('officer.workspace.noLocation')}
+                        {formatLocation(report.location) || report.city || t('officer.workspace.noLocation')}
                       </span>
                       <span className="uppercase tracking-[0.1em]">{report.category}</span>
                     </span>

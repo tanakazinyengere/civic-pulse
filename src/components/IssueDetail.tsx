@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api } from '@/lib/api';
 import { categoryLabel } from '@/lib/categoryLabel';
+import { formatLocation } from '@/lib/locationLabel';
 import { awardXp } from '@/lib/xp';
 import { recordEngagement } from '@/lib/recommendations';
 import { toast } from 'sonner';
@@ -247,9 +248,10 @@ const IssueDetail = ({ issue, onBack, showBack = true }: IssueDetailProps) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex max-w-full items-start gap-1.5 text-sm text-primary hover:underline"
+                title={issue.location}
               >
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-                <span className="min-w-0 break-words">{issue.location}</span>
+                <span className="min-w-0 break-words">{formatLocation(issue.location)}</span>
                 <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70 transition-transform group-hover:-translate-y-0.5" />
               </a>
 

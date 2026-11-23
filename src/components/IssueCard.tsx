@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { type Issue, statusColors } from '@/lib/mockData';
 import { categoryLabel } from '@/lib/categoryLabel';
+import { formatLocation, shortLocation } from '@/lib/locationLabel';
 import CategoryIcon from '@/components/CategoryIcon';
 import VoteButtons from '@/components/VoteButtons';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -37,9 +38,12 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
           <img src={photos[0].url} alt={issue.title} className="h-full w-full object-cover" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
           {photos[0].lat !== null && photos[0].lng !== null && (
-            <div className="absolute bottom-2 start-2 flex items-center gap-0.5 rounded bg-foreground/60 px-1.5 py-0.5 text-[9px] text-background backdrop-blur-sm">
-              <MapPin className="h-2 w-2" />
-              {t('issue.geotagged')}
+            <div
+              className="absolute bottom-2 start-2 flex max-w-[72%] items-center gap-1 rounded bg-foreground/65 px-1.5 py-0.5 text-[9px] text-background backdrop-blur-sm"
+              title={issue.location}
+            >
+              <MapPin className="h-2.5 w-2.5 shrink-0" />
+              <span className="truncate">{shortLocation(issue.location) || t('issue.geotagged')}</span>
             </div>
           )}
           {photos.length > 1 && (
@@ -96,9 +100,9 @@ const IssueCard = ({ issue, onClick }: IssueCardProps) => {
           </button>
         )}
 
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MapPin className="h-3 w-3 shrink-0" />
-          <span className="truncate">{issue.location}</span>
+        <div className="flex items-start gap-1.5 text-xs text-muted-foreground" title={issue.location}>
+          <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
+          <span className="line-clamp-2 break-words leading-snug">{formatLocation(issue.location)}</span>
         </div>
 
         <div className="flex items-center justify-between border-t pt-2">

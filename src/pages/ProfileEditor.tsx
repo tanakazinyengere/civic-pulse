@@ -33,6 +33,7 @@ import { compressImage } from '@/lib/photoMeta';
 import { blobToDataUrl, formatRelative, getLocalReports, getLocalReportsByUser } from '@/lib/localReports';
 import { getDemoIssuesForCity } from '@/lib/mockData';
 import { categoryLabel } from '@/lib/categoryLabel';
+import { formatLocation } from '@/lib/locationLabel';
 import {
   detectDeviceLocation,
   formatCityCountry,
@@ -422,8 +423,8 @@ const ProfileEditor = () => {
                     <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
                       {categoryLabel(t, report.category)} · {formatRelative(report.createdAtISO)}
                     </span>
-                    <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
-                      {report.location}
+                    <span className="mt-0.5 block truncate text-[10px] text-muted-foreground" title={report.location}>
+                      {formatLocation(report.location)}
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground rtl:rotate-180" />
