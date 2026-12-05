@@ -8,7 +8,9 @@
 
 const TOKEN_KEY = 'civicpulse_session_token_v1';
 
-const API_BASE = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+// The website calls its own address. The phone app has no server of its own, so it calls the deployed one.
+const inPhoneApp = typeof window !== 'undefined' && !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+const API_BASE = String(import.meta.env.VITE_API_BASE_URL || (inPhoneApp ? 'https://civicpulse-2zl.pages.dev' : '')).replace(/\/+$/, '');
 
 export class ApiError extends Error {
   status: number;
