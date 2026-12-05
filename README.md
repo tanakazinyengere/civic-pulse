@@ -72,4 +72,4 @@ maps that specification onto the current codebase and tracks the phased plan.
 
 ## Author
 
-Built by [Tanaka Zinyengere](https://linkfly.to/tanksnash).
+Built by Shuntel Tanya in partnership with Snashco LLC (Tanaka Zinyengere)
