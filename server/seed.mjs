@@ -9,7 +9,9 @@
  *
  *   $env:ADMIN_PASSWORD = '...'; node server/seed.mjs
  */
-import { migrate, one, run, newId } from './db.mjs';
+import './load-env.mjs';
+import { migrate } from './schema.mjs';
+import { one, run, newId } from './db.mjs';
 import { hashPassword } from './auth.mjs';
 
 const email = (process.env.ADMIN_EMAIL || 'tanakazinyengere2@gmail.com').trim().toLowerCase();
